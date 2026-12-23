@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/instrument-sans';
+
+/*
+ * Design tokens. Screens use the utilities these generate (bg-surface, text-muted,
+ * rounded-sm, ...) and never raw values. Default palettes are removed so that
+ * off-system colors, radii and type sizes do not compile.
+ */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --ease-*: initial;
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 2.5rem;
+  --text-2xl--line-height: 2.625rem;
+
+  --spacing: 0.25rem;
+  --spacing-touch: 2.75rem;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-full: 9999px;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 140ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+}
+
+:root {
+  color-scheme: dark;
+  --canvas: #15120f;
+  --surface: #1e1a16;
+  --raised: #2a241f;
+  --line: #3a332c;
+  --control: #8a7d6f;
+  --ink: #f5eee4;
+  --muted: #b8ab9b;
+  --accent: #ff6a45;
+  --on-accent: #1c0d07;
+  --positive: #8fc98a;
+  --negative: #ff9b8a;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #f6f0e4;
+  --surface: #fdf9f0;
+  --raised: #ebe2d1;
+  --line: #d8ccb7;
+  --control: #7d705f;
+  --ink: #211b15;
+  --muted: #62574a;
+  --accent: #b23512;
+  --on-accent: #fff8f0;
+  --positive: #2c6a35;
+  --negative: #a32b1c;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-base text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
