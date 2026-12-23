@@ -72,9 +72,8 @@ UUID keys and timestamps throughout. Foreign keys are indexed.
 - Everything except the auth screens needs sign-in. A shared playlist link returns you to the playlist after login.
 
 ## Design direction
-- Record sleeve and liner notes: warm ink-black dark theme, paper-toned light theme, one vermilion accent, small radii.
-- Signature element: the seek bar is the track's real waveform.
-- Cover colors are extracted by the worker, then adjusted to meet AA contrast before tinting the player.
+Replaced on 2026-12-23 by "the listening desk": quiet blue-gray surfaces, marigold accent, and the waveform as
+the signature element. Tokens are in `frontend/src/styles/index.css`; every component is shown at `/dev/ui`.
 
 ## Phases
 Each ends with the app running, all checks passing, a commit, a summary, and a wait for "continue".

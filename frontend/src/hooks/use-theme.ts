@@ -11,7 +11,10 @@ export function useTheme(): { theme: Theme; toggleTheme: () => void } {
 
   const toggleTheme = useCallback(() => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    root.dataset.theme = next;
+    const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {

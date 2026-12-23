@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync('src/styles/index.css', 'utf8');
 
 function palette(selector: string): Record<string, string> {
-  const start = css.indexOf(`${selector} {`);
+  const start = css.indexOf(`\n${selector} {`);
   const block = css.slice(start, css.indexOf('}', start));
   return Object.fromEntries(
     [...block.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1] ?? '', m[2] ?? '']),
@@ -24,21 +24,41 @@ function contrast(a = '', b = ''): number {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
-describe.each([
-  ['dark', ':root'],
-  ['light', ":root[data-theme='light']"],
-])('%s theme contrast (WCAG AA)', (_, selector) => {
-  const colors = palette(selector);
+const dark = palette(':root');
+const light = { ...dark, ...palette(":root[data-theme='light']") };
 
-  it.each(['ink', 'muted', 'accent', 'positive', 'negative'])('%s is readable as text', (name) => {
-    for (const background of ['canvas', 'surface', 'raised']) {
+describe.each([
+  ['dark', dark],
+  ['light', light],
+])('%s theme contrast (WCAG AA)', (_, colors) => {
+  const backgrounds = ['canvas', 'surface', 'raised'];
+
+  it.each(['ink', 'muted', 'error'])('%s is readable as text', (name) => {
+    for (const background of backgrounds) {
       expect(contrast(colors[name], colors[background]), background).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('text on accent and control outlines are visible', () => {
-    expect(contrast(colors['on-accent'], colors.accent)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors.control, colors.canvas)).toBeGreaterThanOrEqual(3);
-    expect(contrast(colors.control, colors.surface)).toBeGreaterThanOrEqual(3);
+  it('control outlines are visible', () => {
+    for (const background of backgrounds) {
+      expect(contrast(colors.control, colors[background]), background).toBeGreaterThanOrEqual(3);
+    }
   });
+
+  it('content on marigold is readable', () => {
+    expect(contrast(colors['on-accent'], colors.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors['on-accent'], colors['accent-strong'])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+it('marigold is never used as a text color', () => {
+  const sources = import.meta.glob<string>('/src/**/*.tsx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  });
+  expect(Object.keys(sources).length).toBeGreaterThan(5);
+  for (const [file, source] of Object.entries(sources)) {
+    expect(source, file).not.toMatch(/\btext-accent\b/);
+  }
 });

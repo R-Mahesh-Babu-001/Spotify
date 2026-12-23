@@ -17,4 +17,14 @@ export const routes: RouteObject[] = [
       { path: '*', element: <NotFoundPage /> },
     ],
   },
+  // The build replaces DEV with false, which drops this page and its demo data.
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/dev/ui',
+          HydrateFallback: () => null,
+          lazy: async () => ({ Component: (await import('@/dev/dev-ui-page')).DevUiPage }),
+        },
+      ]
+    : []),
 ];

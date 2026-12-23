@@ -1,0 +1,36 @@
+import { create } from 'zustand';
+
+export type ToastInput = {
+  message: string;
+  tone?: 'default' | 'error';
+  /** For example Undo. Running it also closes the toast. */
+  action?: { label: string; onClick: () => void };
+};
+
+export type ToastItem = ToastInput & { id: number };
+
+type ToastState = {
+  toasts: ToastItem[];
+  show: (toast: ToastInput) => number;
+  dismiss: (id: number) => void;
+};
+
+const MAX_VISIBLE = 3;
+let nextId = 1;
+
+export const useToastStore = create<ToastState>()((set) => ({
+  toasts: [],
+  show: (toast) => {
+    const id = nextId++;
+    set((state) => ({ toasts: [...state.toasts, { ...toast, id }].slice(-MAX_VISIBLE) }));
+    return id;
+  },
+  dismiss: (id) => {
+    set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) }));
+  },
+}));
+
+/** Shows a short message from anywhere, including outside React. */
+export function showToast(toast: ToastInput): number {
+  return useToastStore.getState().show(toast);
+}

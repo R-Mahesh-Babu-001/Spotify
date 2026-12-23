@@ -1,20 +1,36 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/noto-sans-devanagari';
+@import '@fontsource-variable/noto-sans-kannada';
+@import '@fontsource-variable/noto-sans-tamil';
+@import '@fontsource-variable/noto-sans-telugu';
 
 /*
- * Design tokens. Screens use the utilities these generate (bg-surface, text-muted,
- * rounded-sm, ...) and never raw values. Default palettes are removed so that
- * off-system colors, radii and type sizes do not compile.
+ * Design tokens for "the listening desk". Screens use the utilities these generate
+ * (bg-surface, text-muted, rounded-panel, ...) and never raw values. Tailwind's default
+ * palettes are removed so that off-system colors, radii and type sizes do not compile.
+ *
+ * Marigold (accent) is only for the main action, playback progress and the current track,
+ * always as a fill with on-accent content on top. It is never a text color.
  */
 @theme {
   --color-*: initial;
   --radius-*: initial;
   --text-*: initial;
   --ease-*: initial;
+  --shadow-*: initial;
+  --breakpoint-*: initial;
+  --animate-*: initial;
 
-  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desk: 75rem;
+
+  /* Figtree has no Indic letters, so the browser falls through to the matching Noto font. */
+  --font-indic: 'Noto Sans Devanagari Variable', 'Noto Sans Kannada Variable',
+    'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable';
+  --font-display: 'Bricolage Grotesque Variable', var(--font-indic), system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', var(--font-indic), system-ui, sans-serif;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
@@ -23,67 +39,151 @@
   --text-base: 1rem;
   --text-base--line-height: 1.5rem;
   --text-lg: 1.25rem;
-  --text-lg--line-height: 1.625rem;
+  --text-lg--line-height: 1.75rem;
   --text-xl: 1.75rem;
-  --text-xl--line-height: 2rem;
+  --text-xl--line-height: 2.125rem;
   --text-2xl: 2.5rem;
-  --text-2xl--line-height: 2.625rem;
+  --text-2xl--line-height: 2.75rem;
 
   --spacing: 0.25rem;
   --spacing-touch: 2.75rem;
 
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-art: 6px;
+  --radius-panel: 10px;
   --radius-full: 9999px;
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --default-transition-duration: 140ms;
   --default-transition-timing-function: var(--ease-out);
+
+  --animate-spin: spin 900ms linear infinite;
+  --animate-pulse: pulse 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 140ms var(--ease-out);
+  --animate-fade-out: fade-out 120ms var(--ease-out);
+  --animate-rise-in: rise-in 180ms var(--ease-out);
+  --animate-sheet-in: sheet-in 220ms var(--ease-out);
+  --animate-sheet-out: sheet-out 180ms var(--ease-out);
+  --animate-level: level 900ms ease-in-out infinite alternate;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes level {
+    from {
+      transform: scaleY(0.35);
+    }
+  }
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
-  --color-line: var(--line);
-  --color-control: var(--control);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-control: var(--control);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-on-accent: var(--on-accent);
-  --color-positive: var(--positive);
-  --color-negative: var(--negative);
+  --color-error: var(--error);
+  --color-scrim: var(--scrim);
+  --color-on-scrim: var(--on-scrim);
 }
 
 :root {
   color-scheme: dark;
-  --canvas: #15120f;
-  --surface: #1e1a16;
-  --raised: #2a241f;
-  --line: #3a332c;
-  --control: #8a7d6f;
-  --ink: #f5eee4;
-  --muted: #b8ab9b;
-  --accent: #ff6a45;
-  --on-accent: #1c0d07;
-  --positive: #8fc98a;
-  --negative: #ff9b8a;
+  --canvas: #121826;
+  --surface: #1b2334;
+  --raised: #263048;
+  --ink: #f2f4f8;
+  --muted: #a7b0c2;
+  --control: #8592ab;
+  --accent: #f5b82e;
+  --accent-strong: #ffc94f;
+  --on-accent: #141b2a;
+  --error: #ff9382;
+  /* Laid over artwork and behind dialogs, so these are the same in both themes. */
+  --scrim: rgb(11 15 25 / 0.68);
+  --on-scrim: #f2f4f8;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --canvas: #f6f0e4;
-  --surface: #fdf9f0;
-  --raised: #ebe2d1;
-  --line: #d8ccb7;
-  --control: #7d705f;
-  --ink: #211b15;
-  --muted: #62574a;
-  --accent: #b23512;
-  --on-accent: #fff8f0;
-  --positive: #2c6a35;
-  --negative: #a32b1c;
+  --canvas: #f3f5f8;
+  --surface: #ffffff;
+  --raised: #e6eaf1;
+  --ink: #141b2a;
+  --muted: #535e73;
+  --control: #727d92;
+  --accent-strong: #e8a915;
+  --error: #ae3524;
+}
+
+/* Hover styles for devices that can hover. [data-force] lets /dev/ui show the state. */
+@custom-variant over {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  [data-force~='hover'] & {
+    @slot;
+  }
+}
+
+/* A control inside a TrackRow or tile whose parent is hovered or holds focus. */
+@custom-variant row-over {
+  @media (hover: hover) {
+    .hover-group:hover & {
+      @slot;
+    }
+  }
+  .hover-group:has(:focus-visible) & {
+    @slot;
+  }
+  [data-force~='hover'] & {
+    @slot;
+  }
+}
+
+/* Mouse-driven desktops get denser controls. Touch screens always keep 44px targets. */
+@custom-variant dense {
+  @media (min-width: 75rem) and (pointer: fine) {
+    @slot;
+  }
 }
 
 @layer base {
@@ -91,8 +191,18 @@
     @apply min-h-dvh bg-canvas font-sans text-base text-ink antialiased;
   }
 
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
 
@@ -105,5 +215,29 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* The native range input draws only its thumb. Slider draws the track behind it. */
+@utility slider {
+  appearance: none;
+  background: transparent;
+
+  &::-webkit-slider-runnable-track {
+    background: transparent;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--ink);
+  }
+  &::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--ink);
   }
 }

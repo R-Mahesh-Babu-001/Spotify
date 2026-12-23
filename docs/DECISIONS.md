@@ -14,3 +14,14 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Tables arrive with their phase:** the first migration only enables the `citext` and `pg_trgm` extensions.
 - **Start page:** shows live service status until Home replaces it in phase 5.
 - **Dependencies arrive with their phase:** for example dnd-kit in phase 6 and vite-plugin-pwa in phase 7.
+
+## Interface: tokens and components
+- **Radix UI** provides behavior for menus, dialogs, sheets, tabs and tooltips (focus, typeahead, collisions).
+  Styling is ours. Sliders use the native range input.
+- **Extra colors** the brief left open: coral is `#ff9382` (dark) and `#ae3524` (light); `control` is a
+  blue-gray for field outlines, because the given surfaces are too close to each other for a 3:1 outline.
+- **Marigold on white** has too little contrast to mark a position alone, so the waveform has an ink playhead,
+  and the current track is a marigold tile with a dark symbol.
+- **Shuffle, repeat, likes and volume** use ink, since marigold is reserved.
+- **Artist tiles are portrait** and **playlist covers are four vertical slices**, so the types look different.
+- **On phones** a track is liked from its menu; the heart shows only on liked tracks, to leave room for titles.

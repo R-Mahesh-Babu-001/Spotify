@@ -9,6 +9,11 @@ export default tseslint.config(
   js.configs.recommended,
   { files: ['public/**/*.js'], languageOptions: { globals: globals.browser } },
   {
+    // Runs in Node, with some functions sent to the browser.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [
       ...tseslint.configs.strictTypeChecked,

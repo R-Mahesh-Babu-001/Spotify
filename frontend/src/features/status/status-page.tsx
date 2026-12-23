@@ -43,13 +43,13 @@ function Report({ report }: { report: ReadinessReport }) {
       <p role="status" className="text-lg">
         {report.ready ? 'Everything is running.' : 'Some services are unavailable.'}
       </p>
-      <ul className="border-t border-line">
+      <ul className="rounded-panel bg-surface px-4">
         {report.checks.map(({ name, ok }) => {
           const Icon = ok ? CircleCheck : CircleX;
           return (
-            <li key={name} className="flex min-h-touch items-center justify-between border-b border-line">
+            <li key={name} className="flex min-h-touch items-center justify-between">
               <span>{labels[name]}</span>
-              <span className={`flex items-center gap-2 text-sm ${ok ? 'text-positive' : 'text-negative'}`}>
+              <span className={`flex items-center gap-2 text-sm ${ok ? 'text-muted' : 'text-error'}`}>
                 <Icon aria-hidden="true" className="size-4" />
                 {ok ? 'Running' : 'Unavailable'}
               </span>

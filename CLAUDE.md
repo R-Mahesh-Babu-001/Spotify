@@ -11,6 +11,8 @@ Backend (in `backend/`):
 - `uv run --env-file .env.example alembic revision --autogenerate -m "..."`
 
 Frontend (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run dev`
+- `npm run screenshots -- dev/ui` captures 360, 768, 1280 and 1600px in both themes and checks accessibility.
+  Needs `npm run dev`. Look at the images in `frontend/screenshots/` too.
 
 Everything: `docker compose up --build`. The app is on :8080.
 
@@ -25,5 +27,10 @@ Everything: `docker compose up --build`. The app is on :8080.
 - Every new setting goes in `backend/.env.example` with a comment; a test enforces it.
 - No `any`. API types come from `lib/api/schema.d.ts`, which is generated: never edit it.
 - Style only with tokens from `styles/index.css`. New colors need a contrast test in `tokens.test.ts`.
+- Marigold (`accent`) only for the main action, playback progress and the current track; never as text.
+- Shared controls are in `components/ui`, music components in `components/music`. They take props and never
+  fetch. Show every state of a new one in `src/dev/dev-ui-page.tsx` (`/dev/ui`, development only).
+- Use the `over:` (hover), `row-over:` and `dense:` (mouse on desktop) variants from `styles/index.css`.
+- Do not pass position or display classes to a shared component. Wrap it instead.
 - Every screen has loading, empty and error states. Controls are at least `min-h-touch` and labelled.
 - Only audio we own the rights to. Never fetch music from other services.
