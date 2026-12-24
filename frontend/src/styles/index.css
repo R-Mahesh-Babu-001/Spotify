@@ -138,6 +138,7 @@
   /* Laid over artwork and behind dialogs, so these are the same in both themes. */
   --scrim: rgb(11 15 25 / 0.68);
   --on-scrim: #f2f4f8;
+  --tint-strength: 34%;
 }
 
 :root[data-theme='light'] {
@@ -150,6 +151,7 @@
   --control: #727d92;
   --accent-strong: #e8a915;
   --error: #ae3524;
+  --tint-strength: 22%;
 }
 
 /* Hover styles for devices that can hover. [data-force] lets /dev/ui show the state. */
@@ -216,6 +218,20 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+ * Surfaces colored by the current cover. The mix stays close to the theme's own surface,
+ * so ink and muted text keep their contrast with any cover.
+ */
+@utility bg-tint {
+  background-color: color-mix(in oklab, var(--tint, var(--raised)) var(--tint-strength), var(--surface));
+}
+@utility bg-tint-fade {
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--tint, var(--raised)) var(--tint-strength), var(--surface)),
+    var(--surface) 75%
+  );
 }
 
 /* The native range input draws only its thumb. Slider draws the track behind it. */

@@ -13,7 +13,7 @@ import { chromium } from '@playwright/test';
 // Without the leading slash, because Git Bash turns /dev/ui into a Windows path.
 const path = `/${(process.argv[2] ?? '').replace(/^\//, '')}`;
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
-const name = path.replaceAll('/', '-').replace(/^-/, '') || 'home';
+const name = path.replaceAll(/[^\w-]+/g, '-').replace(/^-/, '') || 'home';
 const widths = [360, 768, 1280, 1600];
 
 await mkdir('screenshots', { recursive: true });
@@ -58,7 +58,8 @@ async function capture(theme, width) {
       [...document.querySelectorAll('button, input, a[href], [role=slider], [role=tab]')]
         .filter((element) => element.checkVisibility() && !element.closest('[aria-hidden=true]'))
         .map((element) => ({ box: element.getBoundingClientRect(), element }))
-        .filter(({ box }) => box.height < 44)
+        // A 1px box is a skip link, which is hidden until it gets focus.
+        .filter(({ box }) => box.height > 1 && box.height < 44)
         .map(({ box, element }) => `${element.getAttribute('aria-label') ?? element.textContent} (${Math.round(box.height)}px)`),
     );
     if (small.length > 0) problems.push(`targets under 44px high: ${[...new Set(small)].join('; ')}`);

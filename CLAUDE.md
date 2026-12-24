@@ -25,6 +25,9 @@ Everything: `docker compose up --build`. The app is on :8080.
 - No business logic in routers. Services raise `AppError` subclasses; never build error responses by hand.
 - All errors use the `Problem` schema. Never echo input or internal reasons to the client.
 - Every new setting goes in `backend/.env.example` with a comment; a test enforces it.
+- Playback goes through `player` in `features/player/player-engine.ts`; only it writes to the player store.
+  Read the store with selectors, and read `positionMs` only in small components such as `PlayerWaveform`.
+- Screens get music from `useCatalog()`. In development that is the demo catalog in `src/dev`.
 - No `any`. API types come from `lib/api/schema.d.ts`, which is generated: never edit it.
 - Style only with tokens from `styles/index.css`. New colors need a contrast test in `tokens.test.ts`.
 - Marigold (`accent`) only for the main action, playback progress and the current track; never as text.

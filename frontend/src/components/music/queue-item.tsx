@@ -13,7 +13,8 @@ type QueueItemProps = {
   track: TrackSummary;
   status?: PlaybackStatus;
   onPlay: () => void;
-  onRemove: () => void;
+  /** Leave out for the current song, which cannot be removed. */
+  onRemove?: (() => void) | undefined;
 };
 
 /** Use inside a dnd-kit SortableContext. The handle also works with Space and the arrow keys. */
@@ -62,7 +63,9 @@ export function QueueItem({ entryId, track, status = 'idle', onPlay, onRemove }:
           <span className="block truncate text-sm text-muted">{artists}</span>
         </span>
       </button>
-      <IconButton icon={X} label={`Remove ${track.title} from queue`} onClick={onRemove} />
+      {onRemove && (
+        <IconButton icon={X} label={`Remove ${track.title} from queue`} onClick={onRemove} />
+      )}
     </li>
   );
 }

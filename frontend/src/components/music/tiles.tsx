@@ -40,7 +40,7 @@ type AlbumTileProps = PlayProps & {
   to: string;
   title: string;
   artist: string;
-  year: number;
+  year: number | null;
   artwork: ArtworkSource | null;
 };
 
@@ -54,7 +54,7 @@ export function AlbumTile({ to, title, artist, year, artwork, ...play }: AlbumTi
         <TilePlayButton name={title} {...play} />
       </div>
       <Link to={to} className="block rounded-art">
-        <TileText title={title} detail={`${artist} · ${String(year)}`} />
+        <TileText title={title} detail={year === null ? artist : `${artist} · ${String(year)}`} />
       </Link>
     </article>
   );

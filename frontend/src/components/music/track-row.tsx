@@ -26,11 +26,12 @@ export type TrackActions = {
   onToggleLike: () => void;
   onPlayNext: () => void;
   onAddToQueue: () => void;
-  onAddToPlaylist: () => void;
-  onToggleDownload: () => void;
-  onGoToArtist: () => void;
-  onGoToAlbum: () => void;
-  onShare: () => void;
+  /** Actions left out are not shown in the menu. */
+  onAddToPlaylist?: () => void;
+  onToggleDownload?: () => void;
+  onGoToArtist?: () => void;
+  onGoToAlbum?: () => void;
+  onShare?: () => void;
 };
 
 type TrackRowProps = {
@@ -62,27 +63,32 @@ export function TrackRow({
   const playing = status === 'playing' || status === 'loading';
   const PlayIcon = playing ? Pause : Play;
 
+  const go: MenuItem[] = [];
+  if (actions.onGoToArtist) {
+    go.push({ label: 'Go to artist', icon: UserRound, onSelect: actions.onGoToArtist });
+  }
+  if (actions.onGoToAlbum && track.album) {
+    go.push({ label: 'Go to album', icon: Disc3, onSelect: actions.onGoToAlbum });
+  }
+  if (actions.onShare) go.push({ label: 'Share', icon: Share2, onSelect: actions.onShare });
+
   const items: MenuItem[] = [
     { label: 'Play next', icon: ListStart, onSelect: actions.onPlayNext, disabled: !track.available },
     { label: 'Add to queue', icon: ListEnd, onSelect: actions.onAddToQueue, disabled: !track.available },
-    { label: 'Add to playlist', icon: ListPlus, onSelect: actions.onAddToPlaylist },
-    { label: liked ? 'Remove like' : 'Like', icon: Heart, onSelect: actions.onToggleLike },
-    {
+  ];
+  if (actions.onAddToPlaylist) {
+    items.push({ label: 'Add to playlist', icon: ListPlus, onSelect: actions.onAddToPlaylist });
+  }
+  items.push({ label: liked ? 'Remove like' : 'Like', icon: Heart, onSelect: actions.onToggleLike });
+  if (actions.onToggleDownload) {
+    items.push({
       label: downloaded ? 'Remove download' : 'Download',
       icon: Download,
       onSelect: actions.onToggleDownload,
       disabled: !track.available && !downloaded,
-    },
-    'separator',
-    { label: 'Go to artist', icon: UserRound, onSelect: actions.onGoToArtist },
-    {
-      label: 'Go to album',
-      icon: Disc3,
-      onSelect: actions.onGoToAlbum,
-      disabled: track.album === null,
-    },
-    { label: 'Share', icon: Share2, onSelect: actions.onShare },
-  ];
+    });
+  }
+  if (go.length > 0) items.push('separator', ...go);
 
   function isControl(event: MouseEvent<HTMLElement>): boolean {
     // Clicks in the open menu bubble here through React, though it renders elsewhere.
@@ -178,7 +184,8 @@ export function TrackRow({
         </div>
       </div>
 
-      {track.album && (
+      {/* A numbered list belongs to one album, so its name would only repeat. */}
+      {track.album && number === undefined && (
         <div className="hidden w-1/4 min-w-0 truncate text-sm text-muted tablet:block">
           {track.album.name}
         </div>

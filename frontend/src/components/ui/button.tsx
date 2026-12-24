@@ -38,7 +38,7 @@ export function Button({
         else onClick?.(event);
       }}
       className={cx(
-        'inline-flex min-h-touch items-center justify-center gap-2 rounded-panel px-5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100 aria-disabled:cursor-progress dense:min-h-10 dense:px-4',
+        'inline-flex min-h-touch items-center justify-center gap-2 rounded-panel px-5 whitespace-nowrap text-sm font-semibold transition active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100 aria-disabled:cursor-progress dense:min-h-10 dense:px-4',
         variants[variant],
         className,
       )}

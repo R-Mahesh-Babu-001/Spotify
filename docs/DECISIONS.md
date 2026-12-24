@@ -25,3 +25,13 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Shuffle, repeat, likes and volume** use ink, since marigold is reserved.
 - **Artist tiles are portrait** and **playlist covers are four vertical slices**, so the types look different.
 - **On phones** a track is liked from its menu; the heart shows only on liked tracks, to leave room for titles.
+
+## Interface: shell, player and first screens
+- **Demo catalog:** `npm run dev` opens the listener app on a fictional library with music generated in the
+  browser (`src/dev/demo-*.ts`). Production builds leave it out and still open the status page.
+- **One seam for the backend:** screens read music only through the `Catalog` interface in `lib/catalog.ts`.
+  The API client will implement it, and `src/dev/demo-app.tsx` shows how it is connected.
+- **Cover tint** is mixed into the theme's surface at a fixed strength, so text contrast does not depend on the cover.
+- **Artist pages** do not exist yet, so "Go to artist" searches for the artist.
+- **Not built yet:** saving the queue across a refresh, preloading, sleep timer, quality, downloads, adding to
+  playlists. They are left out of the interface instead of being shown as dead buttons.
