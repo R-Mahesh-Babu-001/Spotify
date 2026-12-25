@@ -82,6 +82,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** when one tab starts playing, pause the others (`BroadcastChannel`), and let only one count time. **Effort:** medium. **Confirmed** (browser and API)
 
 ### A-07 A short database problem can leave a song on "Preparing" for good
+- **Fixed** in `c6a685a`: every step is tried again for about a minute. After a longer break the server looks for such songs by itself, first after a minute, until none is left. A finished song is no longer marked as failed when only the clean-up after it fails.
 - **Where:** `backend/app/services/processing.py:124-128` and `:291-304`; only tried again at `:97-106`
 - **Wrong:** taking the job and writing down a failure are outside the error handling. Unfinished songs are looked for only at
   start and once 31 minutes later.
