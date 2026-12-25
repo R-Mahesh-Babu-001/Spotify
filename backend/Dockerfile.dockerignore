@@ -1,3 +1,4 @@
+# Docker reads this file because it is next to the Dockerfile. Paths start at the project folder.
 # Only what the image needs. Everything else, above all .env files, stays out.
 *
 !backend

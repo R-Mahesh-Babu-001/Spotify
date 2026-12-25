@@ -1,9 +1,10 @@
-# For GitHub Actions and computers with Docker. Everyday development uses Neon; see docs/SETUP.md.
+# For GitHub Actions and computers with Docker. Everyday development uses Neon.
+# Start it from the project folder:   docker compose -f backend/docker-compose.yml up --build
 name: lowtide
 
 x-api: &api
   image: lowtide-backend
-  env_file: ./backend/.env.example
+  env_file: ./.env.example
   environment:
     DATABASE_URL: postgresql://lowtide:local-only@postgres:5432/lowtide?sslmode=disable
     DATABASE_DIRECT_URL: postgresql://lowtide:local-only@postgres:5432/lowtide?sslmode=disable
@@ -31,7 +32,7 @@ services:
   # Runs once per start: applies migrations and prepares the storage bucket.
   setup:
     <<: *api
-    build: { context: ., dockerfile: backend/Dockerfile }
+    build: { context: .., dockerfile: backend/Dockerfile }
     command: ["sh", "-c", "alembic upgrade head && python -m app.storage.prepare"]
     depends_on:
       postgres: { condition: service_healthy }

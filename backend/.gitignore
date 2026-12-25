@@ -1,0 +1,17 @@
+# Settings with passwords and keys. Only the example, without values, belongs in git.
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+
+# Database backups: they hold personal data
+backups/
+*.dump

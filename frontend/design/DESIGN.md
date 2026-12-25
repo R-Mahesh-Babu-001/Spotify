@@ -300,7 +300,7 @@ Home 0.2% and 0%, Search 0.3% and 0.2% (the outline above), Library 0.1% and 0%,
 and 0.02%. The mini player and navigation are compared on Home only, because Stitch draws them differently on each page.
 
 ## Where Stitch disagrees with itself
-Proposed choice first. Each is a question in `/PLAN.md` where it matters.
+Proposed choice first.
 - **Page background:** three near-black values, listed under Colors. Keep each as drawn.
 - **Library:** the visible version uses neutral grays (`#141414`, `#161616`, `#a3a3a3`, `#222222`); the hidden one uses the theme. Use the visible one.
 - **Selected filter:** white in Library, Analytics, Notifications and Requests; orange in Dashboard, Songs, Users and User Details. Keep each as drawn.

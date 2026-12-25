@@ -1,14 +1,13 @@
+# frontend/ and backend/ have their own lists as well.
+# Settings with passwords and keys. Only the example, without values, belongs in git.
 .env
 .env.*
 !.env.example
-.venv/
-__pycache__/
-.mypy_cache/
-.ruff_cache/
-.pytest_cache/
-node_modules/
-dist/
-*.tsbuildinfo
-screenshots/
-backups/
-*.dump
+
+# Files of the computer and the editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log

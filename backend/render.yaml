@@ -1,4 +1,5 @@
-# The production service on Render. Nothing is deployed until you connect this repository; see DEPLOY.md.
+# The production service on Render. Nothing is deployed until you connect this repository.
+# In Render, set the Blueprint Path to backend/render.yaml. The paths below start at the project folder.
 # Values with `sync: false` are asked for in Render's dashboard and never written here.
 services:
   - type: web

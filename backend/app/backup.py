@@ -42,7 +42,10 @@ def _run(program: str, *arguments: str, url: str | None = None) -> str:
             [program, *arguments], env=environment, capture_output=True, text=True, check=False
         )
     except OSError as error:
-        msg = f"{program} was not found. Install PostgreSQL's command line tools: see DEPLOY.md."
+        msg = (
+            f"{program} was not found. Install PostgreSQL's command line tools, "
+            "or set PG_DUMP_PATH and PG_RESTORE_PATH."
+        )
         raise BackupError(msg) from error
     if done.returncode:
         lines = done.stderr.strip().splitlines() or ["no message"]

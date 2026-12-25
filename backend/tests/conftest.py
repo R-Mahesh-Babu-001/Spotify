@@ -75,7 +75,7 @@ async def _claim_database(url: str) -> None:
 def database_url() -> str:
     own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])  # type: ignore[call-arg]
     if own.test_database_url is None:
-        pytest.fail("Set TEST_DATABASE_URL in backend/.env. See docs/SETUP.md.", pytrace=False)
+        pytest.fail("Set TEST_DATABASE_URL in backend/.env.", pytrace=False)
     url = own.test_database_url.get_secret_value()
     in_use = {own.database_url.get_secret_value(), own.database_direct_url.get_secret_value()}
     if _address(url) in {_address(other) for other in in_use}:

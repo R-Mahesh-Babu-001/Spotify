@@ -155,7 +155,7 @@ async def check(settings: Settings) -> None:
     except OSError:
         report("FFmpeg", "not found. Set FFMPEG_PATH, or open a new terminal")
     if failures:
-        raise CommandError("Some checks failed. See docs/SETUP.md.")
+        raise CommandError("Some checks failed. Compare your settings with .env.example.")
 
 
 async def contents(settings: Settings) -> None:
@@ -182,7 +182,7 @@ def write_backup(settings: Settings, folder: Path) -> None:
 
 async def read_backup(settings: Settings, file: Path) -> None:
     if settings.restore_database_url is None:
-        raise CommandError("Set RESTORE_DATABASE_URL to a new, empty database. See DEPLOY.md.")
+        raise CommandError("Set RESTORE_DATABASE_URL to a new, empty database.")
     url = settings.restore_database_url.get_secret_value()
     amounts = await restore(url, file, pg_restore=settings.pg_restore_path)
     print("Restored: " + ", ".join(f"{n} {name}" for name, n in amounts.items()) + ".")
