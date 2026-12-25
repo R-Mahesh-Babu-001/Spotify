@@ -3,8 +3,6 @@ export type ArtworkSource = {
   src: string;
   /** Other sizes, in `srcset` format. */
   srcSet?: string;
-  /** Main color, used to tint surfaces around the image. */
-  tint?: string;
 };
 
 export type NamedRef = { id: string; name: string };
