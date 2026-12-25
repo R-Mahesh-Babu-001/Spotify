@@ -1,53 +1,54 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { showToast } from '@/components/ui/toast-store';
 import { problemText, type Schemas } from '../use-admin';
 import { isCancelled, type Progress, type Transfer, UploadError } from './send';
 
-export type TransferState = { step: 'idle' } | Progress | { step: 'failed'; message: string };
+export type TransferState =
+  | { step: 'idle' }
+  | Progress
+  /** `unsent`: the server has the song, but not its whole file. */
+  | { step: 'failed'; message: string; unsent: boolean };
 
-/** Runs one transfer for a screen. Leaving the screen stops it. */
+/** Leaving the page now would lose the song. What has arrived goes on without the page. */
+export const isAtRisk = ({ step, unsent = false }: { step: string; unsent?: boolean }) =>
+  step === 'sending' || (step === 'failed' && unsent);
+
+/** Runs one transfer for a screen. Leaving the screen stops it, unless its file has already arrived. */
 export function useTransfer(onReady: (song: Schemas['AdminSongOut']) => void) {
   const client = useQueryClient();
   const [state, setState] = useState<TransferState>({ step: 'idle' });
-  const current = useRef<{ transfer: Transfer; stop: AbortController } | null>(null);
+  const current = useRef<{ transfer: Transfer; stop: AbortController; failed: boolean } | null>(null);
+  const left = useRef(false);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
       const running = current.current;
-      if (!running) return;
+      if (!running || !(running.failed ? running.transfer.unsent : !running.transfer.sent)) return;
       running.stop.abort();
       void running.transfer.discard();
-    },
-    [],
-  );
+    };
+  }, []);
 
   const busy = state.step === 'sending' || state.step === 'processing';
-  useEffect(() => {
-    if (!busy) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => {
-      window.removeEventListener('beforeunload', warn);
-    };
-  }, [busy]);
 
   async function run(transfer: Transfer) {
-    const stop = new AbortController();
-    current.current = { transfer, stop };
+    const own = { transfer, stop: new AbortController(), failed: false };
+    current.current = own;
     try {
-      const song = await transfer.run(setState, stop.signal);
+      const song = await transfer.run(setState, own.stop.signal);
       current.current = null;
       setState({ step: 'idle' });
       void client.invalidateQueries();
       onReady(song);
     } catch (error) {
       if (isCancelled(error)) return;
-      setState({
-        step: 'failed',
-        message: error instanceof UploadError ? error.message : problemText(error),
-      });
+      own.failed = true;
+      const message = error instanceof UploadError ? error.message : problemText(error);
+      setState({ step: 'failed', message, unsent: transfer.unsent });
+      if (left.current) showToast({ tone: 'error', message });
     }
   }
 

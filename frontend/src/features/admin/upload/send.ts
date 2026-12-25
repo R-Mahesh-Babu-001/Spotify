@@ -1,4 +1,4 @@
-import { api, unwrap } from '@/lib/api/client';
+import { api, ApiError, unwrap } from '@/lib/api/client';
 import type { Schemas } from '../use-admin';
 import { audioType, imageType } from './files';
 
@@ -7,7 +7,9 @@ type Target = Schemas['SignedUpload'];
 
 export type Progress =
   /** `percent` of all files together. */
-  { step: 'sending'; percent: number } | { step: 'processing' };
+  | { step: 'sending'; percent: number }
+  /** `arrived`: the server knows that it has the whole file. */
+  | { step: 'processing'; arrived: boolean };
 
 export class UploadError extends Error {}
 
@@ -66,6 +68,20 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 const songPath = (id: string) => ({ params: { path: { song_id: id } } });
+
+/** The song starts only with this request, so a lost connection must not end it. Repeating it does no harm. */
+async function reportArrival(id: string, signal: AbortSignal): Promise<void> {
+  for (const pause of [1000, 3000, 9000]) {
+    try {
+      await unwrap(api.POST('/api/v1/admin/songs/{song_id}/complete', { ...songPath(id), signal }));
+      return;
+    } catch (error) {
+      if (isCancelled(error) || (error instanceof ApiError && error.status < 500)) throw error;
+      await wait(pause, signal);
+    }
+  }
+  await unwrap(api.POST('/api/v1/admin/songs/{song_id}/complete', { ...songPath(id), signal }));
+}
 
 /** Looks again until the server is done with the file, less and less often. */
 async function untilReady(id: string, signal: AbortSignal): Promise<AdminSong> {
@@ -136,6 +152,16 @@ export class Transfer {
     }, false);
   }
 
+  /** Leaving now would lose the song: its file is not completely in the storage. */
+  get unsent(): boolean {
+    return !this.completed && this.started !== null;
+  }
+
+  /** All files are in the storage, so the rest needs no page. */
+  get sent(): boolean {
+    return this.completed || (this.started?.targets.every(({ sent }) => sent) ?? false);
+  }
+
   async run(onProgress: (progress: Progress) => void, signal: AbortSignal): Promise<AdminSong> {
     if (this.started && !this.completed && Date.now() > this.started.until) await this.discard();
     if (!this.started) {
@@ -173,16 +199,11 @@ export class Transfer {
         }
         done += item.file.size;
       }
-      onProgress({ step: 'processing' });
-      await unwrap(
-        api.POST('/api/v1/admin/songs/{song_id}/complete', {
-          ...songPath(id),
-          signal,
-        }),
-      );
+      onProgress({ step: 'processing', arrived: false });
+      await reportArrival(id, signal);
       this.completed = true;
     } else if (this.failed) {
-      onProgress({ step: 'processing' });
+      onProgress({ step: 'processing', arrived: true });
       await unwrap(
         api.POST('/api/v1/admin/songs/{song_id}/retry', {
           ...songPath(id),
@@ -191,7 +212,7 @@ export class Transfer {
       );
       this.failed = false;
     }
-    onProgress({ step: 'processing' });
+    onProgress({ step: 'processing', arrived: true });
     try {
       return await untilReady(id, signal);
     } catch (error) {

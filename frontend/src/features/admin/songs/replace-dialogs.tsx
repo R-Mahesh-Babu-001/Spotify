@@ -8,7 +8,8 @@ import { ArtworkField } from '../upload/artwork-field';
 import { AudioField } from '../upload/audio-field';
 import { TransferStatus } from '../upload/footer';
 import { sendImage, Transfer, UploadError } from '../upload/send';
-import { useTransfer } from '../upload/use-transfer';
+import { isAtRisk, useTransfer } from '../upload/use-transfer';
+import { LeaveWarning } from '../leave-warning';
 import { problemText, type Schemas, useAction } from '../use-admin';
 
 type Props = { song: Schemas['AdminSongOut']; onClose: () => void };
@@ -47,6 +48,10 @@ export function ReplaceAudio({ song, onClose }: Props) {
         )
       }
     >
+      <LeaveWarning
+        when={isAtRisk(transfer.state)}
+        description="The new audio is still uploading and will not be used. The song keeps the audio it has."
+      />
       <AudioField file={file} onFile={setFile} disabled={!idle} />
       {transfer.state.step !== 'idle' && (
         <TransferStatus
