@@ -450,11 +450,12 @@ async def test_replacing_audio_never_silences_a_song(
     song = await replace(song_id, samples["mp3"])
     assert song["processing_status"] == "ready"
     assert 2_500 < song["duration_ms"] < 3_500
-    assert {item.key for item in bucket.objects.all()} == {f"tracks/{song_id}/128.m4a"}
+    files = {item.key for item in bucket.objects.all()}
+    assert [key.split("/")[:2] for key in files] == [["tracks", song_id]]
 
     song = await replace(song_id, samples["art"])
     assert (song["processing_status"], song["failure_code"]) == ("failed", "invalid_file")
-    assert {item.key for item in bucket.objects.all()} == {f"tracks/{song_id}/128.m4a"}
+    assert {item.key for item in bucket.objects.all()} == files
     stream = await http.post(f"{API}/songs/{song_id}/stream", headers=listener)
     assert stream.status_code == 200
 

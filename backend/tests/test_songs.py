@@ -484,3 +484,82 @@ async def test_a_ready_song_stays_ready_when_cleaning_up_fails(
     monkeypatch.setattr(live_app.state.processor, "run_deletions", refuse)
     song = await upload(samples["mp3"])
     assert song["processing_status"] == "ready"
+
+
+@pytest.fixture
+def replace(live_app: FastAPI, http: AsyncClient, editor: Headers) -> Upload:
+    async def run(song_id: str, file: Path) -> dict[str, Any]:
+        body = {
+            "file_name": file.name, "content_type": "audio/mpeg", "size_bytes": file.stat().st_size,
+        }  # fmt: skip
+        url = f"{ADMIN}/{song_id}"
+        started = await http.post(f"{url}/audio", json=body, headers=editor)
+        assert started.status_code == 201, started.text
+        link = started.json()["audio"]
+        async with httpx.AsyncClient() as browser:
+            await browser.put(link["url"], content=file.read_bytes(), headers=link["headers"])
+        assert (await http.post(f"{url}/complete", headers=editor)).status_code == 202
+        await live_app.state.processor.wait()
+        song: dict[str, Any] = (await http.get(url, headers=editor)).json()
+        return song
+
+    return run
+
+
+async def _audio(live_app: FastAPI, bucket: Any) -> tuple[Any, ...]:
+    """Everything that decides what listeners hear."""
+    async with live_app.state.sessions() as session:
+        song = await session.scalar(select(Song))
+    sound = bucket.Object(song.audio_key).get()["Body"].read()
+    return song.audio_key, sound, song.duration_ms, song.source_sha256, song.stored_bytes
+
+
+async def test_a_failed_replacement_leaves_the_old_audio(
+    live_app: FastAPI, http: AsyncClient, bucket: Any, samples: dict[str, Path], editor: Headers,
+    upload: Upload, replace: Upload, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:  # fmt: skip
+    song = await upload(samples["mp3"])
+    files, before = _files(bucket), await _audio(live_app, bucket)
+
+    fake = tmp_path / "fake.mp3"
+    fake.write_bytes(b"MZ" + b"\0" * 500)
+    assert (await replace(song["id"], fake))["failure_code"] == "invalid_file"
+    assert (await _audio(live_app, bucket), _files(bucket)) == (before, files)
+
+    with monkeypatch.context() as broken:
+
+        async def refuse(*_: Any) -> None:
+            raise OSError("the database is away")
+
+        broken.setattr(live_app.state.processor, "_finish", refuse)
+        broken.setattr("app.services.processing._SAVE_AGAIN_AFTER", ())
+        failed = await replace(song["id"], samples["wav"])
+    assert (failed["processing_status"], failed["can_retry"]) == ("failed", True)
+    assert await _audio(live_app, bucket) == before
+
+    await http.post(f"{ADMIN}/{song['id']}/retry", headers=editor)
+    await live_app.state.processor.wait()
+    after = await _audio(live_app, bucket)
+    assert after[3] != before[3]
+    assert _files(bucket) == {after[0]}  # Neither the old audio nor the failed attempt is left.
+    assert (await http.delete(f"{ADMIN}/{song['id']}", headers=editor)).status_code == 204
+    await live_app.state.processor.wait()
+    assert _files(bucket) == set()
+
+
+async def test_giving_up_a_replacement_removes_what_was_made(
+    live_app: FastAPI, bucket: Any, samples: dict[str, Path], upload: Upload, replace: Upload,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # fmt: skip
+    song = await upload(samples["mp3"])
+    with monkeypatch.context() as broken:
+
+        async def refuse(*_: Any) -> None:
+            raise OSError("the database is away")
+
+        broken.setattr(live_app.state.processor, "_finish", refuse)
+        broken.setattr("app.services.processing._SAVE_AGAIN_AFTER", ())
+        await replace(song["id"], samples["wav"])
+    ready = await replace(song["id"], samples["flac"])
+    assert ready["processing_status"] == "ready"
+    assert _files(bucket) == {(await _audio(live_app, bucket))[0]}

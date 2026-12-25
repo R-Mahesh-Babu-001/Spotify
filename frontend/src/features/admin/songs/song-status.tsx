@@ -25,8 +25,13 @@ export function SongStatus({ song }: { song: Song }) {
         <span className="text-label-sm text-muted">{formatMoment(song.publish_at)}</span>
       )}
       {isWorking(song) && <Badge tone="info">Preparing</Badge>}
-      {song.processing_status === 'failed' && <Badge tone="danger">Audio failed</Badge>}
-      {song.processing_status === 'awaiting_upload' && <Badge tone="neutral">No audio yet</Badge>}
+      {/* A song that plays keeps its audio, whatever happens to the file that should replace it. */}
+      {song.processing_status === 'failed' && (
+        <Badge tone="danger">{song.is_playable ? 'New audio failed' : 'Audio failed'}</Badge>
+      )}
+      {song.processing_status === 'awaiting_upload' && !song.is_playable && (
+        <Badge tone="neutral">No audio yet</Badge>
+      )}
     </span>
   );
 }

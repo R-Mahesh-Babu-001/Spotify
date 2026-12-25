@@ -55,6 +55,8 @@ Choices made where the brief was open, or where it had to change. Newest phase l
   no new cookie, because two open tabs can refresh at the same moment. The app only treats a login as ended when our own
   server says so, not when a proxy or a Wi-Fi login page answers 401 or 403.
 - **Signup says when an email is taken.** Login and password reset do not reveal it.
+- **Replaced audio gets its own file names** (`tracks/SONG/UPLOAD/128.m4a`). The song switches to them in the same step
+  that saves the new length, and only then are the old files deleted.
 - **Artwork links stay the same for an hour**, so browsers can cache pictures. Audio links are always new.
 - **Artwork uploaded with a song** becomes the album cover if the album has none.
 - **Search is not rate limited.** The brief asks for login, signup and upload.

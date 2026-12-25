@@ -13,12 +13,31 @@ def source_artwork(song_id: UUID) -> str:
     return f"uploads/{song_id}/artwork"
 
 
-def original_audio(song_id: UUID) -> str:
-    return f"originals/{song_id}"
+def original_audio(song_id: UUID, version: str | None = None) -> str:
+    return f"originals/{song_id}/{version}" if version else f"originals/{song_id}"
 
 
-def track(song_id: UUID, bitrate: int) -> str:
-    return f"tracks/{song_id}/{bitrate}.m4a"
+def track(song_id: UUID, bitrate: int, version: str | None = None) -> str:
+    """Audio that replaces other audio has a version, so the old files stay until it is ready."""
+    folder = f"tracks/{song_id}/{version}" if version else f"tracks/{song_id}"
+    return f"{folder}/{bitrate}.m4a"
+
+
+def audio_files(song_id: UUID, version: str | None = None) -> list[str]:
+    """Everything that can be made from one uploaded audio file."""
+    tracks = [track(song_id, bitrate, version) for bitrate in (128, 256)]
+    return [*tracks, original_audio(song_id, version)]
+
+
+def version_of_upload(source_key: str) -> str | None:
+    """The first upload of a song has no version."""
+    name = source_key.rsplit("/", 1)[-1]
+    return None if name == "audio" else name
+
+
+def version_of_track(audio_key: str) -> str | None:
+    parts = audio_key.split("/")
+    return parts[2] if len(parts) == 4 else None
 
 
 def replacement(song_id: UUID, upload_id: UUID) -> str:

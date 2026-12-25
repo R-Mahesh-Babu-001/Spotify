@@ -20,7 +20,7 @@ from app.db.session import Sessions
 from app.media.ffmpeg import Ffmpeg, MediaError
 from app.models import Album, Image, ProcessingStatus, RateLimit, Song, StorageDeletion
 from app.schemas.songs import MAX_ARTWORK_BYTES
-from app.services.songs import file_keys, queue_deletions
+from app.services.songs import file_keys, queue_deletions, upload_keys
 from app.storage import keys
 from app.storage.client import ObjectStorage, ObjectTooLargeError
 
@@ -50,6 +50,10 @@ class _Job:
     source_bytes: int
     # The song already plays: only its audio changes.
     is_replacement: bool
+
+    @property
+    def version(self) -> str | None:
+        return keys.version_of_upload(self.source_key)
 
 
 @dataclass(frozen=True)
@@ -260,7 +264,7 @@ class SongProcessor:
 
             stored = 0
             for bitrate, path in tracks.items():
-                key = keys.track(job.song_id, bitrate)
+                key = keys.track(job.song_id, bitrate, job.version)
                 stored += await self._storage.upload(path, key, "audio/mp4")
             prefix = None
             if covers:
@@ -273,9 +277,8 @@ class SongProcessor:
                         path, keys.cover(prefix, size), "image/webp"
                     )
             if self._settings.audio_keep_originals:
-                stored += await self._storage.upload(
-                    source, keys.original_audio(job.song_id), "application/octet-stream"
-                )
+                original = keys.original_audio(job.song_id, job.version)
+                stored += await self._storage.upload(source, original, "application/octet-stream")
             return _Result(sha256, duration_ms, 256 in tracks, prefix, stored)
 
     async def _make_covers(
@@ -319,12 +322,17 @@ class SongProcessor:
                     return
                 if song.processing_status is not ProcessingStatus.processing:
                     return  # Saved already, but the answer of the database got lost.
+                if song.audio_key and job.version:
+                    # Nobody gets a link to the old audio from now on.
+                    old = keys.audio_files(job.song_id, keys.version_of_track(song.audio_key))
+                    await queue_deletions(session, old)
                 song.processing_status = ProcessingStatus.ready
                 song.source_sha256 = result.sha256
                 song.duration_ms = result.duration_ms
                 song.stored_bytes = result.stored_bytes
-                song.audio_key = keys.track(job.song_id, 128)
-                song.audio_high_key = keys.track(job.song_id, 256) if result.high_quality else None
+                high = keys.track(job.song_id, 256, job.version)
+                song.audio_key = keys.track(job.song_id, 128, job.version)
+                song.audio_high_key = high if result.high_quality else None
                 song.failure_code = song.failure_detail = None
                 if result.cover_prefix and result.cover_prefix == keys.cover_prefix(job.song_id):
                     song.artwork_key = result.cover_prefix
@@ -340,8 +348,7 @@ class SongProcessor:
             raise DuplicateSongError(_DUPLICATE) from error
 
     async def _discard(self, session: AsyncSession, job: _Job, result: _Result) -> None:
-        made = [keys.track(job.song_id, 128), keys.track(job.song_id, 256)]
-        made += [keys.original_audio(job.song_id), job.source_key]
+        made = [*keys.audio_files(job.song_id, job.version), job.source_key]
         if result.cover_prefix and result.cover_prefix == keys.cover_prefix(job.song_id):
             made += keys.covers(result.cover_prefix)
         await queue_deletions(session, made)
@@ -354,9 +361,9 @@ class SongProcessor:
             song.processing_status = ProcessingStatus.failed
             song.failure_code, song.failure_detail = code, detail
             if not keep_source:
-                sources = [key for key in (song.source_key, song.artwork_source_key) if key]
                 # What a song already plays must survive a replacement that did not work.
-                await queue_deletions(session, sources if song.audio_key else file_keys(song))
+                files = upload_keys(song) if song.audio_key else file_keys(song)
+                await queue_deletions(session, files)
                 song.source_key = song.artwork_source_key = None
 
     async def run_deletions(self) -> None:
