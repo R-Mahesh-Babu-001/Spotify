@@ -66,6 +66,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** load the list again after saving when it was not there. **Effort:** small. **Confirmed** (test)
 
 ### A-05 Without internet, creating a playlist hangs and likes can get lost
+- **Fixed** in `a9905f2`: changes fail at once with a message, and what was shown is put back. Likes made offline are not kept for later; that would be the larger option in the fix above.
 - **Where:** `frontend/src/lib/query-client.ts:6`: `networkMode: 'always'` is set for reading, not for changes
 - **Wrong:** changes wait without end for the connection. No error appears, and what waits exists only while the app is open.
 - **Reproduce:** go offline and create a playlist: after 1.5 seconds neither saved nor failed, only "paused".
