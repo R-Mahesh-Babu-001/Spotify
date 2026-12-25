@@ -113,6 +113,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Effect:** the admin sees "something went wrong". Nothing is damaged. **Fix:** check first. **Effort:** small. **Confirmed** (test)
 
 ### A-11 Files are left behind and the storage number is wrong
+- **Fixed** in `601ecae`: covers of a deleted artist's albums, unfinished replacements and covers of an album deleted meanwhile are removed, and a cover stays counted after its audio is replaced. Files left behind earlier are not found by this; that needs A-17.
 - **Where:** `catalog.py:146`, `processing.py:266`, `processing.py:333-337`
 - **Wrong:** (a) deleting an artist deletes their albums but not the album covers; (b) after replacing audio the song's cover
   is no longer counted; (c) a replacement that is never finished leaves its uploaded file for ever.
