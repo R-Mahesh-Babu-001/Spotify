@@ -21,6 +21,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 ## High
 
 ### A-01 Leaving the upload page silently deletes the song
+- **Fixed** in `578631d`: the page asks before a song that is still uploading is given up. A song that has arrived is prepared in the background and appears in Songs. The waiting list of a bulk upload is emptied.
 - **Where:** `frontend/src/features/admin/upload/use-transfer.ts:14-22`, `send.ts:204-210`, `bulk-upload.tsx:78-86` and `:177-179`
 - **Wrong:** when the page closes, the transfer is stopped and the new song is deleted from the server. The browser's own
   "leave page?" question covers only closing the tab, not links inside the app. This also happens when the file has already
