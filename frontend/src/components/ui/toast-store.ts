@@ -5,6 +5,8 @@ export type ToastInput = {
   tone?: 'default' | 'error';
   /** For example Undo. Running it also closes the toast. */
   action?: { label: string; onClick: () => void };
+  /** Stays until it is used or closed. */
+  lasting?: boolean;
 };
 
 export type ToastItem = ToastInput & { id: number };

@@ -18,6 +18,7 @@ export function toTrack(song: Schemas['SongOut']): TrackSummary {
     durationMs: song.duration_ms ?? 0,
     explicit: song.explicit,
     available: true,
+    downloadable: song.allow_download,
     artwork: toArtwork(song.artwork),
   };
 }

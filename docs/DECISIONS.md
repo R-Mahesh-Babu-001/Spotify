@@ -87,7 +87,6 @@ Choices made where the brief was open, or where it had to change. Newest phase l
   liked songs, because there is no way to save or follow them yet.
 - **Now Playing** is a page (`/now-playing`). On wide screens it stays inside the layout, with queue and lyrics beside it.
 - **Album, artist, genre, liked songs and recently played** have no design. They use the Playlist page.
-- **The download button** of Playlist is left out until downloads work.
 - **Playlist cards on Home** open the playlist. Songs play.
 
 ## Admin
@@ -99,7 +98,7 @@ Choices made where the brief was open, or where it had to change. Newest phase l
   percentage points. **Songs played** counts plays, by the 30 second rule.
 - **Deleting a song deletes its plays** from the statistics too. Hiding keeps them.
 - **Live activity** refreshes each minute while visible, so that Neon can sleep. Viewers don't see it: it names people.
-- **Notifications** arrive under the bell in the app. Push to a locked phone comes with the PWA phase, and the page says so.
+- **Notifications** arrive under the bell in the app. There is no push to a locked phone, and the page says so.
 - **Scheduled songs and notifications** need no timer: they appear when their time has passed and somebody looks.
 - **Bulk upload:** up to 25 files, two at a time. Tags are read in the browser, details can come from a CSV file. The
   server finds duplicates by the hash of the file.
@@ -112,3 +111,23 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Listeners** can request a song, report a problem and send feedback from Profile, the song menu and an empty search. Stitch
   has no screen for it. Searches that find nothing are counted without a name.
 - **No bottom player in the admin area**, as in Stitch. Music continues.
+
+## Offline and installing
+- **Downloads** are kept in IndexedDB by user and song ID, never by their signed link. The server checks "Allow downloads"
+  for each one. The limit is 1 GB, or what the listener chooses. Songs that are deleted, hidden or no longer allowed are
+  removed the next time the app is online.
+- **Offline there is only the Downloads page and the player.** Playlists and Library need a connection.
+- **The service worker** keeps only files of the app itself: never answers of the API, never files from storage.
+- **Logging out** deletes downloads, queue, searches and unsent events. Only the volume stays, and that the install
+  suggestion was closed. The ID of the last user is remembered while logged in, to find downloads without a connection.
+- **Updates** are offered only when no music plays, and installed only when the listener agrees.
+- **The first visit** starts the service worker a few seconds late, because saving the app slowed down the first page.
+
+## Production
+- **One image and one service.** The API serves the web app, so there is one address, which login cookies on iPhone need,
+  and one place for the security headers. This replaced nginx.
+- **Security policy:** scripts, styles and fonts only from our own address; audio and pictures also from storage. Inline
+  styles are allowed, because covers and progress bars need them.
+- **`POST /auth/refresh` answers 204** when nobody is logged in, because every new visitor asks.
+- **`glob` is pinned newer** than `workbox-build` asks for, because the older ones have known weaknesses. Only used to build.
+- **Backups** leave out logins, reset links and rate limits. Restoring works only into an empty database.

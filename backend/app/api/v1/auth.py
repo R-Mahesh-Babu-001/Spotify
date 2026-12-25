@@ -14,7 +14,7 @@ from app.schemas.auth import (
     UserOut,
 )
 from app.services import rate_limit, users
-from app.services.auth import Login, SessionEndedError, send_reset_link
+from app.services.auth import Login, send_reset_link
 
 COOKIE = "lowtide_refresh"
 COOKIE_PATH = "/api/v1/auth"
@@ -78,12 +78,17 @@ async def login(
     return _answer(response, settings, result)
 
 
-@router.post("/refresh", operation_id="refresh")
+@router.post(
+    "/refresh",
+    operation_id="refresh",
+    response_model=AccessToken,
+    responses={204: {"description": "Nobody is logged in on this device"}},
+)
 async def refresh(
     response: Response, auth: Auth, settings: AppSettings, token: RefreshCookie = None
-) -> AccessToken:
+) -> AccessToken | Response:
     if token is None:
-        raise SessionEndedError("Please log in.")
+        return Response(status_code=204)  # Every new visitor asks. That is not an error.
     return _answer(response, settings, await auth.refresh(token))
 
 

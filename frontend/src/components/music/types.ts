@@ -18,6 +18,8 @@ export type TrackSummary = {
   explicit: boolean;
   /** False when the track was unpublished or is still processing. */
   available: boolean;
+  /** The team allows keeping it on a device. */
+  downloadable?: boolean;
   artwork: ArtworkSource | null;
 };
 

@@ -258,7 +258,7 @@ class UserDirectory:
         return users, encode_cursor(shown[-1][0].id) if len(rows) > limit else None
 
     async def _rows(
-        self, rows: Sequence[Row[tuple[User, datetime | None]]], now: datetime
+        self, rows: Sequence[Row[User, datetime | None]], now: datetime
     ) -> list[UserRow]:
         totals = await self._session.execute(
             select(

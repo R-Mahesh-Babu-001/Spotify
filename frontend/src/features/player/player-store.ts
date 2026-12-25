@@ -9,6 +9,7 @@ export type SourceKind =
   | 'liked'
   | 'recent'
   | 'section'
+  | 'downloads'
   | 'search'
   | 'song';
 

@@ -60,7 +60,7 @@ def is_listenable() -> ColumnElement[bool]:
 async def list_songs(
     session: AsyncSession, *, genre: str | None, cursor: str | None, limit: int
 ) -> tuple[Sequence[Song], str | None]:
-    query: Select[tuple[Song]] = select(Song).options(*WITH_DETAILS).where(is_listenable())
+    query: Select[Song] = select(Song).options(*WITH_DETAILS).where(is_listenable())
     if genre:
         query = query.where(
             Song.genre_id == select(Genre.id).where(Genre.slug == genre).scalar_subquery()
@@ -96,7 +96,7 @@ async def list_all_songs(
         query = query.outerjoin(counts, counts.c.song_id == Song.id).order_by(
             counts.c.plays.desc().nulls_last()
         )
-    elif sort is SongSort.title:
+    elif sort is SongSort.by_title:
         query = query.order_by(func.lower(Song.title))
     songs, following = await fetch_offset(
         session, query.order_by(Song.id.desc()), cursor=cursor, limit=limit
@@ -105,7 +105,7 @@ async def list_all_songs(
     return songs, following, total or 0
 
 
-def _play_counts() -> Select[tuple[UUID, int]]:
+def _play_counts() -> Select[UUID, int]:
     return (
         select(PlayEvent.song_id, func.count().label("plays"))
         .where(PlayEvent.counted)
@@ -118,7 +118,7 @@ async def admin_songs(
 ) -> list[AdminSongOut]:
     ids = [song.id for song in songs]
     rows = await session.execute(_play_counts().where(PlayEvent.song_id.in_(ids)))
-    plays = dict(rows.tuples().all())
+    plays = {row[0]: row[1] for row in rows}
     featured = set(
         await session.scalars(
             select(HomePin.song_id)

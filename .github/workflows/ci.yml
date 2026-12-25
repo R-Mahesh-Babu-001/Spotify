@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 3 * * 1" # New weaknesses are found in old packages, so look every Monday.
 permissions:
   contents: read
 concurrency:
@@ -13,22 +15,25 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Start PostgreSQL
         run: |
           docker compose up -d --wait postgres
           docker compose exec -T postgres createdb -U lowtide lowtide_test
       - name: Build test image
-        run: docker build --target dev -t lowtide-dev backend
-      - name: Lint, types and tests
-        run: |
-          run() { docker run --rm --network host -e TEST_DATABASE_URL lowtide-dev "$@"; }
-          run ruff check .
-          run ruff format --check .
-          run mypy
-          run pytest
+        run: docker build --target dev -f backend/Dockerfile -t lowtide-dev .
+      - run: docker run --rm lowtide-dev ruff check .
+      - run: docker run --rm lowtide-dev ruff format --check .
+      - run: docker run --rm lowtide-dev mypy
+      - name: Tests
+        run: docker run --rm --network host -e TEST_DATABASE_URL lowtide-dev pytest
         env:
           TEST_DATABASE_URL: postgresql://lowtide:local-only@localhost:5432/lowtide_test?sslmode=disable
+      - name: Known weaknesses in Python packages
+        run: |
+          docker run --rm lowtide-dev sh -c "
+            uv export --locked --no-dev --format requirements-txt -o /tmp/packages.txt > /dev/null &&
+            uvx pip-audit --disable-pip --require-hashes -r /tmp/packages.txt"
 
   frontend:
     runs-on: ubuntu-latest
@@ -36,8 +41,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -49,15 +54,32 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Known weaknesses in npm packages
+        run: npm audit --audit-level=moderate
 
-  compose:
+  secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - run: docker compose up -d --build --wait web
-      - name: Web app and API answer through the proxy
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Look for passwords and keys in every commit
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait api
+      - name: The image serves the web app and the API, and has FFmpeg
         run: |
           curl -fsS http://localhost:8080/ | grep -q Lowtide
+          curl -fsS http://localhost:8080/search | grep -q Lowtide
+          curl -fsS http://localhost:8080/manifest.webmanifest > /dev/null
           curl -fsS http://localhost:8080/ready
+          curl -fsSI http://localhost:8080/ | grep -i content-security-policy
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/home)" = 401
+          docker compose exec -T api ffmpeg -version > /dev/null
+          test "$(docker compose exec -T api id -u)" = 10001
       - if: failure()
         run: docker compose logs

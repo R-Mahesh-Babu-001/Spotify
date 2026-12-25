@@ -150,7 +150,7 @@ class UploadService:
             raise ConflictError("This song is still being processed. Try again in a moment.")
         if song.source_key:
             await queue_deletions(self._session, [song.source_key])
-        song.source_key = keys.replacement(song.id, uuid7())
+        key = song.source_key = keys.replacement(song.id, uuid7())
         song.source_filename, song.source_bytes = upload.file_name, upload.size_bytes
         song.processing_status = ProcessingStatus.awaiting_upload
         song.failure_code = song.failure_detail = None
@@ -162,7 +162,7 @@ class UploadService:
             target_id=song.id,
             target_name=song.title,
         )
-        link = await self._sign(song.source_key, upload.content_type, upload.size_bytes)
+        link = await self._sign(key, upload.content_type, upload.size_bytes)
         await self._session.commit()
         return await get_song(self._session, song_id, include_hidden=True), link
 

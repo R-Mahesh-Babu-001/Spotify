@@ -1,7 +1,7 @@
 # Set up Neon and Cloudflare R2
 
 About 15 minutes. You fill in one file, `backend/.env`. Never paste its values into a chat, an issue or a commit.
-These are your **development** and **test** settings. Production gets its own Neon branch, bucket and keys later.
+These are your **development** and **test** settings. Production gets its own branch, bucket and keys; see [DEPLOY.md](../DEPLOY.md).
 
 ## 1. Create `.env`
 In `backend`, run:

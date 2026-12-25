@@ -30,6 +30,7 @@ const sourceLabels: Record<PlaySource['kind'], string> = {
   section: 'Playing from Home',
   search: 'Playing from search',
   song: 'Playing song',
+  downloads: 'Playing from this device',
 };
 
 /** Covers the whole screen on phones and tablets. On wide screens the player bar has the controls. */

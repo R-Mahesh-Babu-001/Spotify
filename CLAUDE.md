@@ -27,6 +27,9 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
   player, from 1024px (`desk:`) a sidebar and a player bar.
 - `features/admin`: pages use `SubHeader`, `PageBody`, `Loaded` and `usePages`; changes go through `useAction`. `RequireRole` in
   `routes.tsx` and `useCan` hide what a role may not do. Times there use `lib/dates.ts` (India time).
+- `features/downloads` keeps songs offline and `src/sw.ts` keeps the app itself. The service worker must never store API
+  answers or storage files. Whatever is stored for a user must be deleted at logout; `npm run e2e:pwa` checks both.
+- `features/pwa`: installing and updates. An update never interrupts music. Icons: `npm run icons:app` from `public/icon.svg`.
 - Icons come from `components/ui/icons.tsx`. Never edit it: add a line to `scripts/icons.mjs` and run `npm run icons`.
 - Shared components take props and never fetch. Show every state of a new one on `/dev/ui` (development only).
 - Do not pass position or display classes to a shared component. Wrap it instead.
@@ -45,6 +48,8 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
 - To stop using a file, queue it with `queue_deletions` in the same transaction.
 - FFmpeg runs only through `media/ffmpeg.py`, which forces the input format. Call it with `asyncio.to_thread`.
 - The app uses the pooled Neon URL, Alembic the direct one. `/health` never queries the database. No polling.
+- `app/web.py` serves the built app (`WEB_DIR`), `app/core/protection.py` sets the security headers. A new outside address
+  must be added to the policy there, or browsers block it.
 - Every new setting goes in `backend/.env.example` with a comment; a test enforces it.
 
 ## Safety
@@ -64,7 +69,7 @@ Backend (in `backend/`):
 - `uv run pytest` (needs `TEST_DATABASE_URL` and FFmpeg), or `uv run pytest -m "not integration"`
 - `uv run python -m uvicorn app.main:create_app --factory --port 8000` (reads `.env`)
 - `uv run python -m alembic upgrade head`; new migration: `uv run python -m alembic revision --autogenerate --rev-id 0004 -m "..."`
-- `uv run python -m app.cli check | cors | create-owner | seed` (setup: `docs/SETUP.md`)
+- `uv run python -m app.cli check | cors | create-owner | seed | backup | restore` (setup: `docs/SETUP.md`, production: `DEPLOY.md`)
 - `uv run python -m app.export_openapi` after any API change, then `npm run api:types` in `frontend/`
 - Avoid `uv run --env-file`: it strips quotes from list settings and the app fails to start.
 
@@ -72,6 +77,7 @@ Frontend (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm
 - `npm run compare` compares the designed pages with Stitch and checks all pages at four widths; `-- search` runs one. It needs `npm run dev`, the seeded API, and
   `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener, `COMPARE_ADMIN_EMAIL` and `COMPARE_ADMIN_PASSWORD` of an owner (`seed --history-for EMAIL` gives it recent songs).
 - `npm run e2e` walks through the main flows in Edge. Same needs as `compare`; it creates a test account each time.
+- `npm run e2e:pwa` tests the built app offline: `npm run build`, API with `WEB_DIR=../frontend/dist`, then set `BASE_URL`.
 - `npm run e2e:admin` uploads a song, plays it and finds the play in the admin area. Needs the same owner.
 - `npm run screenshots -- dev/ui` captures 360, 768, 1280 and 1600px and checks accessibility. Needs `npm run dev`.
   Look at the images in `frontend/screenshots/` too.

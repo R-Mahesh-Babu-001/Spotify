@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { IconButton } from '@/components/ui/icon-button';
-import { Bars, Heart, LoaderCircle } from '@/components/ui/icons';
+import { Bars, DownloadDone, Heart, LoaderCircle } from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { formatTime } from '@/lib/format';
 import { Artwork } from './artwork';
@@ -11,13 +11,15 @@ type SongRowProps = {
   /** Anything but `idle` marks the current song. */
   status?: PlaybackStatus;
   liked: boolean;
+  /** Is on this device and plays without internet. */
+  downloaded?: boolean;
   onPlay: () => void;
   onToggleLike: () => void;
   /** Usually a menu button. */
   menu?: ReactNode;
 };
 
-export function SongRow({ track, status = 'idle', liked, onPlay, onToggleLike, menu }: SongRowProps) {
+export function SongRow({ track, status = 'idle', liked, downloaded = false, onPlay, onToggleLike, menu }: SongRowProps) {
   const current = status !== 'idle';
   const Mark = status === 'loading' ? LoaderCircle : Bars;
   return (
@@ -50,6 +52,12 @@ export function SongRow({ track, status = 'idle', liked, onPlay, onToggleLike, m
             )}
           </span>
           <span className="block truncate text-body-sm text-muted">
+            {downloaded && (
+              <>
+                <DownloadDone className="mr-1 inline size-4 align-text-bottom text-accent" />
+                <span className="sr-only">Downloaded, </span>
+              </>
+            )}
             {track.available
               ? `${artistNames(track.artists)} • ${formatTime(track.durationMs)}`
               : 'Not available any more'}

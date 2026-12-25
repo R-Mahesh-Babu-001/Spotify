@@ -4,18 +4,34 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Clock, Equalizer } from '@/components/ui/icons';
+import { useDownloads } from '@/features/downloads/manager';
 import { useAppConfig } from '@/features/shell/app-config';
-import { refreshSession, useSession } from '@/lib/api/session';
+import { lastUserId, refreshSession, useSession } from '@/lib/api/session';
+import { useOnline } from '@/hooks/use-online';
 
 function useSessionCheck() {
   const status = useSession((state) => state.status);
   useEffect(() => {
     if (status === 'checking') void refreshSession();
   }, [status]);
+  useEffect(() => {
+    if (status !== 'unreachable') return;
+    // Logs in again by itself when the connection is back.
+    const again = () => {
+      if (document.visibilityState === 'visible') void refreshSession();
+    };
+    window.addEventListener('online', again);
+    document.addEventListener('visibilitychange', again);
+    return () => {
+      window.removeEventListener('online', again);
+      document.removeEventListener('visibilitychange', again);
+    };
+  }, [status]);
   return status;
 }
 
-function Splash() {
+function Splash({ waiting = false }: { waiting?: boolean }) {
+  const online = useOnline();
   const status = useSession((state) => state.status);
   const { name, maintenance } = useAppConfig();
   const again = () => {
@@ -23,7 +39,7 @@ function Splash() {
   };
   return (
     <main className="grid min-h-dvh place-items-center p-4">
-      {status === 'unreachable' ? (
+      {status === 'unreachable' && !waiting ? (
         maintenance ? (
           <EmptyState
             icon={Clock}
@@ -37,8 +53,12 @@ function Splash() {
           />
         ) : (
           <ErrorState
-            title={`${name} isn’t answering`}
-            message="Check your connection. You are still logged in on this device."
+            title={online ? `${name} isn’t answering` : 'You’re offline'}
+            message={
+              lastUserId()
+                ? 'You have no downloads on this device. The app continues when the connection is back.'
+                : 'Check your connection, then try again.'
+            }
             onRetry={again}
           />
         )
@@ -51,11 +71,20 @@ function Splash() {
   );
 }
 
+/** These need nothing from the server. */
+const OFFLINE_PAGES = ['/downloads', '/now-playing'];
+
 /** Pages for people who are logged in. Others go to the login page and come back afterwards. */
 export function RequireLogin() {
   const status = useSessionCheck();
   const { pathname, search } = useLocation();
+  const loading = useDownloads(({ ready }) => !ready && lastUserId() !== null);
+  const hasDownloads = useDownloads(({ items }) => Object.keys(items).length > 0);
   if (status === 'in') return <Outlet />;
+  if (status === 'unreachable' && hasDownloads) {
+    return OFFLINE_PAGES.includes(pathname) ? <Outlet /> : <Navigate to="/downloads" replace />;
+  }
+  if (status === 'unreachable' && loading) return <Splash waiting />;
   if (status === 'out') {
     const from = pathname + search;
     return <Navigate to={from === '/' ? '/login' : `/login?next=${encodeURIComponent(from)}`} replace />;

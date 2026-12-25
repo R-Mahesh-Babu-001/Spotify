@@ -5,10 +5,13 @@ from http import HTTPStatus
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException
 from structlog.contextvars import get_contextvars
 
 from app.schemas.problem import FieldProblem, Problem
+
+_BAD_TEXT = ("22021", "22P05")
 
 
 class AppError(Exception):
@@ -99,7 +102,16 @@ async def _handle_validation_error(_: Request, exc: Exception) -> JSONResponse:
     return problem_response(422, "validation_error", "Some fields are not valid.", errors=errors)
 
 
+async def _handle_database_error(_: Request, exc: Exception) -> JSONResponse:
+    """PostgreSQL cannot store the NUL character. Everything else is our own mistake."""
+    assert isinstance(exc, DBAPIError)  # noqa: S101
+    if getattr(exc.orig, "sqlstate", None) not in _BAD_TEXT:
+        raise exc
+    return problem_response(422, "validation_error", "The text has characters that cannot be used.")
+
+
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _handle_app_error)
+    app.add_exception_handler(DBAPIError, _handle_database_error)
     app.add_exception_handler(HTTPException, _handle_http_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)

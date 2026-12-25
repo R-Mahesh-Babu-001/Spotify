@@ -17,27 +17,38 @@ export const useSession = create<SessionState>()(() => ({ status: 'checking', us
 let accessToken: string | null = null;
 let refreshing: Promise<boolean> | null = null;
 
+/* Only the ID: enough to find the downloads of whoever was logged in, when the server can't be asked. */
+const LAST_USER_KEY = 'lowtide-user';
+
+export function lastUserId(): string | null {
+  return localStorage.getItem(LAST_USER_KEY);
+}
+
 export function getAccessToken(): string | null {
   return accessToken;
 }
 
 export function startSession(token: AccessToken): void {
   accessToken = token.access_token;
+  localStorage.setItem(LAST_USER_KEY, token.user.id);
   useSession.setState({ status: 'in', user: token.user });
 }
 
 export function endSession(): void {
   accessToken = null;
+  localStorage.removeItem(LAST_USER_KEY);
   useSession.setState({ status: 'out', user: null });
 }
 
 async function requestRefresh(): Promise<boolean> {
   try {
     const response = await fetch('/api/v1/auth/refresh', { method: 'POST' });
-    if (response.ok) {
+    if (response.status === 200) {
       startSession((await response.json()) as AccessToken);
       return true;
     }
+    void response.body?.cancel(); // An answer that nobody reads keeps its connection busy.
+    // 204: nobody is logged in here. 4xx: the login ended.
     if (response.status < 500) {
       endSession();
       return false;

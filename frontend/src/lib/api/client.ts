@@ -20,7 +20,7 @@ async function authorizedFetch(request: Request): Promise<Response> {
   return (await refreshSession()) ? globalThis.fetch(withToken(second)) : response;
 }
 
-// Same origin: Vite proxies the API in development and nginx does in production.
+// Same origin: Vite proxies the API in development. In production the API serves the app itself.
 export const api = createClient<paths>({ baseUrl: window.location.origin, fetch: authorizedFetch });
 
 export class ApiError extends Error {

@@ -2,7 +2,9 @@ import { tracker } from '@/features/tracking';
 import { api, ApiError, unwrap } from '@/lib/api/client';
 import { toTrack } from '@/lib/api/mappers';
 import { loadRecentSearches } from '@/features/search/recent-searches';
-import { useSession } from '@/lib/api/session';
+import { downloads } from '@/features/downloads';
+import { useDownloads } from '@/features/downloads/manager';
+import { lastUserId, useSession } from '@/lib/api/session';
 import { player, SongUnavailableError } from './player-engine';
 import { usePlayerStore } from './player-store';
 import { rememberPlayer } from './session';
@@ -11,6 +13,8 @@ import { rememberPlayer } from './session';
 export function connectPlayer(): void {
   player.connect({
     loadStream: async (trackId) => {
+      const saved = await downloads.audio(trackId);
+      if (saved) return { url: saved, expiresAt: Infinity };
       try {
         const stream = await unwrap(
           api.POST('/api/v1/songs/{song_id}/stream', { params: { path: { song_id: trackId } } }),
@@ -21,21 +25,43 @@ export function connectPlayer(): void {
         throw error;
       }
     },
-    lookup: async (ids) => (await unwrap(api.POST('/api/v1/songs/lookup', { body: { ids: ids.slice(0, 500) } }))).map(toTrack),
+    lookup: async (ids) => {
+      try {
+        return (await unwrap(api.POST('/api/v1/songs/lookup', { body: { ids: ids.slice(0, 500) } }))).map(toTrack);
+      } catch (error) {
+        // Covers of downloads have new addresses after each start. The rest stays as it was.
+        const { items } = useDownloads.getState();
+        const known = usePlayerStore.getState().queue.map(({ track }) => items[track.id]?.track ?? track);
+        if (known.length === 0) throw error;
+        return known;
+      }
+    },
     listener: tracker,
   });
   let forget: (() => void) | null = null;
   let userId: string | null = null;
-  useSession.subscribe(({ user }) => {
-    if ((user?.id ?? null) === userId) return;
-    userId = user?.id ?? null;
+  useSession.subscribe(({ status, user }) => {
+    if (status === 'checking') return;
+    // Without a connection, whoever was logged in last can still play their downloads.
+    const id = status === 'unreachable' ? lastUserId() : (user?.id ?? null);
+    if (id === userId) {
+      if (status === 'in') void downloads.check();
+      return;
+    }
+    userId = id;
     forget?.();
     forget = null;
-    if (user) {
-      tracker.start(user.id);
-      loadRecentSearches(user.id);
-      forget = rememberPlayer(user.id);
+    if (id) {
+      tracker.start(id);
+      loadRecentSearches(id);
+      void downloads.open(id).then(() => {
+        if (userId !== id) return;
+        // After the downloads, so that the queue finds their covers.
+        forget = rememberPlayer(id);
+        if (status === 'in') void downloads.check();
+      });
     } else {
+      downloads.close();
       // The login ended without logging out. The queue is still there for the next login.
       void tracker.stop({ forget: false });
       player.clear();

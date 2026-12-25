@@ -1,20 +1,26 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { api, unwrap } from '@/lib/api/client';
 import { startSession } from '@/lib/api/session';
 import { useAppConfig } from '@/features/shell/app-config';
 import { AuthForm, AuthLayout, linkClass } from './auth-form';
 
+// Zod would otherwise make code from text, which the security policy forbids.
+z.config({ jitless: true });
+
 const email = z.email('Enter a valid email address.');
-const newPassword = z.string().min(10, 'Use at least 10 characters.').max(128, 'Use at most 128 characters.');
+const newPassword = z.string().check(
+  z.minLength(10, 'Use at least 10 characters.'),
+  z.maxLength(128, 'Use at most 128 characters.'),
+);
 
 const loginSchema = z.object({
   email,
-  password: z.string().min(1, 'Enter your password.'),
+  password: z.string().check(z.minLength(1, 'Enter your password.')),
 });
 const signupSchema = z.object({
-  display_name: z.string().trim().min(1, 'Enter your name.').max(80, 'Use at most 80 characters.'),
+  display_name: z.string().check(z.trim(), z.minLength(1, 'Enter your name.'), z.maxLength(80, 'Use at most 80 characters.')),
   email,
   password: newPassword,
 });

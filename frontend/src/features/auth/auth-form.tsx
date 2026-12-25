@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ReactNode } from 'react';
 import { type DefaultValues, type FieldValues, type Path, useForm } from 'react-hook-form';
-import type { z } from 'zod';
+import type { z } from 'zod/mini';
 import { Button } from '@/components/ui/button';
 import { CircleAlert } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
@@ -38,7 +38,7 @@ type Field<T> = {
 };
 
 type AuthFormProps<T extends FieldValues> = {
-  schema: z.ZodType<T, T>;
+  schema: z.ZodMiniType<T, T>;
   defaults: DefaultValues<T>;
   fields: Field<T>[];
   submitLabel: string;

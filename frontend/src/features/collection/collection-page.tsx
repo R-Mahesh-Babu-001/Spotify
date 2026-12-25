@@ -14,6 +14,7 @@ import {
 import { Menu, type MenuItem } from '@/components/ui/menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { showToast } from '@/components/ui/toast-store';
+import { DownloadButton } from '@/features/downloads/download-button';
 import { PlaylistForm } from '@/features/library/playlist-form';
 import {
   removeSong, saveOrder, useAddToPlaylist, useChangeSongs, useDeletePlaylist, useUpdatePlaylist,
@@ -243,15 +244,18 @@ function Actions({ source, songs }: ActionsProps) {
   const Icon = playing ? Pause : Play;
   return (
     <section className="mb-4 flex items-center justify-between py-2 desk:mb-0 desk:flex-row-reverse desk:justify-end desk:gap-4">
-      <IconButton
-        icon={Shuffle}
-        label="Shuffle and play"
-        variant="raised"
-        onClick={() => {
-          if (!usePlayerStore.getState().shuffle) player.toggleShuffle();
-          player.playTracks(songs, Math.floor(Math.random() * songs.length), source);
-        }}
-      />
+      <div className="flex items-center gap-2">
+        <IconButton
+          icon={Shuffle}
+          label="Shuffle and play"
+          variant="raised"
+          onClick={() => {
+            if (!usePlayerStore.getState().shuffle) player.toggleShuffle();
+            player.playTracks(songs, Math.floor(Math.random() * songs.length), source);
+          }}
+        />
+        <DownloadButton title={source.title} songs={songs} />
+      </div>
       <button
         type="button"
         aria-label={playing ? `Pause ${source.title}` : `Play ${source.title}`}

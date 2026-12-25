@@ -11,6 +11,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { cx } from '@/lib/cx';
 import { useAppConfig } from './app-config';
 import { BrandMark } from './brand';
+import { OfflineBar } from './offline-bar';
 import { TellTeam } from './tell-team';
 
 const destinations = [
@@ -58,6 +59,7 @@ export function AppShell() {
           !immersive && 'pb-[calc(10rem+env(safe-area-inset-bottom))] desk:pb-34',
         )}
       >
+        <OfflineBar />
         <Outlet />
       </main>
       {isDesk ? (

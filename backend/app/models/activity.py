@@ -30,6 +30,7 @@ class AppSession(IdMixin, Base):
     __table_args__ = (
         CheckConstraint("active_ms >= 0", name="active_ms_positive"),
         Index("ix_app_sessions_user_started", "user_id", "started_at"),
+        Index("ix_app_sessions_started", "started_at"),
     )
 
 
@@ -56,4 +57,5 @@ class PlayEvent(IdMixin, CreatedMixin, Base):
         Index("ix_play_events_user_started", "user_id", "started_at"),
         Index("ix_play_events_song_started", "song_id", "started_at"),
         Index("ix_play_events_started", "started_at"),
+        Index("ix_play_events_app_session", "app_session_id"),
     )

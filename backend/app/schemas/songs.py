@@ -184,6 +184,12 @@ class StreamOut(BaseModel):
     bitrate_kbps: Literal[128, 256]
 
 
+class DownloadOut(StreamOut):
+    """To keep on the device. `size_bytes` tells whether there is room for it."""
+
+    size_bytes: int
+
+
 class SearchResults(BaseModel):
     songs: list[SongOut]
     artists: list[ArtistOut]

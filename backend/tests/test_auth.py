@@ -248,3 +248,8 @@ async def test_first_owner_command(live_app: FastAPI, http: AsyncClient) -> None
     assert login.json()["user"]["role"] == "owner"
     with pytest.raises(CommandError, match="already an owner"):
         await make_owner(sessions, "second@example.com", "Second", SecretStr(PASSWORD))
+
+
+async def test_a_new_visitor_is_not_an_error(http: AsyncClient) -> None:
+    response = await http.post(f"{AUTH}/refresh")
+    assert (response.status_code, response.content) == (204, b"")

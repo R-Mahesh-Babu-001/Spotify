@@ -14,6 +14,7 @@ import httpx
 from pydantic import SecretStr, ValidationError
 from sqlalchemy import select, text
 
+from app.backup import BackupError, back_up, restore
 from app.core import security
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
@@ -169,6 +170,26 @@ async def check(settings: Settings) -> None:
         raise CommandError("Some checks failed. See docs/SETUP.md.")
 
 
+def write_backup(settings: Settings, folder: Path) -> None:
+    file = back_up(
+        settings.database_direct_url.get_secret_value(),
+        folder,
+        pg_dump=settings.pg_dump_path,
+        pg_restore=settings.pg_restore_path,
+    )
+    print(f"Saved {file.resolve()} ({file.stat().st_size / 1_000_000:.1f} MB).")
+    print("It holds names, email addresses and listening history. Keep it somewhere private.")
+
+
+async def read_backup(settings: Settings, file: Path) -> None:
+    if settings.restore_database_url is None:
+        raise CommandError("Set RESTORE_DATABASE_URL to a new, empty database. See DEPLOY.md.")
+    url = settings.restore_database_url.get_secret_value()
+    amounts = await restore(url, file, pg_restore=settings.pg_restore_path)
+    print("Restored: " + ", ".join(f"{n} {name}" for name, n in amounts.items()) + ".")
+    print("Everybody has to log in again.")
+
+
 def show_cors(settings: Settings) -> None:
     print(json.dumps(cors_rules([settings.app_url, *settings.cors_origins]), indent=2))
 
@@ -183,6 +204,10 @@ def main() -> None:
     seeding.add_argument(
         "--history-for", metavar="EMAIL", help="also give this account recently played songs"
     )
+    backup = commands.add_parser("backup", help="save the database to a file")
+    backup.add_argument("--to", type=Path, default=Path("backups"), metavar="FOLDER")
+    restoring = commands.add_parser("restore", help="fill an empty database from a backup")
+    restoring.add_argument("file", type=Path)
     arguments = parser.parse_args()
 
     settings = get_settings()
@@ -197,7 +222,13 @@ def main() -> None:
                 asyncio.run(create_owner(settings))
             case "seed":
                 asyncio.run(seed(settings, arguments.history_for))
-    except CommandError as error:
+            case "backup":
+                write_backup(settings, arguments.to)
+            case "restore":
+                if not arguments.file.is_file():
+                    raise CommandError(f"{arguments.file} does not exist.")
+                asyncio.run(read_backup(settings, arguments.file))
+    except (CommandError, BackupError) as error:
         sys.exit(str(error))
 
 

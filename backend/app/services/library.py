@@ -4,7 +4,16 @@ from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, Subquery, delete, func, or_, select
+from sqlalchemy import (
+    ColumnElement,
+    ColumnExpressionArgument,
+    Select,
+    Subquery,
+    delete,
+    func,
+    or_,
+    select,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
@@ -366,14 +375,14 @@ class LibraryService:
         found = {song.id: song for song in await self._songs_where(Song.id.in_(ids), Song.id)}
         return [found[song_id] for song_id in ids if song_id in found]
 
-    def _playable(self) -> Select[tuple[Song]]:
+    def _playable(self) -> Select[Song]:
         return select(Song).options(*WITH_DETAILS).where(is_listenable())
 
     async def _songs_where(
-        self, condition: ColumnElement[bool], *order: ColumnElement[Any]
+        self, condition: ColumnElement[bool], *order: ColumnExpressionArgument[Any]
     ) -> list[SongOut]:
         return await self._songs(self._playable().where(condition).order_by(*order))
 
-    async def _songs(self, query: Select[tuple[Song]], limit: int = MAX_SONGS) -> list[SongOut]:
+    async def _songs(self, query: Select[Song], limit: int = MAX_SONGS) -> list[SongOut]:
         songs = await self._session.scalars(query.limit(limit))
         return [await self._present.song(song) for song in songs]

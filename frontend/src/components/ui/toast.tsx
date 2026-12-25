@@ -32,18 +32,18 @@ export function ToastRegion() {
 export function Toast({ toast }: { toast: ToastItem }) {
   const dismiss = useToastStore((state) => state.dismiss);
   const [paused, setPaused] = useState(false);
-  const { id, message, action, tone = 'default' } = toast;
+  const { id, message, action, tone = 'default', lasting = false } = toast;
   const duration = action ? DURATION_WITH_ACTION_MS : DURATION_MS;
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || lasting) return;
     const timer = setTimeout(() => {
       dismiss(id);
     }, duration);
     return () => {
       clearTimeout(timer);
     };
-  }, [paused, dismiss, id, duration]);
+  }, [paused, lasting, dismiss, id, duration]);
 
   const pause = () => {
     setPaused(true);

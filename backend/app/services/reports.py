@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlalchemy import (
     ColumnElement,
+    ColumnExpressionArgument,
     Date,
     Select,
     and_,
@@ -85,7 +86,7 @@ async def per_day(
     value: ColumnElement[Any],
     column: InstrumentedAttribute[datetime],
     days: int,
-    *conditions: ColumnElement[bool],
+    *conditions: ColumnExpressionArgument[bool],
 ) -> list[DayCount]:
     """One entry for each of the last days, also for those with nothing."""
     today = midnight(datetime.now(UTC))
@@ -219,7 +220,7 @@ class Reports:
         return await self._session.scalar(query) or 0
 
     @staticmethod
-    def _active_days(span: Span) -> Select[Any]:
+    def _active_days(span: Span) -> Select[Any, Any]:
         """Each day on which each person opened the app or played something."""
         days = union(
             select(AppSession.user_id, local_day(AppSession.started_at).label("day")).where(

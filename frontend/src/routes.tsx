@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { ErrorPage } from '@/components/error-page';
 import { NotFoundPage } from '@/components/not-found-page';
 import type { CollectionKind } from '@/features/collection/use-collection';
 import { RequireRole } from '@/features/admin/access';
@@ -141,6 +142,7 @@ const developmentRoutes: RouteObject[] = import.meta.env.DEV
 export const routes: RouteObject[] = [
   {
     HydrateFallback: noFallback,
+    ErrorBoundary: ErrorPage,
     children: [
       {
         element: <RequireLogin />,
@@ -173,6 +175,12 @@ export const routes: RouteObject[] = [
                 path: 'library',
                 lazy: async () => ({
                   Component: (await import('@/features/library/library-page')).LibraryPage,
+                }),
+              },
+              {
+                path: 'downloads',
+                lazy: async () => ({
+                  Component: (await import('@/features/downloads/downloads-page')).DownloadsPage,
                 }),
               },
               { path: 'liked', lazy: collection('liked') },

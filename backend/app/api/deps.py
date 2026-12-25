@@ -74,7 +74,12 @@ type Images = Annotated[ImageService, Depends(_images)]
 type Present = Annotated[Presenter, Depends(_presenter)]
 
 
-def client_address(request: Request) -> str:
+def client_address(request: Request, settings: AppSettings) -> str:
+    """Behind a proxy, only a header that the proxy always overwrites can be trusted."""
+    if settings.client_ip_header:
+        address = request.headers.get(settings.client_ip_header, "").strip()
+        if address:
+            return address[:64]
     return request.client.host if request.client else "unknown"
 
 

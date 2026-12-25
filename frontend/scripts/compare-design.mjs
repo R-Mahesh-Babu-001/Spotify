@@ -206,10 +206,7 @@ const pages = {
   playlist: {
     path: `/playlist/${playlist.id}`,
     design: 'playlist-mobile',
-    hide: {
-      design: [...shell.design, '[aria-label*="ownload"]'],
-      app: shell.app,
-    },
+    hide: shell,
     data: {
       ...playlist,
       songs: playlist.songs.map((item) => ({
@@ -274,6 +271,16 @@ const pages = {
   results: { path: '/search?q=midnight' },
   'library-songs': { path: '/library?show=songs' },
   recent: { path: '/recent' },
+  downloads: {
+    path: '/downloads',
+    prepare: async (page) => {
+      await page.goto(`${base}/playlist/${playlist.id}`);
+      await page.getByRole('button', { name: /^Download / }).click();
+      await page.getByRole('button', { name: /^Remove downloads of/ }).waitFor();
+      await page.goto(`${base}/downloads`);
+      await page.getByRole('list', { name: 'Downloaded songs' }).waitFor();
+    },
+  },
   artist: { path: `/artist/${artist.id}` },
   profile: { path: '/profile' },
   privacy: { path: '/privacy' },

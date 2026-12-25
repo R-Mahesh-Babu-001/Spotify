@@ -4,7 +4,10 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { connectPlayer } from '@/features/player/connect';
+import { watchInstall } from '@/features/pwa/install';
+import { startServiceWorker } from '@/features/pwa/update';
 import { AppTitle } from '@/features/shell/app-config';
+import { refreshSession } from '@/lib/api/session';
 import { createQueryClient } from '@/lib/query-client';
 import { routes } from './routes';
 import './styles/index.css';
@@ -12,7 +15,9 @@ import './styles/index.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
+watchInstall();
 connectPlayer();
+void refreshSession(); // Now, so that it doesn't wait for the code of the page.
 const queryClient = createQueryClient();
 const router = createBrowserRouter(routes);
 
@@ -24,3 +29,4 @@ createRoot(root).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+void startServiceWorker();

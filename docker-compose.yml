@@ -8,21 +8,17 @@ x-api: &api
     DATABASE_URL: postgresql://lowtide:local-only@postgres:5432/lowtide?sslmode=disable
     DATABASE_DIRECT_URL: postgresql://lowtide:local-only@postgres:5432/lowtide?sslmode=disable
     APP_URL: http://localhost:8080
+    WEB_DIR: /app/web # .env.example leaves it empty
     S3_ENDPOINT_URL: http://storage:8333
     S3_PUBLIC_ENDPOINT_URL: http://localhost:8333
     S3_REGION: us-east-1
 
 services:
-  web:
-    build: ./frontend
-    ports: ["127.0.0.1:8080:8080"]
-    depends_on:
-      api: { condition: service_healthy }
-
+  # The web app and the API, from one address.
   api:
     <<: *api
     pull_policy: never # built by the setup service
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:8080:8000"]
     depends_on:
       setup: { condition: service_completed_successfully }
     healthcheck:
@@ -35,7 +31,7 @@ services:
   # Runs once per start: applies migrations and prepares the storage bucket.
   setup:
     <<: *api
-    build: ./backend
+    build: { context: ., dockerfile: backend/Dockerfile }
     command: ["sh", "-c", "alembic upgrade head && python -m app.storage.prepare"]
     depends_on:
       postgres: { condition: service_healthy }

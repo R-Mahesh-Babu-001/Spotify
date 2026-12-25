@@ -1,0 +1,16 @@
+# Only what the image needs. Everything else, above all .env files, stays out.
+*
+!backend
+!frontend
+**/.env
+**/.env.*
+!backend/.env.example
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.*_cache
+**/screenshots
+**/backups
+**/*.dump
+frontend/design

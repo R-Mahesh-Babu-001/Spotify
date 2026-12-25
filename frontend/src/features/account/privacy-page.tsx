@@ -55,6 +55,11 @@ export function PrivacyPage() {
         </Section>
         <Section title="On this device">
           <li>Your queue, recent searches and events that are still waiting to be sent. Logging out removes them.</li>
+          <li>
+            Songs you download, with their covers, and the number of your account, so that they play without internet.
+            Logging out removes them too.
+          </li>
+          <li>The app itself, so that it opens without internet, and whether you closed the suggestion to install it.</li>
           <li>The volume, which stays. A cookie keeps you logged in.</li>
         </Section>
         <Section title="How long it is kept">

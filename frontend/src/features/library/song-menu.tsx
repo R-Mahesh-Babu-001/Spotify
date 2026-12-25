@@ -1,9 +1,12 @@
 import { useNavigate } from 'react-router';
 import type { TrackSummary } from '@/components/music/types';
 import { IconButton } from '@/components/ui/icon-button';
-import { Disc3, Ellipsis, Flag, Heart, ListEnd, ListPlus, ListStart, UserRound } from '@/components/ui/icons';
+import { Disc3, Download, DownloadDone, Ellipsis, Flag, Heart, ListEnd, ListPlus, ListStart, UserRound } from '@/components/ui/icons';
 import { Menu, type MenuItem } from '@/components/ui/menu';
 import { showToast } from '@/components/ui/toast-store';
+import { downloads } from '@/features/downloads';
+import { useDownloads } from '@/features/downloads/manager';
+import { removeDownloads } from '@/features/downloads/remove';
 import { player } from '@/features/player/player-engine';
 import { tellTeam } from '@/features/shell/tell-team';
 import { choosePlaylistFor } from './add-to-playlist';
@@ -22,6 +25,7 @@ export function SongMenu({ track, extra = [], current = false, variant = 'quiet'
   const navigate = useNavigate();
   const liked = useIsLiked(track.id);
   const toggleLike = useToggleLike();
+  const download = useDownloads(({ items }) => items[track.id]?.status);
   const artist = track.artists[0];
   const { album } = track;
 
@@ -63,6 +67,18 @@ export function SongMenu({ track, extra = [], current = false, variant = 'quiet'
         toggleLike(track);
       },
     },
+    ...(download || (track.downloadable && track.available)
+      ? [
+          {
+            label: download ? (download === 'saved' ? 'Remove download' : 'Cancel download') : 'Download',
+            icon: download === 'saved' ? DownloadDone : Download,
+            onSelect: () => {
+              if (download) void removeDownloads([track]);
+              else downloads.download([track]);
+            },
+          },
+        ]
+      : []),
     ...(artist
       ? [
           {

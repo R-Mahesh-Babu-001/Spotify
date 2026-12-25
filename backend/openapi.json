@@ -196,6 +196,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "Nobody is logged in on this device"
           }
         }
       }
@@ -1723,6 +1726,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StreamOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/songs/{song_id}/download": {
+      "post": {
+        "tags": [
+          "songs"
+        ],
+        "summary": "Create Download",
+        "description": "A short-lived link to a song that may be kept on the device.",
+        "operationId": "createDownload",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "song_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Song Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadOut"
                 }
               }
             }
@@ -6959,6 +7021,40 @@
         "type": "string",
         "maxLength": 80,
         "minLength": 1
+      },
+      "DownloadOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "bitrate_kbps": {
+            "type": "integer",
+            "enum": [
+              128,
+              256
+            ],
+            "title": "Bitrate Kbps"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "expires_at",
+          "bitrate_kbps",
+          "size_bytes"
+        ],
+        "title": "DownloadOut",
+        "description": "To keep on the device. `size_bytes` tells whether there is room for it."
       },
       "Email": {
         "type": "string",

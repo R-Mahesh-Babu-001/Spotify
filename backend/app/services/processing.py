@@ -267,7 +267,7 @@ class SongProcessor:
                 song.audio_key = keys.track(job.song_id, 128)
                 song.audio_high_key = keys.track(job.song_id, 256) if result.high_quality else None
                 song.failure_code = song.failure_detail = None
-                if result.cover_prefix == keys.cover_prefix(job.song_id):
+                if result.cover_prefix and result.cover_prefix == keys.cover_prefix(job.song_id):
                     song.artwork_key = result.cover_prefix
                 elif result.cover_prefix and job.album_id:
                     album = await session.get(Album, job.album_id)
@@ -284,7 +284,7 @@ class SongProcessor:
     async def _discard(self, session: AsyncSession, job: _Job, result: _Result) -> None:
         made = [keys.track(job.song_id, 128), keys.track(job.song_id, 256)]
         made += [keys.original_audio(job.song_id), job.source_key]
-        if result.cover_prefix == keys.cover_prefix(job.song_id):
+        if result.cover_prefix and result.cover_prefix == keys.cover_prefix(job.song_id):
             made += keys.covers(result.cover_prefix)
         await queue_deletions(session, made)
 

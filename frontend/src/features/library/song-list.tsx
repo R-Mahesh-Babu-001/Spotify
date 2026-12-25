@@ -1,6 +1,7 @@
 import { SongRow } from '@/components/music/song-row';
 import type { TrackSummary } from '@/components/music/types';
 import type { MenuItem } from '@/components/ui/menu';
+import { useDownloads } from '@/features/downloads/manager';
 import { player } from '@/features/player/player-engine';
 import { type PlaySource, usePlayerStore, useTrackStatus } from '@/features/player/player-store';
 import { useIsLiked, useToggleLike } from './likes';
@@ -41,11 +42,13 @@ function Row({ track, extra, onPlay }: RowProps) {
   const status = useTrackStatus(track.id);
   const liked = useIsLiked(track.id);
   const toggleLike = useToggleLike();
+  const downloaded = useDownloads(({ items }) => items[track.id]?.status === 'saved');
   return (
     <SongRow
       track={track}
       status={status}
       liked={liked}
+      downloaded={downloaded}
       onPlay={() => {
         if (usePlayerStore.getState().status !== 'idle' && status !== 'idle') player.toggle();
         else onPlay();

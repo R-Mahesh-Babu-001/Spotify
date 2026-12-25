@@ -160,9 +160,15 @@ class CatalogService:
             query = query.where(
                 getattr(first, "artist_id") == getattr(second, "artist_id")  # noqa: B009
             )
-        score = func.similarity(func.lower(left), func.lower(right))
+        score = func.similarity(left, right)
+        # "%" can use the trigram index. Comparing every name with every other one cannot.
+        await self._session.execute(
+            select(func.set_config("pg_trgm.similarity_threshold", str(_SIMILAR), True))
+        )
         found = await self._session.execute(
-            query.where(score >= _SIMILAR).order_by(score.desc()).limit(_MAX_SUGGESTIONS)
+            query.where(left.op("%", is_comparison=True)(right))
+            .order_by(score.desc())
+            .limit(_MAX_SUGGESTIONS)
         )
         pairs = [(a, b) for a, b in found]
         wanted = {entry_id for pair in pairs for entry_id in pair}
@@ -221,8 +227,8 @@ class CatalogService:
             values["artist_id"] = artist_id
         await self._session.execute(update(Song).where(column == from_id).values(values))
 
-    def _query(self) -> Select[tuple[Entry]]:
-        query: Select[tuple[Entry]] = select(self._model)
+    def _query(self) -> Select[Entry]:
+        query: Select[Entry] = select(self._model)
         if self._kind is CatalogKind.albums:
             query = query.options(joinedload(Album.artist))
         return query
@@ -273,7 +279,9 @@ class CatalogService:
     def _name(entry: Entry) -> str:
         return entry.title if isinstance(entry, Album) else entry.name
 
-    async def _counts(self, column: ColumnElement[UUID | None], ids: list[UUID]) -> dict[UUID, int]:
+    async def _counts(
+        self, column: ColumnElement[UUID] | ColumnElement[UUID | None], ids: list[UUID]
+    ) -> dict[UUID, int]:
         rows = await self._session.execute(
             select(column, func.count()).where(column.in_(ids)).group_by(column)
         )

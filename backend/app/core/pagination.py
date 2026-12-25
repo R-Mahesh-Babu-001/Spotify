@@ -42,7 +42,7 @@ def decode_cursor(cursor: str) -> UUID:
 
 
 async def fetch_offset[M](
-    session: AsyncSession, query: Select[tuple[M]], *, cursor: str | None, limit: int
+    session: AsyncSession, query: Select[M], *, cursor: str | None, limit: int
 ) -> tuple[Sequence[M], str | None]:
     """For short admin lists in any order. The query must be ordered, with an ID at the end."""
     if cursor and not (cursor.isascii() and cursor.isdigit() and len(cursor) < 8):
@@ -54,7 +54,7 @@ async def fetch_offset[M](
 
 async def fetch_page[M](
     session: AsyncSession,
-    query: Select[tuple[M]],
+    query: Select[M],
     id_column: InstrumentedAttribute[UUID],
     *,
     cursor: str | None,

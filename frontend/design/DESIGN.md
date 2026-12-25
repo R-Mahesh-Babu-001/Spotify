@@ -292,6 +292,9 @@ settings button is a link.
 are left out, and so are controls that Stitch does not have. Pixels that differ at 390px, in all and outside the edges of text
 and icons: most pages 0.3-2.4% and 0-1.8%, Settings 4.0% and 1.6%, Upload Song 5.8% and 3.8%. What remains is mostly the clearer outlines and placeholders above, and fields 2px higher.
 
+**Added without a design:** the Downloads page, the offline bar, the install suggestion on Home (only where the browser can
+install), the update message and a small mark on downloaded songs. The Download button of Playlist is back, as in Stitch.
+
 **Visual check of listener screens:** `npm run compare`. Pixels that differ at 390px, in all and outside the edges of text and icons:
 Home 0.2% and 0%, Search 0.3% and 0.2% (the outline above), Library 0.1% and 0%, Playlist 0.6% and 0%, Now Playing 0.4%
 and 0.02%. The mini player and navigation are compared on Home only, because Stitch draws them differently on each page.

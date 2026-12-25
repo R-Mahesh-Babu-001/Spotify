@@ -13,7 +13,10 @@ function change(items: RecentSearch[]): void {
   const { userId } = useRecentSearches.getState();
   useRecentSearches.setState({ items });
   try {
-    if (userId) localStorage.setItem(PREFIX + userId, JSON.stringify(items));
+    if (!userId) return;
+    // An empty list would still leave the user's ID on the device after logging out.
+    if (items.length === 0) localStorage.removeItem(PREFIX + userId);
+    else localStorage.setItem(PREFIX + userId, JSON.stringify(items));
   } catch {
     // Storage is full or blocked. The list lasts until the app closes.
   }

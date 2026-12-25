@@ -1,5 +1,6 @@
 """Application settings, read from environment variables."""
 
+import re
 from functools import lru_cache
 from typing import Annotated, Literal, Self
 
@@ -8,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_SECRET_MARKER = "local-only"  # noqa: S105 - a marker, not a credential
 POOLER_MARKER = "-pooler."
+_HTTPS_ORIGIN = re.compile(r"https://[a-z0-9.-]+(:\d+)?")
 
 type Optional[T] = Annotated[T | None, BeforeValidator(lambda value: value or None)]
 
@@ -19,10 +21,15 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     app_url: str = "http://localhost:5173"
     cors_origins: list[str] = Field(default_factory=list)
+    web_dir: str = ""
+    client_ip_header: str = ""
 
     database_url: SecretStr
     database_direct_url: SecretStr
     test_database_url: Optional[SecretStr] = None
+    restore_database_url: Optional[SecretStr] = None
+    pg_dump_path: str = "pg_dump"
+    pg_restore_path: str = "pg_restore"
 
     auth_secret: SecretStr = Field(min_length=32)
     access_token_minutes: int = Field(default=10, ge=1, le=60)
@@ -76,6 +83,9 @@ class Settings(BaseSettings):
                 raise ValueError(msg)
         if "*" in self.cors_origins:
             msg = "Wildcard CORS origins are not allowed in production"
+            raise ValueError(msg)
+        if any(not _HTTPS_ORIGIN.fullmatch(url) for url in (self.app_url, *self.cors_origins)):
+            msg = "APP_URL and CORS_ORIGINS must look like https://example.com in production"
             raise ValueError(msg)
         if not self.cookie_secure:
             msg = "COOKIE_SECURE must stay on in production"

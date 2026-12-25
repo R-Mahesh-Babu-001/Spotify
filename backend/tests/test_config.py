@@ -19,6 +19,7 @@ PRODUCTION = {
     "auth_secret": "a-real-secret-that-is-long-enough-1234",
     "s3_secret_key": "another-real-secret",
     "smtp_host": "smtp.example.com",
+    "app_url": "https://music.example.com",
 }
 
 
@@ -32,6 +33,9 @@ def test_production_accepts_real_values(settings: Settings) -> None:
         ({"auth_secret": "local-only-replace-this-with-a-long-random-value"}, "AUTH_SECRET"),
         ({"s3_secret_key": "local-only"}, "S3_SECRET_KEY"),
         ({"cors_origins": ["*"]}, "Wildcard CORS"),
+        ({"cors_origins": ["http://music.example.com"]}, "CORS_ORIGINS"),
+        ({"cors_origins": ["https://music.example.com/"]}, "CORS_ORIGINS"),
+        ({"app_url": "http://localhost:5173"}, "APP_URL"),
         ({"cookie_secure": False}, "COOKIE_SECURE"),
         ({"smtp_host": ""}, "SMTP_HOST"),
     ],

@@ -75,7 +75,7 @@ class Changed(BaseModel):
 class SongSort(StrEnum):
     most_played = "most_played"
     newest = "newest"
-    title = "title"
+    by_title = "title"  # `title` is already a method of strings.
 
 
 # Dashboard and analytics

@@ -52,7 +52,7 @@ class HomeService:
         return result
 
     async def _songs(self, section: HomeSection, user: User) -> Sequence[Song]:
-        query: Select[tuple[Song]] = select(Song).options(*WITH_DETAILS).where(is_listenable())
+        query: Select[Song] = select(Song).options(*WITH_DETAILS).where(is_listenable())
         limit = ITEMS
         match section.kind:
             case SectionKind.recently_played:

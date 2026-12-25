@@ -32,7 +32,7 @@ async def create(session: AsyncSession, user: User, body: RequestCreate) -> None
 async def _present(session: AsyncSession, rows: list[ListenerRequest]) -> list[RequestOut]:
     wanted = {row.user_id for row in rows if row.user_id}
     found = await session.execute(select(User.id, User.display_name).where(User.id.in_(wanted)))
-    names = dict(found.tuples().all())
+    names = {row[0]: row[1] for row in found}
     return [
         RequestOut(
             id=row.id,

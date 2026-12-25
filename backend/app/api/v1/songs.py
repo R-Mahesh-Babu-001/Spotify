@@ -6,9 +6,11 @@ from fastapi import APIRouter, Query, Response
 from sqlalchemy import select
 
 from app.api.deps import AppSettings, CurrentUser, Cursor, Db, PageSize, Present, Storage
+from app.core.errors import ForbiddenError
 from app.core.pagination import Page
 from app.models import Genre, Role
 from app.schemas.songs import (
+    DownloadOut,
     GenreOut,
     HomeSectionOut,
     SearchResults,
@@ -69,6 +71,26 @@ async def create_stream(
         url=await storage.signed_get(key, seconds),
         expires_at=datetime.now(UTC) + timedelta(seconds=seconds),
         bitrate_kbps=256 if high else 128,
+    )
+
+
+@router.post("/songs/{song_id}/download", operation_id="createDownload")
+async def create_download(
+    _: CurrentUser, session: Db, storage: Storage, settings: AppSettings, song_id: UUID
+) -> DownloadOut:
+    """A short-lived link to a song that may be kept on the device."""
+    song = await service.get_song(session, song_id)
+    if not song.allow_download:
+        raise ForbiddenError("This song cannot be downloaded.")
+    stored = await storage.head(song.audio_key) if song.audio_key else None
+    if song.audio_key is None or stored is None:
+        raise service.NotFoundError("This song is not ready to play yet.")
+    seconds = settings.stream_url_seconds
+    return DownloadOut(
+        url=await storage.signed_get(song.audio_key, seconds),
+        expires_at=datetime.now(UTC) + timedelta(seconds=seconds),
+        bitrate_kbps=128,
+        size_bytes=stored.size,
     )
 
 

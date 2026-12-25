@@ -7,8 +7,10 @@ import {
   AdminPanel,
   Campaign,
   ChevronRight,
+  Download,
   Heart,
   History,
+  Install,
   type IconType,
   LogOut,
   MusicNote,
@@ -20,8 +22,10 @@ import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { showToast } from '@/components/ui/toast-store';
 import { allows, roleNames } from '@/features/admin/access';
+import { downloads } from '@/features/downloads';
 import { player } from '@/features/player/player-engine';
 import { forgetPlayer } from '@/features/player/session';
+import { InstallApp } from '@/features/pwa/install-app';
 import { clearRecentSearches } from '@/features/search/recent-searches';
 import { Page } from '@/features/shell/page';
 import { tellTeam } from '@/features/shell/tell-team';
@@ -32,6 +36,7 @@ import { endSession, type User, useSession } from '@/lib/api/session';
 const links = [
   { to: '/recent', label: 'Recently played', icon: History },
   { to: '/liked', label: 'Liked songs', icon: Heart },
+  { to: '/downloads', label: 'Downloads', icon: Download },
   { to: '/privacy', label: 'Privacy', icon: Shield },
 ];
 
@@ -60,6 +65,9 @@ export function ProfilePage() {
       player.pause();
       await tracker.stop({ forget: true });
       await unwrap(api.POST('/api/v1/auth/logout'));
+      await downloads.forget().catch(() => {
+        showToast({ tone: 'error', message: 'Some downloads are still on this device. Clear this site’s data in your browser.' });
+      });
       clearRecentSearches();
       forgetPlayer();
       queryClient.clear();
@@ -126,6 +134,13 @@ export function ProfilePage() {
         >
           <LineContent icon={Campaign}>Send feedback</LineContent>
         </button>
+        <InstallApp>
+          {(start) => (
+            <button type="button" className={line} onClick={start}>
+              <LineContent icon={Install}>Install the app</LineContent>
+            </button>
+          )}
+        </InstallApp>
       </nav>
       <Button variant="secondary" icon={LogOut} loading={leaving} onClick={() => void logOut()}>
         Log out

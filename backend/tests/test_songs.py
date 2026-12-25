@@ -381,3 +381,33 @@ async def test_uploads_are_limited(http: AsyncClient, live_app: FastAPI, editor:
     for _ in range(rate_limit.UPLOAD_PER_USER.attempts):
         await limiter.hit(rate_limit.UPLOAD_PER_USER, user_id)
     assert (await http.post(ADMIN, json=body, headers=editor)).status_code == 429
+
+
+async def test_downloads_only_where_allowed(
+    http: AsyncClient, login_as: LoginAs, upload: Upload, samples: dict[str, Path]
+) -> None:
+    listener = await login_as(Role.user)
+    song = await upload(samples["mp3"], publish_status="published")
+    url = f"/api/v1/songs/{song['id']}/download"
+    allowed = await http.post(url, headers=listener)
+    assert allowed.status_code == 200, allowed.text
+    async with AsyncClient() as storage:
+        file = await storage.get(allowed.json()["url"])
+    assert len(file.content) == allowed.json()["size_bytes"] > 1000
+
+    assert (await http.post(url)).status_code == 401
+
+
+async def test_download_is_refused_when_the_song_forbids_it(
+    http: AsyncClient, editor: Headers, upload: Upload, samples: dict[str, Path]
+) -> None:
+    song = await upload(samples["mp3"], publish_status="published", allow_download=False)
+    refused = await http.post(f"/api/v1/songs/{song['id']}/download", headers=editor)
+    assert (refused.status_code, refused.json()["code"]) == (403, "forbidden")
+
+
+async def test_text_that_the_database_cannot_store_is_refused(
+    http: AsyncClient, editor: Headers
+) -> None:
+    answer = await http.get("/api/v1/search", params={"q": "a\x00b"}, headers=editor)
+    assert answer.status_code == 422

@@ -1,8 +1,10 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import text
 
 from app.api import ops
@@ -11,11 +13,13 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.core.protection import BodyLimitMiddleware, SecurityHeadersMiddleware
 from app.db.session import create_engine, create_sessions
 from app.services.mail import Mailer
 from app.services.processing import SongProcessor
 from app.services.readiness import ReadinessService
 from app.storage.client import ObjectStorage
+from app.web import serve_web
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -58,6 +62,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if show_docs else None,
     )
     app.state.settings = settings
+    # The last one added sees a request first.
+    app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -66,8 +72,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type", REQUEST_ID_HEADER],
         expose_headers=[REQUEST_ID_HEADER],
     )
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware, settings=settings)
     register_error_handlers(app)
     app.include_router(ops.router)
     app.include_router(v1_router)
+    if settings.web_dir:
+        serve_web(app, Path(settings.web_dir))
     return app
