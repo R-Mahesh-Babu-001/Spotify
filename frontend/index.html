@@ -15,7 +15,8 @@
     <title>%APP_NAME%</title>
     <!--
       The splash screen. It is drawn from this file alone, before any script or stylesheet has arrived, so the
-      values of the theme (styles/index.css) are repeated here. src/features/shell/splash.ts takes it away.
+      values of the theme (styles/index.css) are repeated here. It lasts 2 seconds, however slow the app loads;
+      src/features/shell/splash.ts then removes it. After it, only a small circle shows that something loads.
       npm run icons:app draws the startup images of iPhones from the same lines.
     -->
     <style>
@@ -42,10 +43,7 @@
         background: #0a0a0a;
         font-family: 'Splash Sans', system-ui, sans-serif;
         text-align: center;
-        transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
-      }
-      #splash.leaving {
-        opacity: 0;
+        animation: splash-out 300ms 1700ms cubic-bezier(0.2, 0, 0, 1) forwards;
       }
       #splash-brand {
         display: grid;
@@ -77,6 +75,28 @@
         line-height: 18px;
         animation: splash-fade 600ms 150ms cubic-bezier(0.2, 0, 0, 1) both;
       }
+      #starting {
+        position: fixed;
+        inset: 0;
+        width: 24px;
+        height: 24px;
+        margin: auto;
+        border: 2px solid #a3a3a3;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: starting 1s linear infinite;
+      }
+      @keyframes splash-out {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+      @keyframes starting {
+        to {
+          transform: rotate(360deg);
+        }
+      }
       @keyframes splash-in {
         from {
           opacity: 0;
@@ -88,21 +108,22 @@
           opacity: 0;
         }
       }
-      /* An installed iPhone app comes from a startup image that looks the same: starting again would blink. */
-      @supports (-webkit-touch-callout: none) {
-        @media (display-mode: standalone) {
-          #splash-brand,
-          #splash-credit {
-            animation: none;
-          }
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #splash,
+      /* An installed app comes from a startup screen of the phone that looks the same: moving in again would show two. */
+      @media (display-mode: standalone) {
         #splash-brand,
         #splash-credit {
           animation: none;
-          transition: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash {
+          animation-delay: 2000ms;
+          animation-duration: 1ms;
+        }
+        #splash-brand,
+        #splash-credit,
+        #starting {
+          animation: none;
         }
       }
     </style>
@@ -121,7 +142,7 @@
       <p id="splash-credit">%CREDIT%</p>
     </div>
     <!-- stylesheets: vite.config.ts -->
-    <div id="root"></div>
+    <div id="root"><div id="starting" role="status" aria-label="Loading"></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

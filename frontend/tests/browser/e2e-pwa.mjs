@@ -88,7 +88,7 @@ async function installing() {
     };
     window.dispatchEvent(event);
   });
-  await button('Install').click();
+  await button('Add').click();
   assert.equal(await page.evaluate(() => window.asked), true);
   step('the browser accepts the app as installable, every icon has its size, and the install button works');
 }

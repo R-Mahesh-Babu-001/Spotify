@@ -25,6 +25,7 @@ import { allows, roleNames } from '@/features/admin/access';
 import { downloads } from '@/features/downloads';
 import { player } from '@/features/player/player-engine';
 import { forgetPlayer } from '@/features/player/session';
+import { installLabel } from '@/features/pwa/install';
 import { InstallApp } from '@/features/pwa/install-app';
 import { clearRecentSearches } from '@/features/search/recent-searches';
 import { Page } from '@/features/shell/page';
@@ -138,7 +139,7 @@ export function ProfilePage() {
         <InstallApp>
           {(start) => (
             <button type="button" className={line} onClick={start}>
-              <LineContent icon={Install}>Install the app</LineContent>
+              <LineContent icon={Install}>{installLabel()}</LineContent>
             </button>
           )}
         </InstallApp>

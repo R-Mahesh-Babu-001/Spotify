@@ -35,7 +35,7 @@ export function HomePage() {
           </div>
         </div>
         <HomeBanner />
-        {!!home.data?.length && <InstallCard />}
+        {home.data && <InstallCard />}
         {home.isPending ? (
           <HomeSkeleton />
         ) : home.isError ? (
