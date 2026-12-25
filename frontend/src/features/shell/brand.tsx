@@ -1,10 +1,22 @@
 import { Artwork } from '@/components/music/artwork';
-import { Equalizer } from '@/components/ui/icons';
+import { cx } from '@/lib/cx';
 import { useAppConfig } from './app-config';
+
+/** Half a record setting over the water, with its reflection as sound bars. The same shape as public/icon.svg. */
+function Sign({ large }: { large: boolean }) {
+  return (
+    <svg viewBox="8 7 48 54" aria-hidden="true" fill="currentColor" className={cx('text-accent', large ? 'size-8' : 'size-6')}>
+      <path d="M12 31a20 20 0 0 1 40 0H38.5a6.5 6.5 0 0 0-13 0Z" />
+      <rect x="12" y="36" width="40" height="5" rx="2.5" />
+      <rect x="18.5" y="44" width="27" height="5" rx="2.5" />
+      <rect x="26" y="52" width="12" height="5" rx="2.5" />
+    </svg>
+  );
+}
 
 /** The sign of the app, or the logo an owner uploaded. */
 export function BrandMark({ large = false }: { large?: boolean }) {
   const { logo } = useAppConfig();
   if (logo) return <Artwork artwork={logo} sizes="40px" priority className={large ? 'size-8' : 'size-6'} />;
-  return <Equalizer className="size-6 text-accent" />;
+  return <Sign large={large} />;
 }

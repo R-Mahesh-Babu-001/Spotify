@@ -141,3 +141,8 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Install pictures** in the manifest are gone, because they showed demo artwork. Browsers show a simpler install window.
 - **The player** is hidden until a song is played or a queue is restored.
 - **Two settings files:** `.env` for tests, `.env.production` for real data, so that nothing uses real data by accident.
+
+## Logo
+- **Our own sign** replaces the stock equalizer icon of Stitch, as the owner asked: half a record setting over the water, with
+  its reflection as sound bars. It is drawn in `public/icon.svg` and `features/shell/brand.tsx`; `npm run icons:app` makes the rest.
+- **The name stays Lowtide.** Names and logos of existing music services are trademarks and are not used.

@@ -1,13 +1,13 @@
 /*
- * Makes the icons of the installed app in public/icons from the bars of public/icon.svg:
+ * Makes the icons of the installed app in public/icons from the sign in public/icon.svg:
  *   node scripts/app-icons.mjs
  */
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
-const bars = /<g[\s\S]*<\/g>/.exec(await readFile('public/icon.svg', 'utf8'))[0];
-const BACKGROUND = '#1c1b1b';
-/* `scale` leaves room around the bars. Android may cut a maskable icon down to its middle 80%. */
+const sign = /<g[\s\S]*<\/g>/.exec(await readFile('public/icon.svg', 'utf8'))[0];
+const BACKGROUND = '#ff6b00';
+/* `scale` leaves room around the sign. Android may cut a maskable icon down to its middle 80%. */
 const icons = [
   { name: 'icon-192', size: 192, round: true, scale: 1 },
   { name: 'icon-512', size: 512, round: true, scale: 1 },
@@ -25,8 +25,8 @@ for (const { name, size, round, scale } of icons) {
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`<style>body{margin:0;background:transparent}svg{display:block}</style>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}">
-      <rect width="64" height="64" rx="${round ? 12 : 0}" fill="${BACKGROUND}"/>
-      <g transform="translate(${move} ${move}) scale(${scale})">${bars}</g>
+      <rect width="64" height="64" rx="${round ? 14 : 0}" fill="${BACKGROUND}"/>
+      <g transform="translate(${move} ${move}) scale(${scale})">${sign}</g>
     </svg>`);
   await page.screenshot({ path: `public/icons/${name}.png`, omitBackground: round });
 }
