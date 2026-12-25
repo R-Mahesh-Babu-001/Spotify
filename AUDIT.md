@@ -35,6 +35,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Effort:** medium. **Confirmed** (browser for a single song; code for the bulk list)
 
 ### A-02 A lost answer on a weak connection logs the listener out and stops the music
+- **Fixed** in `451d7c2`: the previous token is accepted until the new one has been used; older ones still end the session. The app gives up on a refresh after 20 seconds, tabs renew one after the other, and only our own server can end a login.
 - **Where:** `backend/app/services/auth.py:133-162`, `REFRESH_GRACE` at `:26`; `frontend/src/lib/api/session.ts:43-61`
 - **Wrong:** the login token changes about every 10 minutes. If the answer gets lost, the phone still has the old token. Used
   again more than 10 seconds later, it is treated as stolen: the session is ended. The app then empties the player.
