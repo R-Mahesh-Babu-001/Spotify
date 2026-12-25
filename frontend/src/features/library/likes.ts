@@ -17,6 +17,11 @@ export function useIsLiked(trackId: string): boolean {
   return useLikedIds().data?.includes(trackId) ?? false;
 }
 
+function changed(ids: readonly string[], id: string, like: boolean): string[] {
+  const others = ids.filter((other) => other !== id);
+  return like ? [id, ...others] : others;
+}
+
 /** Changes the heart at once, and puts it back with a message when saving fails. */
 export function useToggleLike() {
   const client = useQueryClient();
@@ -30,18 +35,23 @@ export function useToggleLike() {
       );
     },
     onMutate: async ({ track, like }) => {
+      // Without the list, one song in it would look like the only liked one.
+      if (!client.getQueryData(KEY)) return { shown: false };
       await client.cancelQueries({ queryKey: KEY });
-      client.setQueryData<string[]>(KEY, (ids = []) =>
-        like ? [track.id, ...ids] : ids.filter((id) => id !== track.id),
-      );
+      client.setQueryData<string[]>(KEY, (ids) => ids && changed(ids, track.id, like));
+      return { shown: true };
     },
-    onError: (_, { track, like }) => {
-      client.setQueryData<string[]>(KEY, (ids = []) =>
-        like ? ids.filter((id) => id !== track.id) : [track.id, ...ids],
-      );
+    onError: (_, { track, like }, context) => {
+      if (context?.shown) client.setQueryData<string[]>(KEY, (ids) => ids && changed(ids, track.id, !like));
       showToast({ tone: 'error', message: `Couldn’t save your like for ${track.title}. Check your connection.` });
     },
-    onSuccess: () => {
+    onSuccess: (_, { track, like }, { shown }) => {
+      if (!shown && client.getQueryData(KEY)) {
+        client.setQueryData<string[]>(KEY, (ids) => ids && changed(ids, track.id, like));
+      } else if (!shown) {
+        // Starts loading again: an answer that is still on its way may not know this like.
+        void client.resetQueries({ queryKey: KEY });
+      }
       void client.invalidateQueries({ queryKey: ['library'] });
       void client.invalidateQueries({ queryKey: ['collection', 'liked'] });
     },
