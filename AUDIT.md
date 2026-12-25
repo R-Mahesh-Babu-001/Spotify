@@ -106,6 +106,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** use `can_retry` from the server and offer "Choose another file". **Effort:** small. **Confirmed** (code)
 
 ### A-10 Giving an album to another artist can fail with a server error
+- **Fixed** in `cc47f97`: the name is checked before the songs are moved, so the answer is "This name already exists" instead of a server error.
 - **Where:** `backend/app/services/catalog.py:126-132`
 - **Wrong:** if the new artist already has an album with that title, the database refuses it outside the place that explains such errors.
 - **Reproduce:** "Shore" by One and "Shore" by Two, then change the second to One: 500 instead of "name taken" (409).
