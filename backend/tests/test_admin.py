@@ -715,3 +715,20 @@ async def test_settings(
 )
 def test_device_names(user_agent: str | None, name: str) -> None:
     assert device_name(user_agent) == name
+
+
+async def test_moving_an_album_to_an_artist_who_has_that_title(
+    http: AsyncClient, owner: Headers
+) -> None:
+    albums = f"{ADMIN}/catalog/albums"
+    await http.post(albums, json={"name": "Shore", "artist": "One"}, headers=owner)
+    other = (await http.post(albums, json={"name": "shore", "artist": "Two"}, headers=owner)).json()
+    url = f"{albums}/{other['id']}"
+    moved = await http.patch(url, json={"artist": "One"}, headers=owner)
+    assert (moved.status_code, moved.json()["code"]) == (409, "name_taken")
+    # Both changed at once is fine when the pair is free.
+    both = await http.patch(url, json={"artist": "One", "name": "Reef"}, headers=owner)
+    assert (both.status_code, both.json()["artist"]) == (200, "One")
+    await http.post(albums, json={"name": "Kelp", "artist": "One"}, headers=owner)
+    away = await http.patch(url, json={"artist": "Three", "name": "Kelp"}, headers=owner)
+    assert (away.status_code, away.json()["artist"]) == (200, "Three")
