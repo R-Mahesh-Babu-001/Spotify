@@ -1,4 +1,4 @@
-# For GitHub Actions and computers with Docker. Everyday development uses Neon and R2; see docs/SETUP.md.
+# For GitHub Actions and computers with Docker. Everyday development uses Neon; see docs/SETUP.md.
 name: lowtide
 
 x-api: &api

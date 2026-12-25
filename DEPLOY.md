@@ -71,7 +71,7 @@ Lowtide refuses to start in production without `SMTP_HOST`.
 - [ ] Rate limits see visitors, not Render: enter a wrong password until you are told to wait. On a phone with mobile data,
       logging in must still work. Then repeat the wrong password on the PC, in Git Bash, with
       `curl -X POST https://YOUR-ADDRESS/api/v1/auth/login -H "Content-Type: application/json" -H "CF-Connecting-IP: 1.2.3.4" -d '{"email":"x@example.com","password":"wrong"}'`.
-      It must still be refused with 429 or an error of Cloudflare. If not, tell your developer: `CLIENT_IP_HEADER` is wrong
+      It must still be refused with 429 or an error of the web host. If not, tell your developer: `CLIENT_IP_HEADER` is wrong
       for this host.
 - [ ] While a long song is being converted, watch the memory in Render's **Metrics**. If it is near 512 MB, choose a larger plan.
 - [ ] Point an uptime monitor at `/health`. Not at `/ready`: that wakes the database each time.
@@ -101,7 +101,7 @@ Neon can go back in time by itself, within the limit of your plan. Also keep you
 Do it every week, and before each update with a migration. The file holds names, email addresses and listening history:
 keep it encrypted, and don't share it. Logins, reset links and rate limits are left out on purpose.
 
-**R2 is not in this backup.** Keep your original audio files. R2 has no undelete.
+**Songs and artwork are not in this backup.** Keep your original audio files. The storage has no undelete.
 
 ### Restore
 Practise this once, before you need it.
@@ -117,7 +117,7 @@ Practise this once, before you need it.
 4. Everybody has to log in again. Songs that were deleted after the backup are listed, but their files are gone.
 
 ## If a key leaks
-- **R2 key:** create a new one, change it in Render, then delete the old one in Cloudflare.
+- **Storage key:** create a new one with `neon credentials create` (see docs/SETUP.md), change it in Render, then delete the old one in Neon.
 - **Database password:** reset it in Neon, then change both addresses in Render.
 - **`AUTH_SECRET`:** put a new random value in Render. Access tokens stop working at once and are renewed by themselves.
 

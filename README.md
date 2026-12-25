@@ -4,7 +4,7 @@ A music streaming PWA: React frontend, FastAPI backend.
 Built in phases; see [PLAN.md](PLAN.md).
 
 ## Set up
-You need Node 24+, Python 3.14, [uv](https://docs.astral.sh/uv/) and FFmpeg, plus free Neon and Cloudflare accounts.
+You need Node 24+, Python 3.14, [uv](https://docs.astral.sh/uv/) and FFmpeg, plus a free Neon account.
 Follow [docs/SETUP.md](docs/SETUP.md) once.
 
 ## Run it

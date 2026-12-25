@@ -69,7 +69,7 @@ PostgreSQL on Neon. UUID keys and timestamps. Only metadata and object keys are 
 - 10-second connect timeout, 3 tries with backoff for connecting only. No background polling, so Neon can sleep.
 - Separate branches for development and tests. Startup and tests refuse to run if the branch is marked production.
 
-**Storage** (Cloudflare R2 in the plan; Neon Object Storage since 25 December 2026)
+**Storage** (Neon Object Storage)
 - One storage class, configured only through `S3_*`. Private buckets, signed GET and PUT, CORS with Range support.
 - Development and tests use their own test bucket. Tests write under a `test/` prefix and clean up only that prefix.
 - Keys: `tracks/{track_id}/128.m4a`, `covers/{album_id}/{size}.webp`, `uploads/{upload_id}`
@@ -94,7 +94,7 @@ PostgreSQL on Neon. UUID keys and timestamps. Only metadata and object keys are 
 ## Phases
 Each ends with the app running, tests passing, proof shown (test output and screenshots next to Stitch's), a commit, and your "continue".
 1. **Design base:** theme, fonts, icons, all components on `/dev/ui`, mobile and desktop shells, layouts for you to approve
-2. **Backend base:** Neon, R2 test bucket, `repositories` → `services`, Redis removal, GitHub Actions
+2. **Backend base:** Neon, test bucket, `repositories` → `services`, Redis removal, GitHub Actions
 3. **Accounts:** sign up, log in, reset, profile, roles, invites
 4. **Catalog and upload:** songs, artists, albums, genres, upload, bulk upload, folder import, storage limits, demo seed
 5. **Listening:** home, search, library, playlist, album, artist, genre, Now Playing, queue, lyrics, streaming, history
@@ -115,4 +115,4 @@ Each ends with the app running, tests passing, proof shown (test output and scre
 ## Risks
 - **Smart App Control** blocks mypy here, and may block FFmpeg. mypy then runs only in GitHub Actions; if FFmpeg is blocked, so does audio processing.
 - **iPhone:** background playback can stop between songs when locked, Safari may delete downloads, and push works only after installing the app.
-- **Neon and R2 free limits:** passing Neon's compute or transfer limit pauses the database; extra R2 use is billed.
+- **Neon's free limits:** passing the compute or transfer limit pauses the database. Files count too.

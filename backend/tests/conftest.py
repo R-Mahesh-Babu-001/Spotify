@@ -92,7 +92,7 @@ def database_url() -> str:
 
 @pytest.fixture(scope="session")
 def storage_url() -> Generator[str]:
-    """A local S3 server in memory. Tests never touch the R2 bucket."""
+    """A local S3 server in memory. Tests never touch a real bucket."""
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
     server = ThreadedMotoServer(ip_address="127.0.0.1", port=0)
     server.start()

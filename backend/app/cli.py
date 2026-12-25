@@ -197,7 +197,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="test the connections in .env")
-    commands.add_parser("cors", help="print the CORS policy to paste into R2")
+    commands.add_parser("cors", help="print the CORS policy, for storage where it is set by hand")
     commands.add_parser("create-owner", help="create the first owner account")
     commands.add_parser("contents", help="count the rows of every table and the stored files")
     backup = commands.add_parser("backup", help="save the database to a file")
