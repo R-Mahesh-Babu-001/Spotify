@@ -130,6 +130,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** also clean up after each processed song, which needs no timer. **Effort:** small. **Confirmed** (code)
 
 ### A-13 On Render the storage limit would be 9.5 GB, not 3.5 GB
+- **Fixed** in `f117cb6`: `render.yaml` sets 3.5 GB and DEPLOY.md explains it. What your Neon plan includes is still to be looked up.
 - **Where:** `render.yaml` (no `STORAGE_LIMIT_GB`), `DEPLOY.md` (not mentioned), default in `backend/.env.example:73`
 - **Effect:** uploads would go on past what the Neon plan may include. The limit of your plan itself could not be verified.
 - **Fix:** add the setting and mention it in the guide. **Effort:** small. **Confirmed** (code)
