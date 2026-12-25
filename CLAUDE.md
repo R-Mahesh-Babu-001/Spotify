@@ -40,7 +40,7 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
 
 ## Backend (`backend/`)
 - FastAPI, Pydantic, async SQLAlchemy, Alembic migrations, PostgreSQL on Neon.
-- Cloudflare R2 for audio and images. Never store files in the database, only object keys.
+- Neon Object Storage (S3) for audio and images, one private bucket per branch. Never store files in the database, only object keys.
 - Layers: routers, services, models, schemas. No business logic in routers.
 - Services raise `AppError` subclasses. All errors use the `Problem` schema; never echo input or internal reasons.
 - Endpoints get services, the database and the user from `api/deps.py`. Admin endpoints take `Viewer`, `Editor` or `Owner`.
@@ -56,7 +56,7 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
 
 ## Safety
 - Never print, commit or read real secrets. Do not open `.env` files. Provide `.env.example`; the owner fills in `.env`.
-- Never use the production bucket or database for development or tests. Use the R2 test bucket and a Neon branch.
+- Never use the production bucket or database for development or tests. Use the Neon branch `test` and its bucket.
 - Every admin endpoint checks the role on the server, with a test.
 - Only audio we own the rights to. Never fetch music from other services. Demo artists are fictional.
 
@@ -71,7 +71,7 @@ Backend (in `backend/`):
 - `uv run pytest` (needs `TEST_DATABASE_URL` and FFmpeg), or `uv run pytest -m "not integration"`
 - `uv run python -m uvicorn app.main:create_app --factory --port 8000` (reads `.env`)
 - `uv run python -m alembic upgrade head`; new migration: `uv run python -m alembic revision --autogenerate --rev-id 0004 -m "..."`
-- `uv run python -m app.cli check | cors | contents | create-owner | backup | restore` (setup: `docs/SETUP.md`, production: `DEPLOY.md`)
+- `uv run python -m app.cli check | cors | contents | create-owner | backup | restore` ; `uv run python -m app.storage.prepare` limits the bucket to `APP_URL` (setup: `docs/SETUP.md`, production: `DEPLOY.md`)
 - `uv run python -m app.export_openapi` after any API change, then `npm run api:types` in `frontend/`
 - `.env` holds the test database and bucket, `.env.production` the real ones, used only with `ENV_FILE=.env.production`. Claude uses it only when the owner asks.
 - Avoid `uv run --env-file`: it strips quotes from list settings and the app fails to start.
@@ -81,6 +81,7 @@ Frontend (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm
   `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener, `COMPARE_ADMIN_EMAIL` and `COMPARE_ADMIN_PASSWORD` of an owner of the test database.
 - `uv run python -m tests.demo --history-for EMAIL [--owner EMAIL]` in `backend` fills the test database for the browser tests. All of them, in `frontend/tests/browser`, stop unless
   the API says `ALLOW_TEST_DATA=true`. `npm run e2e:empty` checks every page without content.
+- `npm run e2e:first` uploads, plays and deletes the first song of an empty test app, on real storage. Needs an owner.
 - `npm run e2e` walks through the main flows in Edge. Same needs as `compare`; it creates a test account each time.
 - `npm run e2e:pwa` tests the built app offline: `npm run build`, API with `WEB_DIR=../frontend/dist`, then set `BASE_URL`.
 - `npm run e2e:admin` uploads a song, plays it and finds the play in the admin area. Needs the same owner.

@@ -1,4 +1,6 @@
-# Set up Neon and Cloudflare R2
+# Set up Neon: database and file storage
+
+**This is done** for the project `Musicly` in Singapore, on 25 December 2026. Keep this page to repeat it elsewhere.
 
 You type every value yourself, into two files in `backend` that Git ignores. Never paste them into a chat, an issue or a commit.
 
@@ -41,50 +43,38 @@ In `.env` only, change `ALLOW_TEST_DATA` to `true`. The app refuses this with a 
 Neon pauses after about 5 idle minutes. The first request after that takes a moment longer; the app retries by itself.
 Do not point an uptime monitor at `/ready`, because it queries the database and keeps it awake. Use `/health`.
 
-## 3. Cloudflare R2 (audio and artwork)
-Do this twice: for `lowtide-test`, and for `lowtide-production`.
+## 3. Neon Object Storage (audio and artwork)
+Storage belongs to a branch, like the database. A key of `test` cannot open `production`, but a key of `production` also
+opens its child branches. Create `test` before `production` has files, or it starts with a copy of them.
 
-**Bucket**
-1. In the Cloudflare dashboard open **R2 object storage**. The first time, Cloudflare asks you to activate R2 and add a
-   payment method, even for the free 10 GB.
-2. Select **Create bucket**. Enter the name, and choose **Asia-Pacific** as the location. It is a wish, not a promise, and
-   counts only the first time a name is used. Leave public access off.
+    npm i -g neon@latest
+    neon login
+    neon buckets create lowtide-test --project-id PROJECT --branch test
+    neon buckets create lowtide-production --project-id PROJECT --branch production
+    neon credentials create --project-id PROJECT --branch test --name lowtide-app --scope storage:read --scope storage:write
+    neon credentials create --project-id PROJECT --branch production --name lowtide-app --scope storage:read --scope storage:write
 
-**CORS**, so the browser may upload and play
-1. Open the bucket, then **Settings**, then **CORS Policy**, then **Add CORS policy**.
-2. On the **JSON** tab paste this and select **Save**:
-
-       [
-         {
-           "AllowedOrigins": ["http://localhost:5173"],
-           "AllowedMethods": ["GET", "HEAD", "PUT"],
-           "AllowedHeaders": ["Range", "Content-Type"],
-           "ExposeHeaders": ["Accept-Ranges", "Content-Length", "Content-Range", "ETag"],
-           "MaxAgeSeconds": 3600
-         }
-       ]
-
-   `uv run python -m app.cli cors` prints the same policy for the addresses in your `.env`.
-   For the production bucket, localhost is only needed while you upload from your own computer. At the first deployment, replace
-   it with the real address.
-
-**Clean-up rule**, recommended
-1. In the same **Settings**, under **Object lifecycle rules**, add a rule that deletes objects with the prefix `uploads/`
-   after 2 days. The app removes these files itself; the rule catches what an interrupted upload leaves behind.
-
-**Key**
-1. Go back to **R2 object storage**. Under **Account Details**, next to **API Tokens**, select **Manage**.
-2. Select **Create Account API token**, permission **Object Read & Write**, and limit it to this one bucket.
-3. Copy the values immediately. The secret is shown only once.
+Buckets are private unless you ask for something else: leave it that way. The last two commands show secrets, so run them
+only in your own terminal.
 
 | Line | Value |
 |---|---|
-| `S3_ENDPOINT_URL` | `https://ACCOUNT_ID.r2.cloudflarestorage.com`, shown with the token |
+| `S3_ENDPOINT_URL`, `S3_REGION` | `AWS_ENDPOINT_URL_S3` and `AWS_REGION` from `neon env pull`, for that branch |
 | `S3_BUCKET` | `lowtide-test` or `lowtide-production` |
-| `S3_ACCESS_KEY` | Access Key ID |
-| `S3_SECRET_KEY` | Secret Access Key |
+| `S3_ACCESS_KEY` | `token_id` |
+| `S3_SECRET_KEY` | `s3_secret_access_key` |
 
-The values of `lowtide-test` go into `.env`, those of `lowtide-production` into `.env.production`. `S3_REGION` stays `auto`.
+**Which websites may use the bucket.** Neon lets every website in at first. This allows only `APP_URL` and `CORS_ORIGINS`:
+
+    uv run python -m app.storage.prepare
+
+Run it for each settings file, and again when the address of the app changes.
+
+**Space.** `STORAGE_LIMIT_GB` stops uploads before the storage is full. Look up the limits of your plan at
+https://neon.com/pricing. Storage and downloads of all branches count together.
+Neon does not carry out rules that delete old files. An upload that was broken off can leave a file under `uploads/`.
+
+Any other S3 storage, such as Cloudflare R2, works too: only these lines change.
 
 ## 4. FFmpeg
 Install it with `winget install Gyan.FFmpeg` and open a **new** terminal, so that Windows finds it.

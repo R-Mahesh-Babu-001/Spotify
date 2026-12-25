@@ -52,7 +52,7 @@ class ObjectStorage:
                 connect_timeout=5,
                 read_timeout=60,
                 retries={"max_attempts": 3, "mode": "standard"},
-                # R2 supports only some of the checksums that newer SDKs add by default.
+                # Neon and R2 support only some of the checksums that newer SDKs add by default.
                 request_checksum_calculation="when_required",
                 response_checksum_validation="when_required",
             ),
@@ -162,7 +162,7 @@ class ObjectStorage:
         return files, size
 
     async def prepare_bucket(self, origins: list[str]) -> None:
-        """Create a bucket and its CORS rules on local storage. R2 is set up in its dashboard."""
+        """Set the CORS rules, and create the bucket if it does not exist."""
         try:
             await self._s3.head_bucket(Bucket=self._bucket)
         except ClientError as error:

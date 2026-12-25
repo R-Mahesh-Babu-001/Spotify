@@ -1,6 +1,7 @@
 import asyncio
 import re
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -184,7 +185,10 @@ async def test_login_attempts_are_limited(http: AsyncClient) -> None:
     assert answers[-1].json()["code"] == "rate_limited"
 
 
-async def test_signups_are_limited(http: AsyncClient) -> None:
+async def test_signups_are_limited(http: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Limits count per clock hour. On a slow connection the test could cross a full hour.
+    clock = SimpleNamespace(time=lambda: 1_900_000_000)
+    monkeypatch.setattr("app.services.rate_limit.time", clock)
     body = ANA | {"display_name": "Ana"}
     codes = [
         (await http.post(f"{AUTH}/signup", json=body | {"email": f"a{n}@example.com"})).status_code

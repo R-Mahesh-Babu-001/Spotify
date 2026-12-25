@@ -51,7 +51,7 @@ export function PrivacyPage() {
           </li>
           <li>What the team changes, for example blocking an account, is written down with the name of who did it.</li>
           <li>Playlists are private until you make them public. Then other listeners can open them.</li>
-          <li>There are no ads, and your data isn’t sold. The database is hosted by Neon and files by Cloudflare.</li>
+          <li>There are no ads, and your data isn’t sold. The database and the files are stored by Neon in Singapore.</li>
         </Section>
         <Section title="On this device">
           <li>Your queue, recent searches and events that are still waiting to be sent. Logging out removes them.</li>

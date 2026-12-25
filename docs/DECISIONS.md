@@ -146,3 +146,10 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Our own sign** replaces the stock equalizer icon of Stitch, as the owner asked: half a record setting over the water, with
   its reflection as sound bars. It is drawn in `public/icon.svg` and `features/shell/brand.tsx`; `npm run icons:app` makes the rest.
 - **The name stays Lowtide.** Names and logos of existing music services are trademarks and are not used.
+
+## Neon for everything
+- **Neon Object Storage replaces Cloudflare R2**, as the owner asked. The code uses only standard S3 calls, so going back
+  means changing settings. Unlike R2, downloads count towards the plan, so the number of listeners matters.
+- **Storage limit** is 3.5 GB for production and 1 GB for test, because the free plan is said to include 5 GB together.
+- **Production runs on this PC with `ENVIRONMENT=development`** until it is deployed: the strict mode asks for HTTPS and
+  an email server. Password resets are then written to the API's log.

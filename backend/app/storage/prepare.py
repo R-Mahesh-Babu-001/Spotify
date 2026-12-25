@@ -1,4 +1,8 @@
-"""Prepare local storage in Docker: `python -m app.storage.prepare`. Not used with R2."""
+"""Let only the app's own address use the bucket: `python -m app.storage.prepare`.
+
+Run it again when APP_URL changes. Neon has no page for these rules, and at first allows every
+website.
+"""
 
 import asyncio
 

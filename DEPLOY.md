@@ -7,7 +7,7 @@ going back. They were written from the services' documentation and **have not be
 |---|---|---|
 | Web app and API, one Docker image | [Render](https://render.com), Singapore | One address for both, so login cookies also work on iPhone |
 | Database | Neon, branch `production` | Pauses when nobody uses it |
-| Audio and artwork | Cloudflare R2, a private bucket | No fee for traffic |
+| Audio and artwork | Neon Object Storage, a private bucket | The same account as the database. Downloads count towards your plan |
 | Email | Any SMTP service | Password resets and team invitations |
 
 Render's web service, a domain and possibly email cost money. Check current prices before you start. Another host works
@@ -23,16 +23,16 @@ too, if it runs a Docker image, ends HTTPS and can run a command before each rel
 4. Recommended: in **Settings > Branches**, require these checks before anything reaches `main`.
 
 ## 2. Neon
-1. Use the default branch for production. `development` and `test` stay separate.
+1. Use the default branch for production. `test` stays separate.
 2. Copy two strings: with **Connection pooling on** for `DATABASE_URL`, and **off** for `DATABASE_DIRECT_URL`.
 3. In the project's settings, look at how far back Neon can restore. Set it as high as your plan allows.
 
-## 3. Cloudflare R2
-1. Create a bucket `lowtide-production`, unless you did so during setup. Leave public access off.
-2. Add the CORS policy from [docs/SETUP.md](docs/SETUP.md), with only your real address in `AllowedOrigins`, for example
-   `https://music.example.com`. No `/` at the end, and no localhost.
-3. Add the lifecycle rule from the same page: delete `uploads/` after 2 days.
-4. Create a **new** key with **Object Read & Write** for this bucket only.
+## 3. Storage
+The bucket `lowtide-production` and its key exist: see [docs/SETUP.md](docs/SETUP.md). When you know the final address, put it in
+`APP_URL` in `backend/.env.production` and run this once in `backend`, so that only your website may use the bucket:
+
+    $env:ENV_FILE = ".env.production"
+    uv run python -m app.storage.prepare
 
 ## 4. Email
 Create an SMTP account for your domain, and add the DNS records that the service asks for (SPF and DKIM), or messages land in spam.
@@ -46,7 +46,7 @@ Lowtide refuses to start in production without `SMTP_HOST`.
 |---|---|
 | `APP_URL` | The final address, such as `https://music.example.com`. No `/` at the end |
 | `DATABASE_URL`, `DATABASE_DIRECT_URL` | From step 2 |
-| `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | From step 3 |
+| `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | From `backend/.env.production` |
 | `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | From step 4 |
 
    `AUTH_SECRET` is made by Render. Everything else has a safe default; `backend/.env.example` explains each one.

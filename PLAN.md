@@ -69,7 +69,7 @@ PostgreSQL on Neon. UUID keys and timestamps. Only metadata and object keys are 
 - 10-second connect timeout, 3 tries with backoff for connecting only. No background polling, so Neon can sleep.
 - Separate branches for development and tests. Startup and tests refuse to run if the branch is marked production.
 
-**Cloudflare R2**
+**Storage** (Cloudflare R2 in the plan; Neon Object Storage since 25 December 2026)
 - One storage class, configured only through `S3_*`. Private buckets, signed GET and PUT, CORS with Range support.
 - Development and tests use their own test bucket. Tests write under a `test/` prefix and clean up only that prefix.
 - Keys: `tracks/{track_id}/128.m4a`, `covers/{album_id}/{size}.webp`, `uploads/{upload_id}`
