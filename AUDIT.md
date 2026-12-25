@@ -91,6 +91,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** repeat these steps a few times, and look for stuck songs regularly while there is work. **Effort:** small. **Confirmed** (failure simulated)
 
 ### A-08 Replacing audio overwrites the old file too early
+- **Fixed** in `dd5d658`: a replacement has its own file names, and the song switches to them only in the step that saves everything. In the admin area such a song says "New audio failed", because the old audio still plays.
 - **Where:** `backend/app/services/processing.py:204-207`, before the database is updated at `:255-279`
 - **Wrong:** the new audio takes the address of the old one before everything else has worked.
 - **Reproduce:** let the last database step fail. The page says "failed" and shows the old length, but listeners get the new file.
