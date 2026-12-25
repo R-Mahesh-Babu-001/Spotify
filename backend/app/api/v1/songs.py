@@ -43,11 +43,6 @@ async def list_songs(
     return Page(items=[await present.song(song) for song in songs], next_cursor=following)
 
 
-@router.get("/songs/{song_id}", operation_id="getSong")
-async def get_song(_: CurrentUser, session: Db, present: Present, song_id: UUID) -> SongOut:
-    return await present.song(await service.get_song(session, song_id))
-
-
 @router.post("/songs/{song_id}/stream", operation_id="createStream")
 async def create_stream(
     user: CurrentUser,
