@@ -183,6 +183,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 | A-35 | `downloads/manager.ts:97-119` | Downloaded songs keep their old title, cover and audio after a change. The comment says they are updated | Old details offline | Save the new details | small | Confirmed (code) |
 | A-36 | `library/playlists.ts:74-95` | Pressing Undo before the removal is saved may do nothing on the server | The song could disappear | Put both in one queue | small | Suspected |
 | A-37 | `uploads.py`, `_sign` | An upload link still works for up to 15 minutes after the upload is finished | A forgotten file at worst; needs an admin | Covered by the orphan command (A-17) | small | Suspected |
+| A-38 | `upload/bulk-upload.tsx:124,142` | Found while fixing. When songs or a CSV are chosen before the list of genres has loaded, their genres stay empty | Only on slow internet. The form asks for them, nothing is lost | Match again when the list arrives | Small | Confirmed |
 
 ## Results of the checks
 
