@@ -12,22 +12,32 @@ import { ApiError } from '@/lib/api/client';
 export function AuthLayout({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   const { name } = useAppConfig();
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
-      <p className="flex items-center gap-3 text-headline-sm font-bold tracking-tight">
-        <BrandMark />
-        {name}
-      </p>
-      <div className="space-y-1">
-        <h1 className="text-headline-lg">{title}</h1>
-        {intro && <p className="text-body-md text-muted">{intro}</p>}
-      </div>
-      {children}
-    </main>
+    <div className="min-h-dvh desk:grid desk:grid-cols-2">
+      <aside aria-hidden="true" className="hidden place-content-center justify-items-center gap-6 bg-surface p-8 desk:grid">
+        <BrandMark size="huge" />
+        <p className="text-headline-lg">{name}</p>
+        <p className="text-body-lg text-muted">Your music, with or without internet.</p>
+      </aside>
+      <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        <div className="flex flex-col items-center gap-3 text-center desk:hidden">
+          <BrandMark size="hero" />
+          <p className="text-headline-sm font-bold tracking-tight">{name}</p>
+        </div>
+        <div className="space-y-1 text-center desk:text-left">
+          <h1 className="text-headline-lg">{title}</h1>
+          {intro && <p className="text-body-md text-muted">{intro}</p>}
+        </div>
+        {children}
+      </main>
+    </div>
   );
 }
 
-export const linkClass =
-  'inline-flex min-h-touch items-center text-label-lg text-accent underline-offset-4 over:underline';
+export const linkClass = 'inline-flex min-h-touch items-center text-label-lg text-accent underline-offset-4 over:underline';
+
+/** For the other way in, below the form. */
+export const secondClass =
+  'flex min-h-12 items-center justify-center rounded-full bg-raised px-5 text-label-lg transition active:scale-95 over:bg-highest';
 
 type Field<T> = {
   name: Path<T & FieldValues>;

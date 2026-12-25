@@ -89,6 +89,14 @@ it.each(['//evil.example', '/\\evil.example', 'https://evil.example'])(
   },
 );
 
+it.each(['/', '/login'])('shows the login page to somebody new, also when the server does not answer: %s', async (path) => {
+  localStorage.clear();
+  answers['/api/v1/auth/refresh'] = () => json(500, {});
+  open(path);
+  expect(await screen.findByLabelText('Email')).toBeVisible();
+  expect(screen.queryByText(/isn’t answering|offline/)).not.toBeInTheDocument();
+});
+
 it('shows what is wrong with a login', async () => {
   answers['/api/v1/auth/refresh'] = loggedOut;
   answers['/api/v1/auth/login'] = () => json(401, { code: 'x', detail: 'The email or password is wrong.' });

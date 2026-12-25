@@ -4,23 +4,24 @@ import { z } from 'zod/mini';
 import { api, unwrap } from '@/lib/api/client';
 import { startSession } from '@/lib/api/session';
 import { useAppConfig } from '@/features/shell/app-config';
-import { AuthForm, AuthLayout, linkClass } from './auth-form';
+import { AuthForm, AuthLayout, linkClass, secondClass } from './auth-form';
 
 // Zod would otherwise make code from text, which the security policy forbids.
 z.config({ jitless: true });
 
 const email = z.email('Enter a valid email address.');
-const newPassword = z.string().check(
-  z.minLength(10, 'Use at least 10 characters.'),
-  z.maxLength(128, 'Use at most 128 characters.'),
-);
+const newPassword = z
+  .string()
+  .check(z.minLength(10, 'Use at least 10 characters.'), z.maxLength(128, 'Use at most 128 characters.'));
 
 const loginSchema = z.object({
   email,
   password: z.string().check(z.minLength(1, 'Enter your password.')),
 });
 const signupSchema = z.object({
-  display_name: z.string().check(z.trim(), z.minLength(1, 'Enter your name.'), z.maxLength(80, 'Use at most 80 characters.')),
+  display_name: z
+    .string()
+    .check(z.trim(), z.minLength(1, 'Enter your name.'), z.maxLength(80, 'Use at most 80 characters.')),
   email,
   password: newPassword,
 });
@@ -29,7 +30,7 @@ export function LoginPage() {
   const { search } = useLocation();
   const { allowSignups } = useAppConfig();
   return (
-    <AuthLayout title="Log in">
+    <AuthLayout title="Log in" intro="Welcome back. Pick up where you left off.">
       <AuthForm
         schema={loginSchema}
         defaults={{ email: '', password: '' }}
@@ -52,16 +53,17 @@ export function LoginPage() {
           startSession(await unwrap(api.POST('/api/v1/auth/login', { body })));
         }}
       />
-      <div className="flex flex-wrap justify-between gap-x-4">
-        {allowSignups && (
-          <Link to={`/signup${search}`} className={linkClass}>
+      <Link to="/forgot-password" className={`${linkClass} self-center`}>
+        Forgot password?
+      </Link>
+      {allowSignups && (
+        <div className="space-y-3 border-t border-line pt-6">
+          <p className="text-center text-body-md text-muted">New here?</p>
+          <Link to={`/signup${search}`} className={secondClass}>
             Create an account
           </Link>
-        )}
-        <Link to="/forgot-password" className={linkClass}>
-          Forgot password?
-        </Link>
-      </div>
+        </div>
+      )}
     </AuthLayout>
   );
 }
@@ -105,13 +107,13 @@ export function SignupPage() {
         }}
       />
       <p className="text-body-sm text-muted">
-        {name} records the songs you play, how long you listen, what you skip and how long you use the app. It uses this
-        for your history, for suggestions and for statistics that the owner of this app can see.{' '}
+        {name} records the songs you play, how long you listen, what you skip and how long you use the app. It uses this for
+        your history, for suggestions and for statistics that the owner of this app can see.{' '}
         <Link to="/privacy" className="text-accent underline underline-offset-4">
           Read what is recorded
         </Link>
       </p>
-      <Link to={`/login${search}`} className={linkClass}>
+      <Link to={`/login${search}`} className={secondClass}>
         I already have an account
       </Link>
     </AuthLayout>

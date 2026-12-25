@@ -14,9 +14,11 @@ export function Sign({ className }: { className: string }) {
   );
 }
 
+const sizes = { small: 'size-6', hero: 'size-16', huge: 'size-40' };
+
 /** The sign of the app, or the logo an owner uploaded. */
-export function BrandMark({ large = false }: { large?: boolean }) {
+export function BrandMark({ size = 'small' }: { size?: keyof typeof sizes }) {
   const { logo } = useAppConfig();
-  if (logo) return <Artwork artwork={logo} sizes="40px" priority className={large ? 'size-8' : 'size-6'} />;
-  return <Sign className={large ? 'size-8' : 'size-6'} />;
+  if (logo) return <Artwork artwork={logo} sizes={size === 'huge' ? '160px' : '64px'} priority className={sizes[size]} />;
+  return <Sign className={sizes[size]} />;
 }
