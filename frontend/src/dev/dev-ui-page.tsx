@@ -16,13 +16,13 @@ import {
 import { type ReactNode, useState } from 'react';
 import { Artwork } from '@/components/music/artwork';
 import { CoverCard } from '@/components/music/cover-card';
-import { DownloadButton } from '@/components/music/download-button';
+import { GenreTile } from '@/components/music/genre-tile';
+import { LibraryRow } from '@/components/music/library-row';
 import { LyricsView } from '@/components/music/lyrics-view';
 import { QueueItem } from '@/components/music/queue-item';
 import { ShortcutTile } from '@/components/music/shortcut-tile';
-import { AlbumTile, ArtistTile, PlaylistTile } from '@/components/music/tiles';
-import { type TrackActions, TrackRow } from '@/components/music/track-row';
-import type { DownloadStatus, TrackSummary } from '@/components/music/types';
+import { SongRow } from '@/components/music/song-row';
+import type { TrackSummary } from '@/components/music/types';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -34,6 +34,7 @@ import { Menu } from '@/components/ui/menu';
 import { SearchField } from '@/components/ui/search-field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 import { Tabs } from '@/components/ui/tabs';
 import { ToastRegion } from '@/components/ui/toast';
 import { showToast } from '@/components/ui/toast-store';
@@ -44,13 +45,12 @@ const sections = [
   ['colors', 'Colors', ColorsDemo],
   ['type', 'Type and shape', TypeDemo],
   ['home-cards', 'ShortcutTile, CoverCard', HomeCardsDemo],
-  ['track-row', 'TrackRow', TrackRowDemo],
+  ['song-row', 'SongRow', SongRowDemo],
   ['buttons', 'Button, IconButton', ButtonsDemo],
-  ['fields', 'Input, SearchField, Slider', FieldsDemo],
-  ['tiles', 'Artwork and tiles', TilesDemo],
+  ['fields', 'Input, SearchField, Slider, Switch', FieldsDemo],
+  ['tiles', 'Artwork, GenreTile, LibraryRow', TilesDemo],
   ['queue', 'QueueItem', QueueDemo],
   ['lyrics', 'LyricsView', LyricsDemo],
-  ['downloads', 'DownloadButton', DownloadsDemo],
   ['overlays', 'Menu, Dialog, BottomSheet, Toast, Tooltip', OverlaysDemo],
   ['tabs', 'Tabs', TabsDemo],
   ['states', 'EmptyState, ErrorState, Skeleton', StatesDemo],
@@ -173,108 +173,52 @@ function HomeCardsDemo() {
   return (
     <>
       <div className="grid grid-cols-2 gap-2 tablet:grid-cols-4">
-        <Specimen label="ShortcutTile"><ShortcutTile title="Harbor Lights" artwork={covers.harbor} onPlay={play} /></Specimen>
-        <Specimen label="Hover" force="hover"><ShortcutTile title="Small Machines" artwork={covers.orbit} onPlay={play} /></Specimen>
-        <Specimen label="Long title"><ShortcutTile title={long.title} artwork={long.artwork} onPlay={play} /></Specimen>
-        <Specimen label="No cover"><ShortcutTile title="Loose Tapes" artwork={null} onPlay={play} /></Specimen>
+        <Specimen label="ShortcutTile"><ShortcutTile title="Harbor Lights" artwork={covers.harbor} action={play} /></Specimen>
+        <Specimen label="Hover" force="hover"><ShortcutTile title="Small Machines" artwork={covers.orbit} action={play} /></Specimen>
+        <Specimen label="Long title"><ShortcutTile title={long.title} artwork={long.artwork} action={play} /></Specimen>
+        <Specimen label="No cover"><ShortcutTile title="Loose Tapes" artwork={null} action={play} /></Specimen>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Specimen label="CoverCard"><CoverCard title="Harbor Lights" subtitle="Mira Oakhaven" artwork={covers.harbor} onPlay={play} /></Specimen>
-        <Specimen label="Hover" force="hover"><CoverCard title="Small Machines" subtitle="The Paper Satellites" artwork={covers.orbit} onPlay={play} /></Specimen>
-        <Specimen label="Focus" force="focus"><CoverCard title="Night Signals" subtitle="Neon Parish" artwork={covers.signal} onPlay={play} /></Specimen>
-        <Specimen label="Long title, no cover"><CoverCard title={long.title} subtitle="The Greater Northern Valley Ensemble" artwork={null} onPlay={play} /></Specimen>
+        <Specimen label="CoverCard"><CoverCard title="Harbor Lights" subtitle="Mira Oakhaven" artwork={covers.harbor} action={play} /></Specimen>
+        <Specimen label="Hover" force="hover"><CoverCard title="Small Machines" subtitle="The Paper Satellites" artwork={covers.orbit} action={play} /></Specimen>
+        <Specimen label="Focus" force="focus"><CoverCard title="Night Signals" subtitle="Neon Parish" artwork={covers.signal} action={play} /></Specimen>
+        <Specimen label="Long title, no cover"><CoverCard title={long.title} subtitle="The Greater Northern Valley Ensemble" artwork={null} action={play} /></Specimen>
       </div>
     </>
   );
 }
 
-function demoActions(name: string, overrides: Partial<TrackActions> = {}): TrackActions {
-  const say = (message: string) => () => {
-    showToast({ message: `${message}: ${name}` });
-  };
-  return {
-    onTogglePlay: say('Play or pause'),
-    onToggleLike: say('Like'),
-    onPlayNext: say('Play next'),
-    onAddToQueue: say('Add to queue'),
-    onAddToPlaylist: say('Add to playlist'),
-    onToggleDownload: say('Download'),
-    onGoToArtist: say('Go to artist'),
-    onGoToAlbum: say('Go to album'),
-    onShare: say('Share'),
-    ...overrides,
-  };
-}
-
-function LiveTrackList() {
-  const list = [tracks.halfway, tracks.static, tracks.long, tracks.missing, tracks.hindi];
-  const [current, setCurrent] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [liked, setLiked] = useState<ReadonlySet<string>>(new Set([tracks.static.id]));
-
-  function toggleLike(track: TrackSummary) {
-    const next = new Set(liked);
-    if (!next.delete(track.id)) next.add(track.id);
-    setLiked(next);
-  }
-
-  return (
-    <div className="rounded-panel bg-surface p-2">
-      {list.map((track, index) => (
-        <TrackRow
-          key={track.id}
-          track={track}
-          number={index + 1}
-          status={current !== track.id ? 'idle' : playing ? 'playing' : 'paused'}
-          liked={liked.has(track.id)}
-          selected={selected === track.id}
-          onSelect={() => {
-            setSelected(track.id);
-          }}
-          actions={demoActions(track.title, {
-            onTogglePlay: () => {
-              setPlaying(current === track.id ? !playing : true);
-              setCurrent(track.id);
-            },
-            onToggleLike: () => {
-              toggleLike(track);
-            },
-          })}
-        />
-      ))}
-    </div>
-  );
-}
-
-function TrackRowDemo() {
+function SongRowDemo() {
   const track = tracks.lanterns;
-  const actions = demoActions(track.title);
+  const [liked, setLiked] = useState(false);
+  const row = {
+    track,
+    liked: false,
+    onPlay: () => {
+      showToast({ message: 'Play' });
+    },
+    onToggleLike: () => {
+      showToast({ message: 'Like' });
+    },
+    menu: <IconButton icon={Ellipsis} label="More options" />,
+  };
   return (
-    <>
-      <Specimen label="Live list with track numbers: click to select, double-click or tap to play">
-        <LiveTrackList />
+    <div className="grid gap-x-8 gap-y-5">
+      <Specimen label="Default, press the heart">
+        <SongRow {...row} liked={liked} onToggleLike={() => { setLiked(!liked); }} />
       </Specimen>
-      <div className="grid gap-x-8 gap-y-5">
-        <Specimen label="Default"><TrackRow track={track} actions={actions} /></Specimen>
-        <Specimen label="Hover" force="hover"><TrackRow track={track} actions={actions} /></Specimen>
-        <Specimen label="Focus" force="focus"><TrackRow track={track} actions={actions} /></Specimen>
-        <Specimen label="Selected"><TrackRow track={track} actions={actions} selected /></Specimen>
-        <Specimen label="Playing"><TrackRow track={track} actions={actions} status="playing" /></Specimen>
-        <Specimen label="Paused"><TrackRow track={track} actions={actions} status="paused" /></Specimen>
-        <Specimen label="Loading"><TrackRow track={track} actions={actions} status="loading" /></Specimen>
-        <Specimen label="Unavailable">
-          <TrackRow track={{ ...track, available: false }} actions={actions} />
-        </Specimen>
-        <Specimen label="Liked"><TrackRow track={track} actions={actions} liked /></Specimen>
-        <Specimen label="Downloaded"><TrackRow track={track} actions={actions} downloaded /></Specimen>
-        <Specimen label="Explicit"><TrackRow track={tracks.static} actions={actions} /></Specimen>
-        <Specimen label="Everything at once, long title">
-          <TrackRow track={{ ...tracks.long, explicit: true }} actions={actions} status="playing" liked downloaded />
-        </Specimen>
-        <Specimen label="Missing artwork"><TrackRow track={tracks.missing} actions={actions} /></Specimen>
-      </div>
-    </>
+      <Specimen label="Hover" force="hover"><SongRow {...row} /></Specimen>
+      <Specimen label="Focus" force="focus"><SongRow {...row} /></Specimen>
+      <Specimen label="Playing"><SongRow {...row} status="playing" /></Specimen>
+      <Specimen label="Paused"><SongRow {...row} status="paused" /></Specimen>
+      <Specimen label="Loading"><SongRow {...row} status="loading" /></Specimen>
+      <Specimen label="Liked"><SongRow {...row} liked /></Specimen>
+      <Specimen label="Unavailable"><SongRow {...row} track={{ ...track, available: false }} /></Specimen>
+      <Specimen label="Everything at once, long title">
+        <SongRow {...row} track={{ ...tracks.long, explicit: true }} status="playing" liked />
+      </Specimen>
+      <Specimen label="Missing artwork"><SongRow {...row} track={tracks.missing} /></Specimen>
+    </div>
   );
 }
 
@@ -326,6 +270,7 @@ function FieldsDemo() {
   const [query, setQuery] = useState('');
   const [filled, setFilled] = useState('low water');
   const [volume, setVolume] = useState(65);
+  const [isPublic, setPublic] = useState(true);
   return (
     <>
       <div className="grid gap-5 tablet:grid-cols-2">
@@ -352,31 +297,32 @@ function FieldsDemo() {
           <Slider label="Volume" value={volume} onValueChange={setVolume} valueText={`${String(volume)} percent`} />
         </Specimen>
         <Specimen label="Disabled"><Slider label="Volume, disabled" value={40} onValueChange={setVolume} disabled /></Specimen>
+        <Specimen label="Switch"><Switch label="Public" hint="Everybody with the link can listen." checked={isPublic} onChange={setPublic} /></Specimen>
+        <Specimen label="Off"><Switch label="Private session" checked={false} onChange={setPublic} /></Specimen>
       </div>
     </>
   );
 }
 
 function TilesDemo() {
-  const toggle = () => {
-    showToast({ message: 'Play or pause' });
-  };
   const here = '/dev/ui';
+  const more = <IconButton icon={Ellipsis} label="More options" />;
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 tablet:grid-cols-4">
-      <Specimen label="Artwork"><Artwork artwork={covers.harbor} alt="Harbor Lights cover" /></Specimen>
-      <Specimen label="Missing"><Artwork artwork={null} alt="No cover" /></Specimen>
-      <Specimen label="Failed to load"><Artwork artwork={{ src: 'data:image/png;base64,broken' }} alt="Cover unavailable" /></Specimen>
-      <Specimen label="Loading"><Skeleton className="aspect-square" /></Specimen>
-      <Specimen label="AlbumTile"><AlbumTile to={here} title="Harbor Lights" artist="Mira Oakhaven" year={2026} artwork={covers.harbor} onTogglePlay={toggle} /></Specimen>
-      <Specimen label="Hover" force="hover"><AlbumTile to={here} title="Small Machines" artist="The Paper Satellites" year={2025} artwork={covers.orbit} onTogglePlay={toggle} /></Specimen>
-      <Specimen label="Playing"><AlbumTile to={here} title="Night Signals" artist="Neon Parish" year={2024} artwork={covers.signal} playing onTogglePlay={toggle} /></Specimen>
-      <Specimen label="Long title, no cover"><AlbumTile to={here} title="Collected Recordings from the Old Town Hall, Volume Seven" artist="The Greater Northern Valley Community Wind Ensemble" year={1998} artwork={null} onTogglePlay={toggle} /></Specimen>
-      <Specimen label="ArtistTile"><ArtistTile to={here} name="Odell Finch" detail="12 songs" image={covers.terraces} /></Specimen>
-      <Specimen label="No image"><ArtistTile to={here} name="நிலா" detail="3 songs" image={null} /></Specimen>
-      <Specimen label="PlaylistTile"><PlaylistTile to={here} title="Slow Sunday" trackCount={24} covers={[covers.night, covers.clay, covers.harbor, covers.orbit]} onTogglePlay={toggle} /></Specimen>
-      <Specimen label="Empty playlist"><PlaylistTile to={here} title="New playlist" trackCount={0} covers={[]} onTogglePlay={toggle} /></Specimen>
-    </div>
+    <>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 tablet:grid-cols-4">
+        <Specimen label="Artwork"><Artwork artwork={covers.harbor} alt="Harbor Lights cover" /></Specimen>
+        <Specimen label="Missing"><Artwork artwork={null} alt="No cover" /></Specimen>
+        <Specimen label="Failed to load"><Artwork artwork={{ src: 'data:image/png;base64,broken' }} alt="Cover unavailable" /></Specimen>
+        <Specimen label="Loading"><Skeleton className="aspect-square" /></Specimen>
+        <Specimen label="GenreTile"><GenreTile to={here} name="Ambient" artwork={covers.night} /></Specimen>
+        <Specimen label="Hover" force="hover"><GenreTile to={here} name="Electronic" artwork={covers.signal} /></Specimen>
+        <Specimen label="Long name"><GenreTile to={here} name="Experimental electroacoustic" artwork={covers.clay} /></Specimen>
+        <Specimen label="No image"><GenreTile to={here} name="Jazz" artwork={null} /></Specimen>
+      </div>
+      <Specimen label="LibraryRow"><LibraryRow action={here} title="Late Night Drive" detail="Playlist • 24 songs" artwork={covers.harbor} menu={more} /></Specimen>
+      <Specimen label="Hover" force="hover"><LibraryRow action={here} title="Night Signals" detail="Album • Neon Parish" artwork={covers.signal} menu={more} /></Specimen>
+      <Specimen label="Long title, no image"><LibraryRow action={here} title={tracks.long.title} detail="Playlist • 1 song" artwork={null} menu={more} /></Specimen>
+    </>
   );
 }
 
@@ -451,27 +397,6 @@ function LyricsDemo() {
           className="h-72 rounded-panel bg-surface p-3"
         />
       </Specimen>
-    </div>
-  );
-}
-
-const downloadStates: [string, DownloadStatus][] = [
-  ['Not downloaded', { state: 'none' }],
-  ['Queued', { state: 'queued' }],
-  ['Downloading', { state: 'downloading', percent: 62 }],
-  ['Downloaded', { state: 'downloaded' }],
-  ['Failed', { state: 'failed' }],
-];
-
-function DownloadsDemo() {
-  return (
-    <div className="flex flex-wrap gap-6">
-      {downloadStates.map(([label, status]) => (
-        <Specimen key={label} label={label}>
-          <DownloadButton status={status} itemName="Harbor Lights" onClick={() => { showToast({ message: label }); }} />
-        </Specimen>
-      ))}
-      <Specimen label="Disabled"><DownloadButton status={{ state: 'none' }} itemName="Harbor Lights" disabled /></Specimen>
     </div>
   );
 }

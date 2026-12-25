@@ -18,6 +18,9 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
 - `src/features/<name>`, shared `components/ui`, `components/music`, `hooks`, `lib`; routes in `routes.tsx`.
 - Playback goes through `player` in `features/player/player-engine.ts`; only it writes to the player store.
   Read the store with selectors, and read `positionMs` only in small components.
+- `features/player/session.ts` saves the queue, `features/tracking` measures listening and app time. Events carry a UUID and
+  totals, so sending them again is safe. Update `privacy-page.tsx` whenever something new is recorded or stored.
+- Albums, artists, genres, liked songs and history use `CollectionPage`. Changes to a playlist go through `useChangeSongs`.
 - Screens get data from the real API: `unwrap(api.GET(...))` inside TanStack Query hooks, mapped in `lib/api/mappers.ts`.
   `lib/api/session.ts` holds the login. The access token stays in memory; never put it in storage.
 - Pages inside `RequireLogin` in `routes.tsx` need a login. Below 1024px the shell has bottom navigation and a mini
@@ -57,13 +60,14 @@ Backend (in `backend/`):
 - `uv run ruff check . && uv run ruff format --check . && uv run mypy` (Smart App Control blocks mypy on this PC)
 - `uv run pytest` (needs `TEST_DATABASE_URL` and FFmpeg), or `uv run pytest -m "not integration"`
 - `uv run python -m uvicorn app.main:create_app --factory --port 8000` (reads `.env`)
-- `uv run alembic upgrade head`; new migration: `uv run alembic revision --autogenerate --rev-id 0003 -m "..."`
+- `uv run python -m alembic upgrade head`; new migration: `uv run python -m alembic revision --autogenerate --rev-id 0004 -m "..."`
 - `uv run python -m app.cli check | cors | create-owner | seed` (setup: `docs/SETUP.md`)
 - `uv run python -m app.export_openapi` after any API change, then `npm run api:types` in `frontend/`
 - Avoid `uv run --env-file`: it strips quotes from list settings and the app fails to start.
 
 Frontend (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run dev`
-- `npm run compare` compares Home with the Stitch file and checks six widths. It needs `npm run dev`, the seeded API, and
+- `npm run compare` compares the designed pages with Stitch and checks all pages at four widths; `-- search` runs one. It needs `npm run dev`, the seeded API, and
   `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener (`seed --history-for EMAIL` gives it recent songs).
+- `npm run e2e` walks through the main flows in Edge. Same needs as `compare`; it creates a test account each time.
 - `npm run screenshots -- dev/ui` captures 360, 768, 1280 and 1600px and checks accessibility. Needs `npm run dev`.
   Look at the images in `frontend/screenshots/` too.

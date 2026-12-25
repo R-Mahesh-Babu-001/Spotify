@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, CreatedMixin, IdMixin, text_enum
@@ -24,13 +24,19 @@ class AppSession(IdMixin, Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
-    __table_args__ = (Index("ix_app_sessions_user_started", "user_id", "started_at"),)
+    # Time with the app open or music playing. The app sends the total, so a retry adds nothing.
+    active_ms: Mapped[int] = mapped_column(default=0, server_default="0")
+
+    __table_args__ = (
+        CheckConstraint("active_ms >= 0", name="active_ms_positive"),
+        Index("ix_app_sessions_user_started", "user_id", "started_at"),
+    )
 
 
 class PlayEvent(IdMixin, CreatedMixin, Base):
     __tablename__ = "play_events"
 
-    # Created by the player, so sending the same play twice stores it once.
+    # Created by the player. Sending a play again only updates it.
     client_event_id: Mapped[UUID] = mapped_column(unique=True)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     song_id: Mapped[UUID] = mapped_column(ForeignKey("songs.id", ondelete="CASCADE"))
@@ -39,6 +45,8 @@ class PlayEvent(IdMixin, CreatedMixin, Base):
     )
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     played_ms: Mapped[int]
+    # Heard long enough to be a play. Decided here, never by the app.
+    counted: Mapped[bool] = mapped_column(default=False, server_default=false())
     completed: Mapped[bool] = mapped_column(default=False)
     skipped: Mapped[bool] = mapped_column(default=False)
     source: Mapped[str | None] = mapped_column(String(40))

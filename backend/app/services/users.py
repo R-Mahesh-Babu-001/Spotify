@@ -37,3 +37,9 @@ async def change_role(session: AsyncSession, actor: User, user_id: UUID, role: R
         user.role = role
     await session.commit()
     return user
+
+
+async def rename(session: AsyncSession, user: User, display_name: str) -> User:
+    user.display_name = display_name
+    await session.commit()
+    return user

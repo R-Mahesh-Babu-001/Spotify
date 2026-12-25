@@ -66,6 +66,7 @@ function open(path: string) {
 
 const loggedOut = () => json(401, { code: 'unauthorized', detail: 'Log in.' });
 
+// The first test also compiles all the pages it opens, which is slow on a busy computer.
 it('asks for a login first, then goes to the page that was asked for', async () => {
   answers['/api/v1/auth/refresh'] = loggedOut;
   answers['/api/v1/auth/login'] = () => json(200, session);
@@ -76,7 +77,7 @@ it('asks for a login first, then goes to the page that was asked for', async () 
   await waitFor(() => {
     expect(router.state.location.pathname).toBe('/library');
   });
-});
+}, 20_000);
 
 it.each(['//evil.example', '/\\evil.example', 'https://evil.example'])(
   'never leaves the app after login: %s',
@@ -104,7 +105,11 @@ it('plays a song from Home', async () => {
   const play = vi.spyOn(player, 'playTracks').mockImplementation(() => undefined);
   open('/');
   await userEvent.click(await screen.findByRole('button', { name: /Analog Dreams/ }));
-  expect(play).toHaveBeenCalledWith([expect.objectContaining({ id: '2' })], 0, 'trending');
+  expect(play).toHaveBeenCalledWith([expect.objectContaining({ id: '2' })], 0, {
+    kind: 'section',
+    id: 'trending',
+    title: 'Trending now',
+  });
   expect(screen.getByRole('link', { name: 'See all: Trending now' })).toHaveAttribute('href', '/section/trending');
 });
 
@@ -115,4 +120,44 @@ it('Home explains when there is no music, and can try again after an error', asy
   answers['/api/v1/home'] = () => json(200, []);
   await userEvent.click(retry);
   expect(await screen.findByText('No music yet')).toBeVisible();
+});
+
+const playlist = {
+  kind: 'playlist', id: 'p1', title: 'Slow Sunday', subtitle: null, description: null, artwork: null,
+  is_mine: true, is_public: false, songs: [song('1', 'Midnight Echoes'), song('2', 'Analog Dreams')],
+};
+
+it('puts a like back with a message when it cannot be saved', async () => {
+  answers['/api/v1/playlists/p1'] = () => json(200, playlist);
+  answers['/api/v1/likes/ids'] = () => json(200, []);
+  answers['/api/v1/likes/1'] = () => json(500, {});
+  open('/playlist/p1');
+  await userEvent.click(await screen.findByRole('button', { name: 'Like Midnight Echoes' }));
+  expect(await screen.findByText(/Couldn’t save your like/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Like Midnight Echoes' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+it('explains a playlist that does not exist or cannot be loaded', async () => {
+  answers['/api/v1/playlists/p1'] = () => json(500, {});
+  answers['/api/v1/playlists/p2'] = () => json(404, { code: 'not_found', detail: 'This playlist does not exist.' });
+  open('/playlist/p2');
+  expect(await screen.findByText('This playlist does not exist.')).toBeVisible();
+  open('/playlist/p1');
+  expect(await screen.findByText('Couldn’t load this page')).toBeVisible();
+});
+
+it('shows the difference between nothing found and a failed search', async () => {
+  answers['/api/v1/genres'] = () => json(200, []);
+  answers['/api/v1/search'] = () => json(200, { songs: [], artists: [], albums: [] });
+  open('/search?q=zzz');
+  expect(await screen.findByText('Nothing found for “zzz”')).toBeVisible();
+  answers['/api/v1/search'] = () => json(500, {});
+  await userEvent.type(screen.getByRole('searchbox'), 'z');
+  expect(await screen.findByText('Couldn’t search', {}, { timeout: 3000 })).toBeVisible();
+});
+
+it('invites to create the first playlist', async () => {
+  answers['/api/v1/library'] = () => json(200, []);
+  open('/library');
+  expect(await screen.findByText('No playlists yet')).toBeVisible();
 });

@@ -1,12 +1,28 @@
 import { create } from 'zustand';
 import type { PlaybackStatus, TrackSummary } from '@/components/music/types';
 
-export type TrackDetails = {
+export type SourceKind =
+  | 'playlist'
+  | 'album'
+  | 'artist'
+  | 'genre'
+  | 'liked'
+  | 'recent'
+  | 'section'
+  | 'search'
+  | 'song';
+
+/** Where the queue came from. Shown in the player and used to mark what is playing. */
+export type PlaySource = { kind: SourceKind; id: string; title: string };
+
+export type StreamLink = {
   /** A signed address that stops working at `expiresAt` (milliseconds since 1970). */
   url: string;
   expiresAt: number;
-  lyrics: readonly { timeMs: number | null; text: string }[];
 };
+
+/** Why nothing is heard although the listener pressed play. */
+export type PlayerNotice = 'offline' | 'slow' | null;
 
 export type QueueEntry = { entryId: string; track: TrackSummary };
 export type RepeatMode = 'off' | 'all' | 'one';
@@ -14,12 +30,11 @@ export type RepeatMode = 'off' | 'all' | 'one';
 export type PlayerState = {
   queue: readonly QueueEntry[];
   index: number;
-  /** Where the queue came from, so its tile can show that it is playing. */
-  sourceId: string | null;
+  source: PlaySource | null;
   status: PlaybackStatus;
   positionMs: number;
   durationMs: number;
-  details: TrackDetails | null;
+  notice: PlayerNotice;
   volume: number;
   muted: boolean;
   shuffle: boolean;
@@ -30,11 +45,11 @@ export type PlayerState = {
 export const usePlayerStore = create<PlayerState>()(() => ({
   queue: [],
   index: 0,
-  sourceId: null,
+  source: null,
   status: 'idle',
   positionMs: 0,
   durationMs: 0,
-  details: null,
+  notice: null,
   volume: 0.8,
   muted: false,
   shuffle: false,
@@ -50,8 +65,11 @@ export function useTrackStatus(trackId: string): PlaybackStatus {
   return usePlayerStore((state) => (selectTrack(state)?.id === trackId ? state.status : 'idle'));
 }
 
-export function useIsSourcePlaying(sourceId: string): boolean {
+export function useIsSourcePlaying(kind: SourceKind, id: string): boolean {
   return usePlayerStore(
-    (state) => state.sourceId === sourceId && (state.status === 'playing' || state.status === 'loading'),
+    (state) =>
+      state.source?.kind === kind &&
+      state.source.id === id &&
+      (state.status === 'playing' || state.status === 'loading'),
   );
 }

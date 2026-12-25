@@ -2,17 +2,18 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Header, Request, Response
 
-from app.api.deps import Address, AppSettings, Auth, CurrentUser, Limiter
+from app.api.deps import Address, AppSettings, Auth, CurrentUser, Db, Limiter
 from app.core.config import Settings
 from app.schemas.auth import (
     AccessToken,
     ForgotPasswordRequest,
     LoginRequest,
+    ProfileUpdate,
     ResetPasswordRequest,
     SignupRequest,
     UserOut,
 )
-from app.services import rate_limit
+from app.services import rate_limit, users
 from app.services.auth import Login, SessionEndedError, send_reset_link
 
 COOKIE = "lowtide_refresh"
@@ -122,3 +123,8 @@ async def reset_password(
 @me_router.get("/me", operation_id="getMe")
 async def me(user: CurrentUser) -> UserOut:
     return UserOut.model_validate(user)
+
+
+@me_router.patch("/me", operation_id="updateMe")
+async def update_me(user: CurrentUser, session: Db, body: ProfileUpdate) -> UserOut:
+    return UserOut.model_validate(await users.rename(session, user, body.display_name))

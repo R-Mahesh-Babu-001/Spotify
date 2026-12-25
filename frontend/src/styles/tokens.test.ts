@@ -36,6 +36,22 @@ describe('contrast (WCAG AA)', () => {
     }
   });
 
+  it.each(['bright', 'neutral'])('%s is readable in Library', (name) => {
+    for (const background of ['canvas', 'card', 'card-hover']) {
+      expect(contrast(colors[name], colors[background]), background).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(['ink', 'muted'])('%s is readable on the full player', (name) => {
+    expect(contrast(colors[name], colors.stage)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('dark text on orange and white is readable', () => {
+    for (const background of ['accent', 'bright']) {
+      expect(contrast(colors.canvas, colors[background]), background).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('text on orange is readable', () => {
     expect(contrast(colors['on-accent'], colors.accent)).toBeGreaterThanOrEqual(4.5);
   });
@@ -58,4 +74,11 @@ it('uses the exact colors of the Stitch theme', () => {
     error: 'error',
   };
   for (const [ours, theirs] of Object.entries(pairs)) expect(colors[ours], ours).toBe(stitch(theirs));
+});
+
+it('uses the exact colors that Library and Now Playing write out', () => {
+  const library = readFileSync('design/stitch/library-mobile.html', 'utf8').toLowerCase();
+  for (const name of ['card', 'card-hover', 'line', 'neutral']) expect(library, name).toContain(`[${colors[name] ?? '?'}]`);
+  const nowPlaying = readFileSync('design/stitch/now-playing-mobile.html', 'utf8').toLowerCase();
+  expect(nowPlaying).toContain(colors.stage);
 });

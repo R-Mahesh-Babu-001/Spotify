@@ -8,7 +8,7 @@ type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label' 
   /** Read by screen readers and shown as the tooltip. */
   label: string;
   shortcut?: string;
-  variant?: 'quiet' | 'plain' | 'raised' | 'primary';
+  variant?: 'quiet' | 'plain' | 'raised' | 'primary' | 'player' | 'neutral';
   size?: 'md' | 'lg';
   /** For toggles such as like or shuffle. Leave out for plain actions. */
   pressed?: boolean;
@@ -24,6 +24,9 @@ const variants = {
   plain: 'text-ink over:bg-highest',
   raised: 'bg-surface text-ink over:bg-raised',
   primary: 'bg-accent text-on-accent over:opacity-90',
+  /** Library has its own greys and smaller icons. */
+  neutral: 'text-neutral over:text-bright',
+  player: 'bg-accent text-stage over:opacity-90',
 };
 
 export function IconButton({
@@ -61,7 +64,7 @@ export function IconButton({
         {...props}
       >
         <Icon
-          className={cx(size === 'lg' ? 'size-8' : 'size-6', loading && 'animate-spin')}
+          className={cx(variant === 'neutral' ? 'size-5' : 'size-6', loading && 'animate-spin')}
           filled={filled && !loading}
         />
         {/* A toggle that is on gets a dot, so its state does not rely on color alone. */}

@@ -49,6 +49,10 @@ class UserOut(BaseModel):
     role: Role
 
 
+class ProfileUpdate(BaseModel):
+    display_name: DisplayName
+
+
 class RoleUpdate(BaseModel):
     role: Role
 

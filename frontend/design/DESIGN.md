@@ -267,11 +267,17 @@ The smallest change that passes. Everything not listed stays as in Stitch. Text 
 - **Labels, nothing visible:** names for 9 unlabelled switches and buttons, alt text for images, correct roles for the Users filter,
   keyboard scrolling for the 3 rows on Home, and the seek bar as a real slider with arrow keys
 
-Done so far, on Home and in the shared components: input outlines, keyboard focus, touch targets and scrolling rows by
+Done so far, on all listener screens and in the shared components: input outlines, keyboard focus, touch targets and scrolling rows by
 keyboard. Also added, nothing visible: cards on Home are real buttons, "See all" names its section, and the greeting row's
 settings button is a link.
 
-**Visual check:** `npm run compare`. At 390px, 0.2% of pixels differ, all of them edges of icons and text.
+- **Library:** Create playlist (40px), the chips (36px) and the sort button (36px) keep their size and have a 44px hit area
+- **Search box:** outline `#2a2a2a` → `#6a6a6a`, as for all fields
+- **Toggles that are on** (shuffle, repeat) also get a dot, so they do not rely on color alone
+
+**Visual check:** `npm run compare`. Pixels that differ at 390px, in all and outside the edges of text and icons:
+Home 0.2% and 0%, Search 0.3% and 0.2% (the outline above), Library 0.1% and 0%, Playlist 0.6% and 0%, Now Playing 0.4%
+and 0.02%. The mini player and navigation are compared on Home only, because Stitch draws them differently on each page.
 
 ## Where Stitch disagrees with itself
 Proposed choice first. Each is a question in `/PLAN.md` where it matters.

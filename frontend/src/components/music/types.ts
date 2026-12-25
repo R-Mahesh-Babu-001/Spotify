@@ -23,13 +23,6 @@ export type TrackSummary = {
 
 export type PlaybackStatus = 'idle' | 'playing' | 'paused' | 'loading';
 
-export type DownloadStatus =
-  | { state: 'none' }
-  | { state: 'queued' }
-  | { state: 'downloading'; percent: number }
-  | { state: 'downloaded' }
-  | { state: 'failed' };
-
 export function artistNames(artists: readonly NamedRef[]): string {
   return artists.map((artist) => artist.name).join(', ');
 }

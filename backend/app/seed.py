@@ -111,6 +111,27 @@ RECENT = (
     "Amber Horizon",
     "Nocturne IV",
 )
+# Written for this demo. Times fit the generated songs, which last about 40 seconds.
+LYRICS = {
+    "Midnight Echoes": """[00:03.00]Streetlights hum a borrowed tune
+[00:08.00]Windows hold a paper moon
+[00:13.50]Every footstep comes back slow
+[00:18.50]Something only midnights know
+[00:24.00]
+[00:26.00]Echo, echo, lead me round
+[00:31.00]Half a word and half a sound
+[00:36.00]Leave the morning where it lies""",
+    "Paper Satellites": """[00:03.00]We folded up the evening news
+[00:08.50]And threw it from the roof
+[00:14.00]Paper satellites in twos
+[00:19.50]Turning without proof
+[00:26.00]Come down, come down
+[00:31.00]The kitchen light is on""",
+    "Low Tide": """The boats lie down, the water leaves
+The harbor learns to breathe
+We walk out where the anchors were
+And find what waits beneath""",
+}
 SECTIONS = {
     SectionKind.recently_played: "Recently played",
     SectionKind.made_for_you: "Made for you",
@@ -182,6 +203,7 @@ class Seeder:
         async with self._sessions.begin() as session:
             await self._playlists(session)
             await self._home(session)
+            await self._lyrics(session)
             await self._plays(session, history_for)
 
     async def _genres(self, session: AsyncSession) -> None:
@@ -279,6 +301,12 @@ class Seeder:
         for position, (kind, title) in enumerate(SECTIONS.items()):
             session.add(HomeSection(kind=kind, title=title, position=position))
 
+    async def _lyrics(self, session: AsyncSession) -> None:
+        for title, lyrics in LYRICS.items():
+            song = await session.get(Song, demo_id("song", title))
+            if song and song.lyrics is None:
+                song.lyrics = lyrics
+
     async def _plays(self, session: AsyncSession, history_for: str | None) -> None:
         # Nobody can log in to this account: its password hash is not a hash.
         listener = insert(User).values(
@@ -313,6 +341,7 @@ class Seeder:
                 song_id=demo_id("song", title),
                 started_at=started_at,
                 played_ms=_WAV_SECONDS * 1000,
+                counted=True,
                 completed=True,
                 source="seed",
             )

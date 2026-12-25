@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { Artwork } from '@/components/music/artwork';
 import { artistNames } from '@/components/music/types';
 import { IconButton } from '@/components/ui/icon-button';
 import { Queue } from '@/components/ui/icons';
-import { PlayerDialog } from './player-dialog';
+import { useGoBack } from '@/hooks/use-go-back';
+import { PlayerNotice } from './player-notice';
 import { SeekBar, TransportControls, VolumeControl } from './player-parts';
 import { selectTrack, usePlayerStore } from './player-store';
 
 /** The full-width player on wide screens. */
 export function PlayerBar() {
   const track = usePlayerStore(selectTrack);
-  const [open, setOpen] = useState(false);
+  const open = useLocation().pathname === '/now-playing';
+  const navigate = useNavigate();
+  const goBack = useGoBack();
 
   return (
     <section
@@ -19,20 +22,19 @@ export function PlayerBar() {
     >
       {track ? (
         <>
-          <button
-            type="button"
-                        onClick={() => {
-              setOpen(true);
-            }}
-            className="relative flex min-w-0 items-center gap-3 rounded-panel p-1.5 text-left over:bg-raised"
+          <Link
+            to="/now-playing"
+            className="relative flex min-w-0 items-center gap-3 rounded-panel p-1.5 over:bg-raised"
           >
             <Artwork artwork={track.artwork} sizes="56px" className="size-14" />
             <span className="min-w-0">
               <span className="sr-only">Open player: </span>
               <span className="block truncate text-title-md">{track.title}</span>
-              <span className="block truncate text-body-sm text-muted">{artistNames(track.artists)}</span>
+              <span className="block truncate text-body-sm text-muted">
+                <PlayerNotice>{artistNames(track.artists)}</PlayerNotice>
+              </span>
             </span>
-          </button>
+          </Link>
           <div className="mx-auto w-full max-w-xl">
             <TransportControls compact />
             <SeekBar inline />
@@ -44,12 +46,13 @@ export function PlayerBar() {
             <IconButton
               icon={Queue}
               label="Queue and lyrics"
+              pressed={open}
               onClick={() => {
-                setOpen(true);
+                if (open) goBack();
+                else void navigate('/now-playing');
               }}
             />
           </div>
-          <PlayerDialog open={open} onOpenChange={setOpen} track={track} />
         </>
       ) : (
         <p className="col-span-3 text-center text-body-md text-muted">Choose a song to start listening.</p>

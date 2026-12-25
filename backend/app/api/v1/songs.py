@@ -11,7 +11,6 @@ from app.models import Genre, Role
 from app.schemas.songs import (
     GenreOut,
     HomeSectionOut,
-    PlaylistOut,
     SearchResults,
     SongOut,
     StreamOut,
@@ -26,13 +25,6 @@ router = APIRouter(tags=["songs"])
 @router.get("/home", operation_id="getHome")
 async def home(user: CurrentUser, session: Db, present: Present) -> list[HomeSectionOut]:
     return await HomeService(session, present).sections(user)
-
-
-@router.get("/playlists/{playlist_id}", operation_id="getPlaylist")
-async def get_playlist(
-    _: CurrentUser, session: Db, present: Present, playlist_id: UUID
-) -> PlaylistOut:
-    return await HomeService(session, present).playlist(playlist_id)
 
 
 @router.get("/songs", operation_id="listSongs")

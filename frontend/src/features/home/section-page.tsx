@@ -30,7 +30,7 @@ export function SectionPage() {
                   title={card.title}
                   subtitle={card.subtitle}
                   artwork={card.artwork}
-                  onPlay={card.play}
+                  action={card.action}
                   fluid
                 />
               ))

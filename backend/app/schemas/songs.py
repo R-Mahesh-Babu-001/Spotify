@@ -201,8 +201,3 @@ class HomeSectionOut(BaseModel):
     title: str
     songs: list[SongOut] = []
     playlists: list[PlaylistCard] = []
-
-
-class PlaylistOut(PlaylistCard):
-    description: str | None
-    songs: list[SongOut]

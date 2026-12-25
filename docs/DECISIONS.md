@@ -68,9 +68,24 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Icons are SVG paths** from Google's Material Symbols, not the icon font: no 3 MB font and no flash of icon names.
 - **No desktop design exists in Stitch.** From 1024px the app uses Stitch's colors, type and cards with a 240px sidebar,
   a 104px player bar, three shortcuts per row and 176px cards. This layout is a proposal until the owner approves it.
-- **The full player** is restyled only. It is matched to the Now Playing design in the listening phase.
 - **Waveform, the Desk and cover tints** belonged to the old design and are removed. They are on `design/listening-desk`.
 - **"See all"** opens a page for the section. **Settings** opens Profile, until there are settings.
-- **Search and Library** say that they are being built. They are the next screens.
 - **Not reachable is not logged out:** if the server does not answer, the app offers to try again and keeps the login.
-- **Signed audio links** are renewed at the same position when they have expired.
+
+## Listening
+- **Audio links** are fetched ahead: for the next song, and a spare one before the current one expires. The audio
+  element gets the spare only when the old link fails, so there is no gap.
+- **Bad connections:** four attempts over about 12 seconds, then a message with "Try again". While offline the player
+  waits and continues by itself. A song that is gone is skipped; after three in a row the player stops.
+- **The queue** (up to 500 songs), position and volume are saved in the browser for each user. It comes back paused,
+  because browsers do not allow sound before a tap.
+- **Tracking:** the browser makes a UUID for each listen and each visit and saves unsent events. It sends totals, not
+  additions, and the server keeps the highest, so a retry changes nothing. The server decides what counts as a play,
+  corrects wrong device clocks, and never accepts more time than has passed.
+- **The heartbeat keeps Neon awake** while somebody uses the app. It stops when the app is hidden and silent.
+- **Library:** the chips filter the list. Stitch shows everything under "Playlists". Albums and artists are those of
+  liked songs, because there is no way to save or follow them yet.
+- **Now Playing** is a page (`/now-playing`). On wide screens it stays inside the layout, with queue and lyrics beside it.
+- **Album, artist, genre, liked songs and recently played** have no design. They use the Playlist page.
+- **The download button** of Playlist is left out until downloads work.
+- **Playlist cards on Home** open the playlist. Songs play.

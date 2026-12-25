@@ -67,7 +67,11 @@ export function SignupPage() {
         }}
       />
       <p className="text-body-sm text-muted">
-        Lowtide keeps a history of what you play, to suggest music. The owner of this app can see it.
+        Lowtide records the songs you play, how long you listen, what you skip and how long you use the app. It uses
+        this for your history, for suggestions and for statistics that the owner of this app can see.{' '}
+        <Link to="/privacy" className="text-accent underline underline-offset-4">
+          Read what is recorded
+        </Link>
       </p>
       <Link to={`/login${search}`} className={linkClass}>
         I already have an account

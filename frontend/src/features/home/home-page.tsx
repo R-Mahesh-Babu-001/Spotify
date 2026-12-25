@@ -3,8 +3,9 @@ import { CoverCard } from '@/components/music/cover-card';
 import { ShortcutTile } from '@/components/music/shortcut-tile';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
-import { Bell, Disc3, Equalizer, Settings } from '@/components/ui/icons';
+import { Disc3, Settings } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AppHeader, NotificationsLink } from '@/features/shell/app-header';
 import { greeting } from './greeting';
 import { type HomeSection, useHome } from './use-home';
 
@@ -14,15 +15,7 @@ export function HomePage() {
   const home = useHome();
   return (
     <>
-      <header className="sticky top-0 z-20 flex items-center justify-between bg-header px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 desk:hidden">
-        <Link to="/" aria-label="Lowtide, home" className="flex items-center gap-2">
-          <span className="grid size-touch place-items-center text-accent">
-            <Equalizer />
-          </span>
-          <span className="text-headline-sm font-bold tracking-tight">Lowtide</span>
-        </Link>
-        <NotificationsLink />
-      </header>
+      <AppHeader />
       <div className="mx-auto max-w-7xl space-y-6 px-4 pt-2 desk:space-y-8 desk:px-8 desk:pt-6">
         <div className="flex items-center justify-between pt-2">
           <h1 className="text-headline-lg">{greeting(new Date().getHours())}</h1>
@@ -64,23 +57,11 @@ export function HomePage() {
   );
 }
 
-function NotificationsLink() {
-  return (
-    <Link
-      to="/notifications"
-      aria-label="Notifications"
-      className="grid size-touch place-items-center rounded-full text-muted transition active:scale-95 over:bg-raised over:text-ink"
-    >
-      <Bell />
-    </Link>
-  );
-}
-
 function Shortcuts({ section }: { section: HomeSection }) {
   return (
     <section aria-label={section.title} className="grid grid-cols-2 gap-2 tablet:grid-cols-3 desk:gap-3">
       {section.cards.map((card) => (
-        <ShortcutTile key={card.id} title={card.title} artwork={card.artwork} onPlay={card.play} />
+        <ShortcutTile key={card.id} title={card.title} artwork={card.artwork} action={card.action} />
       ))}
     </section>
   );
@@ -109,7 +90,7 @@ function CardRow({ section }: { section: HomeSection }) {
             title={card.title}
             subtitle={card.subtitle}
             artwork={card.artwork}
-            onPlay={card.play}
+            action={card.action}
           />
         ))}
       </div>

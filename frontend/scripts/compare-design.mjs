@@ -1,9 +1,11 @@
 /*
- * Compares Home with the saved Stitch design, both filled with the same seeded content, and
- * saves "design | Lowtide | difference" images in screenshots/. Also checks other widths for
- * broken layouts. Needs the API (seeded) and `npm run dev`, plus a listener on that database:
+ * Compares each page with its saved Stitch design, both filled with the same seeded content, and
+ * saves "design | Lowtide | difference" images in screenshots/. Also checks every page at other
+ * widths for broken layouts and accessibility. Needs the API (seeded) and `npm run dev`, plus a
+ * listener on that database (`seed --history-for EMAIL` gives it recent songs):
  *
- *   COMPARE_EMAIL=... COMPARE_PASSWORD=... npm run compare
+ *   COMPARE_EMAIL=... COMPARE_PASSWORD=... npm run compare              (all pages)
+ *   COMPARE_EMAIL=... COMPARE_PASSWORD=... npm run compare -- search    (one page)
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
@@ -12,69 +14,257 @@ import { chromium } from '@playwright/test';
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
 const { COMPARE_EMAIL: email, COMPARE_PASSWORD: password } = process.env;
 if (!email || !password) throw new Error('Set COMPARE_EMAIL and COMPARE_PASSWORD');
+const only = process.argv.slice(2);
 
 const EVENING = new Date().setHours(20, 0, 0, 0);
-const PLAYED = 0.42; // as drawn in Stitch
+const PLAYED = 0.428; // as drawn in Stitch
 const CHANNEL_TOLERANCE = 24;
+const CURRENT = 'Paper Satellites';
 
 await mkdir('screenshots', { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
 
+// Seeded content, for both sides of the comparison.
 const signIn = await browser.newContext();
 const login = await signIn.request.post(`${base}/api/v1/auth/login`, { data: { email, password } });
 if (!login.ok()) throw new Error(`Login failed: ${login.status()}`);
 const session = await login.json();
-const home = await (
-  await signIn.request.get(`${base}/api/v1/home`, { headers: { Authorization: `Bearer ${session.access_token}` } })
-).json();
+const send = (method, path, data) =>
+  signIn.request.fetch(`${base}/api/v1/${path}`, {
+    method,
+    data,
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+const get = async (path) => {
+  const response = await signIn.request.get(`${base}/api/v1/${path}`, {
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  if (!response.ok()) throw new Error(`${path}: ${response.status()}`);
+  return response.json();
+};
+// Library needs something to show.
+const everything = (await get('songs')).items;
+if ((await get('library')).filter(({ kind }) => kind === 'playlist').length < 2) {
+  for (const [title, from] of [['Late Night Drive', 0], ['Deep Focus', 5]]) {
+    const { id } = await (await send('POST', 'playlists', { title })).json();
+    for (const { id: songId } of everything.slice(from, from + 5)) await send('POST', `playlists/${id}/songs`, { song_id: songId });
+  }
+  for (const { id } of everything.slice(0, 6)) await send('PUT', `likes/${id}`);
+}
+const [home, genres, current, artist, other, playlistCard, library] = await Promise.all([
+  get('home'),
+  get('genres'),
+  get(`search?q=${encodeURIComponent(CURRENT)}`).then((found) => found.songs[0]),
+  get('search?q=aria').then((found) => found.artists[0]),
+  get('search?q=neon%20horizon').then((found) => found.songs[0]),
+  get('home').then((sections) => sections.flatMap((section) => section.playlists)[0]),
+  get('library'),
+]);
+const mostHeard = home.flatMap((section) => section.songs).find((item) => item.title === 'Midnight Echoes');
+const playlist = await get(`playlists/${playlistCard.id}`);
 await signIn.close();
 
-const content = {};
+const homeContent = {};
 for (const section of home) {
-  for (const song of section.songs ?? []) {
-    content[song.title] = { subtitle: song.artist.name, image: song.artwork };
-  }
-  for (const list of section.playlists ?? []) {
-    content[list.title] = { subtitle: list.subtitle, image: list.artwork };
-  }
+  for (const item of section.songs) homeContent[item.title] = { subtitle: item.artist.name, image: item.artwork };
+  for (const list of section.playlists) homeContent[list.title] = { subtitle: list.subtitle, image: list.artwork };
 }
+const recents = [
+  { kind: 'artist', id: artist.id, title: artist.name, detail: '', image: artist.artwork },
+  { kind: 'song', id: other.id, title: other.title, detail: other.artist.name, image: other.artwork },
+];
+const time = (ms) => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+// Whole seconds, because the seek bar moves in seconds.
+const position = (item) => Math.round((item.duration_ms * PLAYED) / 1000) * 1000;
+const listed = library.filter(({ kind }) => kind === 'playlist' || kind === 'liked');
 
-async function openApp(width, height) {
+/*
+ * `fill` runs in the Stitch page and puts the seeded content into its own markup, without touching
+ * its styles. `hide` lists what only one side has. The player and navigation are drawn a little
+ * differently on every Stitch page; Lowtide has one version, from Home, so only Home compares them.
+ */
+const shell = { design: ['body > nav', 'nav', '.fixed'], app: ['nav', 'section[aria-label="Now playing"]'] };
+const pages = {
+  home: {
+    path: '/',
+    design: 'home-mobile',
+    data: homeContent,
+    song: mostHeard,
+    fill: (songs) => {
+      for (const element of document.querySelectorAll('span, p')) {
+        const item = songs[element.textContent.trim()];
+        if (!item) continue;
+        const image = element.closest('.rounded-xl')?.querySelector('img');
+        // The file the browser would choose for this size.
+        if (image && item.image) image.src = image.clientWidth <= 128 ? item.image.small : item.image.medium;
+        if (element.tagName === 'P' && element.nextElementSibling) element.nextElementSibling.textContent = item.subtitle;
+      }
+    },
+  },
+  search: {
+    path: '/search',
+    design: 'search-mobile',
+    hide: shell,
+    data: { recents, genres },
+    fill: ({ recents: items, genres: all }) => {
+      const rows = [...document.querySelectorAll('.recent-item')];
+      rows.forEach((row, i) => {
+        const item = items[i];
+        if (!item) return row.remove();
+        row.querySelector('img').src = item.image?.small ?? '';
+        const [title, detail] = row.querySelectorAll('p');
+        title.textContent = item.title;
+        detail.textContent = [item.kind[0].toUpperCase() + item.kind.slice(1), item.detail].filter(Boolean).join(' • ');
+      });
+      const grid = document.querySelector('main section:last-of-type .grid');
+      const tile = grid.firstElementChild;
+      grid.replaceChildren(
+        ...all.map((genre) => {
+          const copy = tile.cloneNode(true);
+          copy.querySelector('span').textContent = genre.name;
+          if (genre.artwork) copy.querySelector('img').src = genre.artwork.small;
+          else copy.querySelector('img').remove();
+          return copy;
+        }),
+      );
+    },
+  },
+  library: {
+    path: '/library?sort=title',
+    design: 'library-mobile',
+    hide: shell,
+    data: listed.toSorted((a, b) => a.title.localeCompare(b.title)),
+    fill: (items) => {
+      const list = document.querySelector('#library-list');
+      const row = list.firstElementChild;
+      list.replaceChildren(
+        ...items.map((item) => {
+          const copy = row.cloneNode(true);
+          copy.querySelector('img').src = item.artwork?.small ?? '';
+          const [title, detail] = copy.querySelectorAll('p');
+          title.textContent = item.title;
+          detail.textContent = `Playlist • ${item.song_count} ${item.song_count === 1 ? 'song' : 'songs'}`;
+          return copy;
+        }),
+      );
+      document.querySelector('#item-count').textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+      document.querySelector('#sort-label').textContent = 'Alphabetical';
+      // This Stitch file forgot to load the font of the design.
+      document.body.style.fontFamily = "'Plus Jakarta Sans', sans-serif";
+    },
+  },
+  playlist: {
+    path: `/playlist/${playlist.id}`,
+    design: 'playlist-mobile',
+    hide: { design: [...shell.design, '[aria-label*="ownload"]'], app: shell.app },
+    data: { ...playlist, songs: playlist.songs.map((item) => ({ ...item, time: time(item.duration_ms) })) },
+    fill: ({ title, artwork, songs }) => {
+      const main = document.querySelector('main');
+      main.querySelector('h1').textContent = title;
+      const minutes = Math.max(1, Math.round(songs.reduce((sum, item) => sum + item.duration_ms, 0) / 60_000));
+      main.querySelector('h1').parentElement.querySelector('p').textContent = `${songs.length} songs • ${minutes} min`;
+      main.querySelector('img').src = (artwork ?? songs[0].artwork).large;
+      const names = [...main.querySelectorAll('img')].slice(1).map((image) => {
+        let row = image;
+        while (row.querySelectorAll('button').length < 2) row = row.parentElement;
+        return row;
+      });
+      const plain = names.find((row) => !row.querySelector('.text-primary-container, [data-icon="equalizer"]')) ?? names[0];
+      plain.parentElement.replaceChildren(
+        ...songs.map((item) => {
+          const copy = plain.cloneNode(true);
+          copy.querySelector('img').src = item.artwork.small;
+          const [name, detail] = copy.querySelectorAll('h3, p');
+          name.textContent = item.title;
+          detail.textContent = `${item.artist.name} • ${item.time}`;
+          return copy;
+        }),
+      );
+    },
+  },
+  'now-playing': {
+    path: '/now-playing',
+    design: 'now-playing-mobile',
+    data: { ...current, source: CURRENT, played: time(position(current)), length: time(current.duration_ms), percent: (position(current) / current.duration_ms) * 100 },
+    fill: (data) => {
+      document.querySelector('main h1, h1').textContent = data.title;
+      document.querySelector('h1').nextElementSibling.textContent = data.artist.name;
+      document.querySelector('img').src = data.artwork.large;
+      for (const element of document.querySelectorAll('header span, header p, header div')) {
+        if (element.children.length === 0 && element.textContent.trim() === 'Late Night Signals') element.textContent = data.source;
+        if (element.children.length === 0 && /playing from playlist/i.test(element.textContent)) element.textContent = 'PLAYING SONG';
+      }
+      const elapsed = document.querySelector('#elapsed-time');
+      document.querySelector('#seek-fill').style.width = document.querySelector('#seek-thumb').style.left = `${data.percent}%`;
+      elapsed.textContent = data.played;
+      elapsed.nextElementSibling.textContent = data.length;
+      for (const icon of document.querySelectorAll('[data-icon="play_arrow"]')) icon.textContent = 'pause';
+    },
+  },
+  // Not designed in Stitch. Checked for layout and accessibility only.
+  results: { path: '/search?q=midnight' },
+  'library-songs': { path: '/library?show=songs' },
+  recent: { path: '/recent' },
+  artist: { path: `/artist/${artist.id}` },
+  profile: { path: '/profile' },
+  privacy: { path: '/privacy' },
+  login: { path: '/login', guest: true },
+  signup: { path: '/signup', guest: true },
+};
+
+async function openApp({ path, guest, song = current }, width, height) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
-  context.setDefaultTimeout(10_000);
-  // One login for all widths: logins are rate limited, and a refresh token works only once.
-  await context.route('**/api/v1/auth/refresh', (route) => route.fulfill({ json: session }));
+  context.setDefaultTimeout(15_000);
+  // One login for everything: logins are rate limited, and a refresh token works only once.
+  await context.route('**/api/v1/auth/refresh', (route) =>
+    guest ? route.fulfill({ status: 401, json: { code: 'unauthorized', detail: '' } }) : route.fulfill({ json: session }),
+  );
+  // Looking at pages is not listening.
+  await context.route('**/api/v1/events', (route) => route.fulfill({ status: 204 }));
   const page = await context.newPage();
   const problems = [];
   page.on('console', (message) => {
-    if (['error', 'warning'].includes(message.type())) problems.push(message.text());
+    if (['error', 'warning'].includes(message.type()) && !(guest && message.text().includes('401'))) problems.push(message.text());
   });
   page.on('pageerror', (error) => problems.push(String(error)));
   await page.clock.setFixedTime(EVENING);
-  await page.addInitScript(() => {
-    // The song really loads, but stands still, so that every picture is the same.
-    const NativeAudio = window.Audio;
-    window.Audio = function Audio() {
-      const audio = new NativeAudio();
-      audio.play = async () => {
-        audio.dispatchEvent(new Event('playing'));
+  await page.addInitScript(
+    ({ userId, tracks, positionMs, searches }) => {
+      // The song really loads, but stands still, so that every picture is the same.
+      const NativeAudio = window.Audio;
+      window.Audio = function Audio() {
+        const audio = new NativeAudio();
+        audio.play = async () => {
+          audio.dispatchEvent(new Event('playing'));
+        };
+        window.testAudio = audio;
+        return audio;
       };
-      window.testAudio = audio;
-      return audio;
-    };
-  });
-  await page.goto(base);
-  await page.getByRole('button', { name: 'Play Midnight Echoes', exact: true }).first().click();
-  await page.waitForFunction(() => window.testAudio.readyState >= 1);
-  await page.evaluate((played) => {
-    const audio = window.testAudio;
-    audio.currentTime = audio.duration * played;
-  }, PLAYED);
-  await page.waitForFunction(() => !window.testAudio.seeking);
-  await page.evaluate(() => {
-    window.testAudio.dispatchEvent(new Event('timeupdate'));
-    document.activeElement?.blur();
-  });
+      const queue = {
+        userId, tracks, originalOrder: null, index: 0, repeat: 'off',
+        positionMs, source: { kind: 'song', id: tracks[0].id, title: tracks[0].title },
+      };
+      localStorage.setItem('lowtide-player', JSON.stringify(queue));
+      localStorage.setItem(`lowtide-searches:${userId}`, JSON.stringify(searches));
+    },
+    {
+      userId: session.user.id,
+      positionMs: position(song),
+      tracks: [song, other].map((item) => ({
+        id: item.id, title: item.title, artists: [item.artist], album: item.album, durationMs: item.duration_ms,
+        explicit: item.explicit, available: true, artwork: null,
+      })),
+      searches: recents.map(({ kind, id, title, detail }) => ({ kind, id, title, detail })),
+    },
+  );
+  await page.goto(base + path, { waitUntil: 'networkidle' });
+  await page.locator('h1').first().waitFor();
+  if (!guest && path !== '/privacy') {
+    await page.getByRole('button', { name: 'Play', exact: true }).first().click();
+    await page.waitForFunction(() => window.testAudio.readyState >= 1 && !window.testAudio.seeking);
+    await page.waitForLoadState('networkidle');
+  }
+  await page.evaluate(() => document.activeElement?.blur());
   await page.mouse.move(0, 0);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -84,29 +274,33 @@ async function openApp(width, height) {
   return { page, context, problems };
 }
 
-async function openDesign(width, height) {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  await page.setContent(await readFile('design/stitch/home-mobile.html', 'utf8'), { waitUntil: 'networkidle' });
-  await page.evaluate(async (songs) => {
-    for (const element of document.querySelectorAll('span, p')) {
-      const text = element.textContent.trim();
-      if (text === 'Music') element.textContent = 'Lowtide';
-      const song = songs[text];
-      if (!song) continue;
-      const card = element.closest('.rounded-xl');
-      const image = card?.querySelector('img');
-      // The file the browser would choose for this size.
-      if (image && song.image) image.src = image.clientWidth <= 128 ? song.image.small : song.image.medium;
-      if (element.tagName === 'P' && element.nextElementSibling) {
-        element.nextElementSibling.textContent = song.subtitle;
-      }
+// Shared, so that the fonts on the web are fetched only once.
+const designs = await browser.newContext({ reducedMotion: 'reduce' });
+
+async function openDesign({ design, data, fill }, width, height) {
+  const page = await designs.newPage();
+  await page.setViewportSize({ width, height });
+  await page.setContent(await readFile(`design/stitch/${design}.html`, 'utf8'), { waitUntil: 'networkidle' });
+  await page.evaluate(fill, data);
+  await page.evaluate(async () => {
+    for (const element of document.querySelectorAll('header span')) {
+      if (element.textContent.trim() === 'Music') element.textContent = 'Lowtide';
     }
     await document.fonts.ready;
     await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
-  }, content);
-  return { page, context };
+  });
+  return { page };
 }
+
+const hide = (page, selectors = []) =>
+  selectors.length > 0 &&
+  page.evaluate((all) => {
+    for (const element of document.querySelectorAll(all)) {
+      // Elements that float over the page leave no gap. Others keep their place.
+      const floats = getComputedStyle(element).position === 'fixed';
+      element.style.setProperty(...(floats ? ['display', 'none'] : ['visibility', 'hidden']), 'important');
+    }
+  }, selectors.join(', '));
 
 /** Text and icons, where two font files may draw edges a little differently. */
 const textBoxes = (page) =>
@@ -191,32 +385,37 @@ async function makeComparison(design, mine, boxes, name) {
 
 let failed = false;
 
-async function compare(width, height) {
-  const design = await openDesign(width, height);
+async function compare(name, width, height) {
+  const spec = pages[name];
+  const design = await openDesign(spec, width, height);
   const full = await design.page.evaluate(() => document.documentElement.scrollHeight);
   // Tall enough to show the whole page at once, including what the player would cover.
-  const tall = Math.max(height, full);
+  const tall = name === 'now-playing' ? height : Math.max(height, full);
   await design.page.setViewportSize({ width, height: tall });
-  const app = await openApp(width, tall);
+  const app = await openApp(spec, width, tall);
+  await Promise.all([hide(design.page, spec.hide?.design), hide(app.page, spec.hide?.app)]);
   const boxes = await textBoxes(design.page);
   const images = await Promise.all([design.page.screenshot(), app.page.screenshot()]);
-  await makeComparison(...images, boxes, `compare-home-${width}.png`);
-  await design.context.close();
+  await makeComparison(...images, boxes, `compare-${name}-${width}.png`);
+  await design.page.close();
   await app.context.close();
 }
 
-async function check(width, height) {
-  const { page, context, problems } = await openApp(width, height);
+async function check(name, width, height) {
+  const { page, context, problems } = await openApp(pages[name], width, height);
   const layout = await page.evaluate(() => {
     const viewport = document.documentElement.clientWidth;
     const inRow = (element) => element.closest('.overflow-x-auto');
     const cut = [...document.querySelectorAll('button, a, h1, h2, img')].filter((element) => {
       const box = element.getBoundingClientRect();
-      return box.width > 1 && !inRow(element) && (box.left < 0 || box.right > viewport + 0.5);
+      return box.width > 1 && !inRow(element) && !element.closest('.overflow-hidden') && (box.left < 0 || box.right > viewport + 0.5);
     });
-    const small = [...document.querySelectorAll('button, a, input')].filter((element) => {
+    const small = [...document.querySelectorAll('button, a, input:not([type=range])')].filter((element) => {
       const box = element.getBoundingClientRect();
-      return box.height > 1 && element.checkVisibility() && (box.height < 44 || box.width < 24);
+      // Some controls are drawn smaller, as designed, and widened with ::before.
+      const extra = -2 * (parseFloat(getComputedStyle(element, '::before').top) || 0);
+      const inSentence = getComputedStyle(element).display === 'inline';
+      return box.height > 1 && !inSentence && element.checkVisibility() && (box.height + Math.max(0, extra) < (element.role === 'tab' && viewport >= 1024 ? 40 : 43.5) || box.width < 24);
     });
     return {
       sideways: document.documentElement.scrollWidth - viewport,
@@ -230,17 +429,30 @@ async function check(width, height) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
-  for (const { id, nodes } of violations) problems.push(`${id}: ${nodes.map((node) => node.target.join(' ')).join(' | ')}`);
-  await page.screenshot({ path: `screenshots/home-${width}.png` });
+  for (const { id, nodes } of violations) problems.push(`${id}: ${nodes.map((node) => node.target.join(' ')).slice(0, 4).join(' | ')}`);
+  await page.screenshot({ path: `screenshots/${name}-${width}.png` });
   await context.close();
   if (problems.length > 0) failed = true;
-  console.log(`home at ${width}: ${problems.length > 0 ? `\n  ${problems.join('\n  ')}` : 'ok'}`);
+  console.log(`${name} at ${width}: ${problems.length > 0 ? `\n  ${problems.join('\n  ')}` : 'ok'}`);
 }
 
-// Two at a time keeps this quick without overloading a small laptop.
-await Promise.all([compare(390, 844), check(390, 844)]);
-await Promise.all([compare(1440, 900), check(1440, 900)]);
-await Promise.all([check(768, 1024), check(1024, 768)]);
-await Promise.all([check(360, 740), check(1600, 900)]);
+const names = Object.keys(pages).filter((name) => only.length === 0 || only.includes(name));
+const jobs = names.flatMap((name) => [
+  ...(pages[name].design ? [() => compare(name, 390, 844)] : []),
+  // There is no desktop design. Home shows how far the proposal is from the phone design.
+  ...(name === 'home' ? [() => compare(name, 1440, 900)] : []),
+  ...[[360, 740], [768, 1024], [1024, 768], [1440, 900]].map((size) => () => check(name, ...size)),
+]);
+// Three at a time keeps this quick without overloading a small laptop.
+await Promise.all(
+  [1, 2, 3].map(async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      await job().catch((error) => {
+        failed = true;
+        console.log(`FAILED ${error.message.split('\n').slice(0, 4).join(' ')}`);
+      });
+    }
+  }),
+);
 await browser.close();
 process.exitCode = failed ? 1 : 0;

@@ -54,7 +54,8 @@ async function capture(width) {
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('button, input, a[href], [role=slider], [role=tab]')]
         .filter((element) => element.checkVisibility() && !element.closest('[aria-hidden=true]'))
-        .map((element) => ({ box: element.getBoundingClientRect(), element }))
+        // A label can be pressed too.
+        .map((element) => ({ box: (element.closest('label') ?? element).getBoundingClientRect(), element }))
         // A 1px box is a skip link, which is hidden until it gets focus.
         .filter(({ box }) => box.height > 1 && box.height < 44)
         .map(({ box, element }) => `${element.getAttribute('aria-label') ?? element.textContent} (${Math.round(box.height)}px)`),

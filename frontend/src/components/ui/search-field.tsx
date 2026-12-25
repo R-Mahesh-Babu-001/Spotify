@@ -28,7 +28,7 @@ export function SearchField({
     <div className={cx('relative', className)}>
       <Icon
         className={cx(
-          'pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-muted',
+          'pointer-events-none absolute inset-y-0 left-3.25 my-auto size-6 text-muted',
           loading && 'animate-spin',
         )}
       />
@@ -41,7 +41,7 @@ export function SearchField({
         onChange={(event) => {
           onValueChange(event.target.value);
         }}
-        className="h-12 w-full rounded-panel border border-control bg-surface pr-12 pl-11 text-body-lg transition placeholder:text-muted disabled:opacity-45 over:border-ink [&::-webkit-search-cancel-button]:hidden"
+        className="h-12 w-full rounded-panel border border-control bg-surface pr-12 pb-0.5 pl-11.5 text-body-lg transition placeholder:text-muted disabled:opacity-45 over:border-ink [&::-webkit-search-cancel-button]:hidden"
         {...props}
       />
       {value ? (

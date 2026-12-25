@@ -7,7 +7,6 @@ from uuid import UUID
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import NotFoundError
 from app.models import (
     Artist,
     HomeSection,
@@ -18,7 +17,8 @@ from app.models import (
     Song,
     User,
 )
-from app.schemas.songs import HomeSectionOut, PlaylistCard, PlaylistOut
+from app.schemas.songs import HomeSectionOut, PlaylistCard
+from app.services.library import last_plays
 from app.services.presenter import Presenter
 from app.services.songs import WITH_DETAILS, is_listenable
 
@@ -55,12 +55,7 @@ class HomeService:
         limit = ITEMS
         match section.kind:
             case SectionKind.recently_played:
-                plays = (
-                    select(PlayEvent.song_id, func.max(PlayEvent.started_at).label("last"))
-                    .where(PlayEvent.user_id == user.id)
-                    .group_by(PlayEvent.song_id)
-                    .subquery()
-                )
+                plays = last_plays(user)
                 query = query.join(plays, plays.c.song_id == Song.id)
                 query = query.order_by(plays.c.last.desc(), Song.id)
                 limit = RECENT_ITEMS
@@ -68,7 +63,7 @@ class HomeService:
                 since = datetime.now(UTC) - timedelta(days=TRENDING_DAYS)
                 counts = (
                     select(PlayEvent.song_id, func.count().label("plays"))
-                    .where(PlayEvent.started_at >= since)
+                    .where(PlayEvent.started_at >= since, PlayEvent.counted)
                     .group_by(PlayEvent.song_id)
                     .subquery()
                 )
@@ -101,32 +96,6 @@ class HomeService:
             )
             for playlist in playlists
         ]
-
-    async def playlist(self, playlist_id: UUID) -> PlaylistOut:
-        """An official playlist with the songs that can be played now."""
-        playlist = await self._session.scalar(
-            select(Playlist).where(
-                Playlist.id == playlist_id, Playlist.is_official, Playlist.is_public
-            )
-        )
-        if playlist is None:
-            raise NotFoundError("This playlist does not exist.")
-        songs = await self._session.scalars(
-            select(Song)
-            .options(*WITH_DETAILS)
-            .join(PlaylistSong, PlaylistSong.song_id == Song.id)
-            .where(PlaylistSong.playlist_id == playlist_id, is_listenable())
-            .order_by(PlaylistSong.position)
-        )
-        artists = await self._artists([playlist_id])
-        return PlaylistOut(
-            id=playlist.id,
-            title=playlist.title,
-            subtitle=", ".join(artists.get(playlist_id, [])[:_ARTISTS_SHOWN]),
-            artwork=await self._present.artwork(playlist.artwork_key),
-            description=playlist.description,
-            songs=[await self._present.song(song) for song in songs.all()],
-        )
 
     async def _artists(self, playlist_ids: list[UUID]) -> dict[UUID, list[str]]:
         rows = await self._session.execute(

@@ -1,6 +1,6 @@
 # Plan: Lowtide with the Stitch design
 
-**Status: approved.** Built: backend foundation (phase 2 and the core of 3 and 4), and the frontend foundation with Home (phase 1). Replaces `docs/PLAN.md`; the Neon, R2 and bulk upload plan is merged in.
+**Status: approved.** Built: backend foundation (phase 2 and the core of 3 and 4), the frontend foundation with Home (phase 1), and listening: the player, all listener pages and tracking (phases 3 and 5). Replaces `docs/PLAN.md`; the Neon, R2 and bulk upload plan is merged in.
 The design is in `frontend/design/DESIGN.md`. Earlier choices are in `docs/DECISIONS.md`.
 The previous look is kept on the git branch `design/listening-desk`.
 

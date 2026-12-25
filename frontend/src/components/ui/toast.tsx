@@ -1,14 +1,21 @@
 import { CircleAlert, X } from '@/components/ui/icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { IconButton } from './icon-button';
 import { type ToastItem, useToastStore } from './toast-store';
 
 const DURATION_MS = 5_000;
 const DURATION_WITH_ACTION_MS = 10_000;
 
-/** Render once, near the root of the app. */
+/**
+ * Render near the root of the app. Dialogs render their own: while one is open, nothing outside it
+ * can be reached, so its region takes over and Undo keeps working.
+ */
 export function ToastRegion() {
+  const id = useId();
   const toasts = useToastStore((state) => state.toasts);
+  const onTop = useToastStore((state) => state.regions.at(-1) === id);
+  useEffect(() => useToastStore.getState().addRegion(id), [id]);
+  if (!onTop) return null;
   return (
     <section
       aria-label="Notifications"

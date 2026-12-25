@@ -4,6 +4,7 @@ import { type PointerEvent, type ReactNode, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { focusPanel, overlayClass } from './dialog';
 import { IconButton } from './icon-button';
+import { ToastRegion } from './toast';
 
 type BottomSheetProps = {
   open: boolean;
@@ -68,6 +69,7 @@ export function BottomSheet({ open, onOpenChange, title, children }: BottomSheet
             </div>
           </div>
           <div className="overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+          <ToastRegion />
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>

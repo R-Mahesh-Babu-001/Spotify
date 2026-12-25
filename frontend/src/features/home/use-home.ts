@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ArtworkSource, TrackSummary } from '@/components/music/types';
-import { showToast } from '@/components/ui/toast-store';
 import { player } from '@/features/player/player-engine';
 import { api, unwrap } from '@/lib/api/client';
 import { toArtwork, toTrack } from '@/lib/api/mappers';
@@ -13,21 +12,10 @@ export type HomeCard = {
   title: string;
   subtitle: string;
   artwork: ArtworkSource | null;
-  play: () => void;
+  /** Playlists open their page, songs play. */
+  action: string | (() => void);
 };
 export type HomeSection = { kind: Section['kind']; id: string; title: string; cards: HomeCard[] };
-
-async function playPlaylist(id: string, title: string): Promise<void> {
-  try {
-    const playlist = await unwrap(
-      api.GET('/api/v1/playlists/{playlist_id}', { params: { path: { playlist_id: id } } }),
-    );
-    if (playlist.songs.length > 0) player.playTracks(playlist.songs.map(toTrack), 0, id);
-    else showToast({ message: `${title} has no songs yet.` });
-  } catch {
-    showToast({ tone: 'error', message: `Couldn’t open ${title}. Check your connection.` });
-  }
-}
 
 function toSection(section: Section): HomeSection {
   const tracks: TrackSummary[] = section.songs.map(toTrack);
@@ -36,8 +24,8 @@ function toSection(section: Section): HomeSection {
     title: track.title,
     subtitle: track.artists[0]?.name ?? '',
     artwork: track.artwork,
-    play: () => {
-      player.playTracks(tracks, index, section.id);
+    action: () => {
+      player.playTracks(tracks, index, { kind: 'section', id: section.id, title: section.title });
     },
   }));
   const playlists = section.playlists.map((playlist) => ({
@@ -45,9 +33,7 @@ function toSection(section: Section): HomeSection {
     title: playlist.title,
     subtitle: playlist.subtitle,
     artwork: toArtwork(playlist.artwork),
-    play: () => {
-      void playPlaylist(playlist.id, playlist.title);
-    },
+    action: `/playlist/${playlist.id}`,
   }));
   return { kind: section.kind, id: section.id, title: section.title, cards: [...songs, ...playlists] };
 }

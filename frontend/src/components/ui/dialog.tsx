@@ -2,6 +2,7 @@ import { X } from '@/components/ui/icons';
 import { Dialog as Radix } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { IconButton } from './icon-button';
+import { ToastRegion } from './toast';
 
 type DialogProps = {
   open: boolean;
@@ -46,6 +47,7 @@ export function Dialog({ open, onOpenChange, title, description, children, actio
             </div>
             {children}
             {actions && <div className="flex flex-wrap justify-end gap-2">{actions}</div>}
+            <ToastRegion />
           </Radix.Content>
         </div>
       </Radix.Portal>

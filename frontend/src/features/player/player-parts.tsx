@@ -33,9 +33,10 @@ export function SeekBar({ inline = false }: { inline?: boolean }) {
     );
   }
   return (
-    <div className="flex flex-col text-label-md text-muted tabular-nums">
-      {slider}
-      <div className="-mt-1 flex justify-between">
+    <div className="flex flex-col text-body-sm text-muted tabular-nums">
+      {/* The slider is 44px high to touch, but takes the 24px of the design. */}
+      <span className="-my-2.5 flex">{slider}</span>
+      <div className="mt-1 flex justify-between">
         {position}
         {duration}
       </div>
@@ -63,21 +64,20 @@ export function PlayPauseButton({ size = 'md', plain = false }: { size?: 'md' | 
       filled={!plain}
       label={active ? 'Pause' : 'Play'}
       shortcut="Space"
-      variant={plain ? 'plain' : 'primary'}
+      variant={plain ? 'plain' : size === 'lg' ? 'player' : 'primary'}
       size={size}
       onClick={player.toggle}
     />
   );
 }
 
-export function NextButton({ plain = false }: { plain?: boolean }) {
+export function NextButton() {
   const disabled = usePlayerStore(
     (state) => state.index + 1 >= state.queue.length && state.repeat === 'off',
   );
   return (
     <IconButton
       icon={SkipForward}
-      filled={!plain}
       variant="plain"
       label="Next"
       onClick={player.next}
@@ -94,7 +94,7 @@ export function TransportControls({ compact = false }: { compact?: boolean }) {
   return (
     <div className={compact ? 'flex items-center justify-center gap-2' : 'flex items-center justify-between'}>
       <IconButton icon={Shuffle} label="Shuffle" pressed={shuffle} onClick={player.toggleShuffle} />
-      <IconButton icon={SkipBack} filled variant="plain" label="Previous" onClick={player.previous} />
+      <IconButton icon={SkipBack} variant="plain" label="Previous" onClick={player.previous} />
       <PlayPauseButton size={compact ? 'md' : 'lg'} />
       <NextButton />
       <IconButton

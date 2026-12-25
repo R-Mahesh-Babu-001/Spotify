@@ -15,6 +15,7 @@
     "test": "vitest run",
     "screenshots": "node scripts/screenshots.mjs",
     "compare": "node scripts/compare-design.mjs",
+    "e2e": "node scripts/e2e.mjs",
     "icons": "node scripts/icons.mjs",
     "api:types": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts"
   },

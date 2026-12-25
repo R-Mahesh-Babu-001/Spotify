@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
-import { Link, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { Dialog } from '@/components/ui/dialog';
 import { Equalizer, House, Library, Search, UserRound } from '@/components/ui/icons';
 import { ToastRegion } from '@/components/ui/toast';
+import { AddToPlaylist } from '@/features/library/add-to-playlist';
 import { MiniPlayer } from '@/features/player/mini-player';
 import { PlayerBar } from '@/features/player/player-bar';
 import { shortcuts, useShortcuts } from '@/features/player/use-shortcuts';
@@ -19,6 +20,8 @@ const destinations = [
 /** Phones and tablets: bottom navigation and a mini player. From 1024px: a sidebar and a player bar. */
 export function AppShell() {
   const isDesk = useMediaQuery('(min-width: 64rem)');
+  // The full player takes the whole screen on phones, without navigation.
+  const immersive = useLocation().pathname === '/now-playing' && !isDesk;
   const [helpOpen, setHelpOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -31,7 +34,12 @@ export function AppShell() {
   useShortcuts({ onSearch: openSearch, onHelp: openHelp });
 
   return (
-    <div className="[--player-inset:8.75rem] desk:pl-60 desk:[--player-inset:6.5rem]">
+    <div
+      className={cx(
+        'desk:pl-60 desk:[--player-inset:6.5rem]',
+        immersive ? 'bg-stage [--player-inset:1rem]' : '[--player-inset:8.75rem]',
+      )}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-panel focus:bg-raised focus:p-3"
@@ -42,18 +50,24 @@ export function AppShell() {
       <main
         id="main"
         tabIndex={-1}
-        className="min-h-dvh pb-[calc(10rem+env(safe-area-inset-bottom))] outline-none desk:pb-34"
+        className={cx(
+          'min-h-dvh outline-none',
+          !immersive && 'pb-[calc(10rem+env(safe-area-inset-bottom))] desk:pb-34',
+        )}
       >
         <Outlet />
       </main>
       {isDesk ? (
         <PlayerBar />
       ) : (
-        <>
-          <MiniPlayer />
-          <BottomNav />
-        </>
+        !immersive && (
+          <>
+            <MiniPlayer />
+            <BottomNav />
+          </>
+        )
       )}
+      <AddToPlaylist />
       <ToastRegion />
       <ScrollRestoration />
       <Dialog open={helpOpen} onOpenChange={setHelpOpen} title="Keyboard shortcuts">

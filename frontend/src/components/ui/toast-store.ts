@@ -11,6 +11,10 @@ export type ToastItem = ToastInput & { id: number };
 
 type ToastState = {
   toasts: ToastItem[];
+  /** The mounted regions. The last one shows the messages. */
+  regions: string[];
+  /** Returns a function that removes the region again. */
+  addRegion: (id: string) => () => void;
   show: (toast: ToastInput) => number;
   dismiss: (id: number) => void;
 };
@@ -20,6 +24,13 @@ let nextId = 1;
 
 export const useToastStore = create<ToastState>()((set) => ({
   toasts: [],
+  regions: [],
+  addRegion: (id) => {
+    set((state) => ({ regions: [...state.regions, id] }));
+    return () => {
+      set((state) => ({ regions: state.regions.filter((region) => region !== id) }));
+    };
+  },
   show: (toast) => {
     const id = nextId++;
     set((state) => ({ toasts: [...state.toasts, { ...toast, id }].slice(-MAX_VISIBLE) }));

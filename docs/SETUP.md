@@ -75,7 +75,7 @@ In `backend`:
 
     uv sync
     uv run python -m app.cli check              # every line should say ok
-    uv run alembic upgrade head                 # create the tables
+    uv run python -m alembic upgrade head       # create the tables
     uv run python -m app.cli create-owner       # asks for email, name and password
     uv run python -m app.cli seed               # 24 demo songs, a few minutes
 

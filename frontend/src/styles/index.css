@@ -35,6 +35,13 @@
   --color-on-accent: #351000; /* on-primary-fixed */
   --color-focus: #ffb693; /* primary: keyboard focus, not designed in Stitch */
   --color-error: #ffb4ab;
+  /* Only in Library, which Stitch draws with its own greys, and behind the full player. */
+  --color-card: #141414;
+  --color-card-hover: #1f1f1f;
+  --color-line: #222222;
+  --color-neutral: #a3a3a3;
+  --color-bright: #ffffff;
+  --color-stage: #0e0e0e;
   --color-scrim: rgb(14 14 14 / 0.75);
 
   /* Plus Jakarta Sans has no Indic letters, so the browser falls through to the matching Noto font. */
@@ -74,6 +81,9 @@
   --text-label-md: 0.8125rem;
   --text-label-md--line-height: 1rem;
   --text-label-md--font-weight: 500;
+  --text-caption: 0.75rem; /* the item count in Library */
+  --text-caption--line-height: 1.125rem;
+  --text-caption--font-weight: 500;
   --text-label-sm: 0.6875rem;
   --text-label-sm--line-height: 0.875rem;
   --text-label-sm--letter-spacing: 0.02em;

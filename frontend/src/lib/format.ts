@@ -22,3 +22,16 @@ export function spokenTime(ms: number): string {
     .map(([amount, unit]) => `${String(amount)} ${unit}${amount === 1 ? '' : 's'}`);
   return spoken.join(' ') || '0 seconds';
 }
+
+/** 1 → "1 song", 2 → "2 songs" */
+export function count(amount: number, unit: string): string {
+  return `${String(amount)} ${unit}${amount === 1 ? '' : 's'}`;
+}
+
+/** 3840000 → "1 hr 4 min", 192000 → "3 min" */
+export function formatLength(ms: number): string {
+  const minutes = Math.max(1, Math.round(ms / 60_000));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours > 0 && `${String(hours)} hr`, rest > 0 && `${String(rest)} min`].filter(Boolean).join(' ');
+}
