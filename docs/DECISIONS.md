@@ -167,5 +167,5 @@ Choices made where the brief was open, or where it had to change. Newest phase l
   the startup images of iPhones. An app that is already installed keeps its name until the phone updates it.
 - **The splash screen is part of `index.html`**, with its own styles, so that nothing has to load first. It stays 1.2 seconds, and
   at most 4 while the first page loads. Loading a page again skips the wait.
-- **Unused, but kept:** `GET /me` and `GET /songs` (tests use them), playlist sections on Home, five fields of answers and the
+- **Unused, but kept:** `GET /me`, `GET /songs` and `GET /songs/{id}` (tests use them), playlist sections on Home, five fields of answers and the
   command `cors`.
