@@ -27,6 +27,7 @@ from app.storage.client import ObjectStorage, ObjectTooLargeError
 # A song "processing" for longer than this belongs to a server that stopped.
 TIME_LIMIT = timedelta(minutes=30)
 _ABANDONED_AFTER = timedelta(hours=24)
+_TIDY_EVERY = timedelta(hours=1)
 # Seconds. The database can be away for a moment, for example while Neon wakes up.
 _SAVE_AGAIN_AFTER = (1, 5, 15, 45)
 # Seconds between looks for songs that were left behind. The last one repeats until none is left.
@@ -82,6 +83,7 @@ class SongProcessor:
         self._slot = asyncio.Semaphore(1)  # FFmpeg already uses every processor core.
         self._tasks: set[asyncio.Task[None]] = set()
         self._recovering = False
+        self._tidied_at: datetime | None = None
         # Songs that this server could not finish, because the database stayed away.
         self._left_behind: set[UUID] = set()
 
@@ -92,6 +94,20 @@ class SongProcessor:
         if not self._recovering:
             self._recovering = True
             self._spawn(self._recover((0, *_LOOK_AGAIN_AFTER) if at_once else _LOOK_AGAIN_AFTER))
+
+    def tidy(self) -> None:
+        """Clean up at most once an hour, when somebody uploads. An idle server lets Neon sleep."""
+        now = datetime.now(UTC)
+        if self._tidied_at is None or now - self._tidied_at >= _TIDY_EVERY:
+            self._tidied_at = now
+            self._spawn(self._tidy())
+
+    async def _tidy(self) -> None:
+        try:
+            await self.clean_up()
+        except Exception:
+            self._tidied_at = None  # The next upload tries again.
+            log.exception("clean_up_failed")
 
     def delete_files(self) -> None:
         self._spawn(self.run_deletions())

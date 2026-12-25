@@ -70,11 +70,13 @@ async def start_upload(
     session: Db,
     uploads: Uploads,
     present: Present,
+    processor: Processor,
     limiter: Limiter,
     settings: AppSettings,
 ) -> SongUploadStarted:
     """Create the song and get signed links. Then PUT the files, then call `complete`."""
     await limiter.hit(rate_limit.UPLOAD_PER_USER, str(user.id))
+    processor.tidy()  # First, because abandoned uploads count towards the limit.
     song, audio, artwork = await uploads.start(user, body)
     return SongUploadStarted(
         song=await _show(session, present, song),
@@ -100,11 +102,13 @@ async def replace_audio(
     session: Db,
     uploads: Uploads,
     present: Present,
+    processor: Processor,
     limiter: Limiter,
     settings: AppSettings,
 ) -> SongUploadStarted:
     """PUT the new file, then call `complete`. The old audio plays until the new one is ready."""
     await limiter.hit(rate_limit.UPLOAD_PER_USER, str(user.id))
+    processor.tidy()  # First, because abandoned uploads count towards the limit.
     song, audio = await uploads.replace_audio(user, song_id, body)
     return SongUploadStarted(
         song=await _show(session, present, song),

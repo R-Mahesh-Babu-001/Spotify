@@ -637,3 +637,20 @@ async def test_an_album_deleted_meanwhile_leaves_no_covers(
     song = await upload(samples["tagged"], album="Tides")
     assert song["processing_status"] == "ready"
     assert _files(bucket) == {f"tracks/{song['id']}/128.m4a"}
+
+
+async def test_abandoned_uploads_are_removed_while_the_server_runs(
+    live_app: FastAPI, http: AsyncClient, samples: dict[str, Path], editor: Headers, start: Upload,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # fmt: skip
+    monkeypatch.setattr("app.services.processing._TIDY_EVERY", timedelta(0), raising=False)
+    old = await start(samples["mp3"])
+    await live_app.state.processor.wait()
+    async with live_app.state.sessions.begin() as session:
+        past = datetime.now(UTC) - timedelta(days=2)
+        await session.execute(update(Song).values(updated_at=past))
+    await start(samples["wav"])
+    await live_app.state.processor.wait()
+    assert (await http.get(f"{ADMIN}/{old['song']['id']}", headers=editor)).status_code == 404
+    report = (await http.get("/api/v1/admin/storage", headers=editor)).json()
+    assert report["used_bytes"] == samples["wav"].stat().st_size
