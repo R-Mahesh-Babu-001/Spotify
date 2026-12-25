@@ -58,6 +58,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** clear all loaded data whenever the user changes. **Effort:** small. **Confirmed** (browser)
 
 ### A-04 Liking a song before the likes have loaded empties all other hearts
+- **Fixed** in `22721b7`: without the list, the new like is saved first and the list is loaded again.
 - **Where:** `frontend/src/features/library/likes.ts:32-37`
 - **Wrong:** the tap cancels loading the list and stores a list with only the new song, which is then kept until a reload.
 - **Reproduce:** tap a heart within the first moments on a slow connection, or after the list failed to load.
