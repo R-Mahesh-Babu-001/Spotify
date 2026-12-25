@@ -24,8 +24,4 @@ export const manifest: Partial<ManifestOptions> = {
     url: `/${name.toLowerCase()}`,
     icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
   })),
-  screenshots: [
-    { src: '/icons/screen-narrow.webp', sizes: '780x1688', type: 'image/webp', form_factor: 'narrow', label: 'Home' },
-    { src: '/icons/screen-wide.webp', sizes: '1440x900', type: 'image/webp', form_factor: 'wide', label: 'A playlist' },
-  ],
 };

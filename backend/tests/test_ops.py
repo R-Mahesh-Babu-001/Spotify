@@ -21,7 +21,7 @@ async def _hangs() -> None:
 async def test_health(client: AsyncClient) -> None:
     response = await client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "test_data": False}
 
 
 async def test_ready_when_all_dependencies_respond(app: FastAPI, client: AsyncClient) -> None:

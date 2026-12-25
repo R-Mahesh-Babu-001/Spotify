@@ -7189,6 +7189,11 @@
             "const": "ok",
             "title": "Status",
             "default": "ok"
+          },
+          "test_data": {
+            "type": "boolean",
+            "title": "Test Data",
+            "default": false
           }
         },
         "type": "object",

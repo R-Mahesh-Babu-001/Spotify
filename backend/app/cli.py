@@ -12,16 +12,16 @@ from tempfile import TemporaryDirectory
 
 import httpx
 from pydantic import SecretStr, ValidationError
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 
 from app.backup import BackupError, back_up, restore
 from app.core import security
-from app.core.config import Settings, get_settings
+from app.core.config import ENV_FILE, Settings, get_settings
 from app.core.logging import configure_logging
+from app.db.base import Base
 from app.db.session import Sessions, create_engine, create_sessions
 from app.models import Role, User
 from app.schemas.auth import SignupRequest
-from app.seed import Seeder
 from app.services import audit
 from app.storage.client import ObjectStorage, cors_rules
 
@@ -85,18 +85,6 @@ async def create_owner(settings: Settings) -> None:
     async with database(settings) as sessions:
         user = await make_owner(sessions, email, display_name, SecretStr(password))
     print(f"{user.display_name} is now the owner of Lowtide.")
-
-
-async def seed(settings: Settings, history_for: str | None) -> None:
-    if settings.environment == "production":
-        raise CommandError("Demo songs do not belong in production.")
-    async with database(settings) as sessions, ObjectStorage(settings) as storage:
-        print("Adding demo songs. Songs that already exist are skipped.")
-        try:
-            await Seeder(sessions, storage, settings, print).run(history_for)
-        except LookupError as error:
-            raise CommandError(str(error)) from error
-    print("Done.")
 
 
 async def check(settings: Settings) -> None:
@@ -170,6 +158,17 @@ async def check(settings: Settings) -> None:
         raise CommandError("Some checks failed. See docs/SETUP.md.")
 
 
+async def contents(settings: Settings) -> None:
+    """How many rows each table holds, and how many files the bucket holds. Changes nothing."""
+    async with database(settings) as sessions, sessions() as session:
+        for table in Base.metadata.sorted_tables:
+            rows = await session.scalar(select(func.count()).select_from(table))
+            print(f"  {rows:>8}  {table.name}")
+    async with ObjectStorage(settings) as storage:
+        files, size = await storage.totals()
+    print(f"  {files:>8}  files in {settings.s3_bucket} ({size / 1_000_000:.1f} MB)")
+
+
 def write_backup(settings: Settings, folder: Path) -> None:
     file = back_up(
         settings.database_direct_url.get_secret_value(),
@@ -200,10 +199,7 @@ def main() -> None:
     commands.add_parser("check", help="test the connections in .env")
     commands.add_parser("cors", help="print the CORS policy to paste into R2")
     commands.add_parser("create-owner", help="create the first owner account")
-    seeding = commands.add_parser("seed", help="add demo songs (not in production)")
-    seeding.add_argument(
-        "--history-for", metavar="EMAIL", help="also give this account recently played songs"
-    )
+    commands.add_parser("contents", help="count the rows of every table and the stored files")
     backup = commands.add_parser("backup", help="save the database to a file")
     backup.add_argument("--to", type=Path, default=Path("backups"), metavar="FOLDER")
     restoring = commands.add_parser("restore", help="fill an empty database from a backup")
@@ -212,16 +208,17 @@ def main() -> None:
 
     settings = get_settings()
     configure_logging("WARNING", json_logs=False)
+    print(f"Settings: {ENV_FILE}, bucket {settings.s3_bucket}", file=sys.stderr)
     try:
         match arguments.command:
             case "check":
                 asyncio.run(check(settings))
+            case "contents":
+                asyncio.run(contents(settings))
             case "cors":
                 show_cors(settings)
             case "create-owner":
                 asyncio.run(create_owner(settings))
-            case "seed":
-                asyncio.run(seed(settings, arguments.history_for))
             case "backup":
                 write_backup(settings, arguments.to)
             case "restore":

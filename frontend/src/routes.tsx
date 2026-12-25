@@ -127,18 +127,6 @@ const adminRoutes: RouteObject = {
   ],
 };
 
-/* The build replaces DEV with false, which drops the component overview and its demo data. */
-const developmentRoutes: RouteObject[] = import.meta.env.DEV
-  ? [
-      {
-        path: '/dev/ui',
-        lazy: async () => ({
-          Component: (await import('@/dev/dev-ui-page')).DevUiPage,
-        }),
-      },
-    ]
-  : [];
-
 export const routes: RouteObject[] = [
   {
     HydrateFallback: noFallback,
@@ -248,7 +236,6 @@ export const routes: RouteObject[] = [
           Component: (await import('@/features/status/status-page')).StatusPage,
         }),
       },
-      ...developmentRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],
   },

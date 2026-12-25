@@ -288,7 +288,7 @@ settings button is a link.
 - Notifications: a note that they arrive in the app. Roles: a fifth row. Settings: PNG, JPG or WebP instead of SVG
 - No "Lossless", "Hi-Res", billing or revenue
 
-**Visual check of admin screens:** the app is drawn with the names and numbers of Stitch (`scripts/stitch-samples.mjs`), pictures
+**Visual check of admin screens:** the app is drawn with the names and numbers of Stitch (`tests/browser/stitch-samples.mjs`), pictures
 are left out, and so are controls that Stitch does not have. Pixels that differ at 390px, in all and outside the edges of text
 and icons: most pages 0.3-2.4% and 0-1.8%, Settings 4.0% and 1.6%, Upload Song 5.8% and 3.8%. What remains is mostly the clearer outlines and placeholders above, and fields 2px higher.
 

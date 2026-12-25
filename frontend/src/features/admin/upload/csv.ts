@@ -38,7 +38,8 @@ const columns = [
   ...['release_date', 'explicit', 'credits', 'lyrics'],
 ];
 
-export const csvTemplate = `\uFEFF${columns.join(',')}\r\nmy-song.flac,Midnight Pulse,Kaelen Vance,Electronic,,English,,"Nocturnal, Chill",2026-12-25,no,,\r\n`;
+/** Only the names of the columns. The note beside the button explains them. */
+export const csvTemplate = `\uFEFF${columns.join(',')}\r\n`;
 
 const yes = (value: string) => /^(yes|true|1|y)$/i.test(value);
 

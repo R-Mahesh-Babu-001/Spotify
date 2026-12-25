@@ -2,7 +2,7 @@
  * Compares each page with its saved Stitch design, both filled with the same seeded content, and
  * saves "design | Lowtide | difference" images in screenshots/. Also checks every page at other
  * widths for broken layouts and accessibility. Needs the API (seeded) and `npm run dev`, plus a
- * listener on that database (`seed --history-for EMAIL` gives it recent songs):
+ * listener on that database (`python -m tests.demo --history-for EMAIL` in backend gives it recent songs):
  *
  *   COMPARE_EMAIL=... COMPARE_PASSWORD=... npm run compare              (all pages)
  *   COMPARE_EMAIL=... COMPARE_PASSWORD=... npm run compare -- search    (one page)
@@ -14,9 +14,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
+import { onlyTestData } from './guard.mjs';
 import { adminSamples } from './stitch-samples.mjs';
 
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
+await onlyTestData();
 const { COMPARE_EMAIL: email, COMPARE_PASSWORD: password } = process.env;
 if (!email || !password) throw new Error('Set COMPARE_EMAIL and COMPARE_PASSWORD');
 const { COMPARE_ADMIN_EMAIL: adminEmail, COMPARE_ADMIN_PASSWORD: adminPassword } = process.env;
@@ -374,7 +376,7 @@ if (owner) {
 }
 
 async function openApp(
-  { path, guest, song = current, admin: isAdmin, sample, prepare },
+  { path, guest, song = current, admin: isAdmin, sample, prepare, design },
   width,
   height,
   likeStitch = false,
@@ -432,6 +434,7 @@ async function openApp(
         positionMs,
         source: { kind: 'song', id: tracks[0].id, title: tracks[0].title },
       };
+      localStorage.setItem('lowtide-data', '2'); // Or the app removes the rest: lib/old-data.ts
       localStorage.setItem('lowtide-player', JSON.stringify(queue));
       localStorage.setItem(`lowtide-searches:${userId}`, JSON.stringify(searches));
     },
@@ -460,7 +463,7 @@ async function openApp(
     waitUntil: 'networkidle',
   });
   await page.locator('h1').first().waitFor();
-  if (likeStitch) await prepare?.(page);
+  if (likeStitch || !design) await prepare?.(page);
   if (!guest && !isAdmin && path !== '/privacy') {
     await page.getByRole('button', { name: 'Play', exact: true }).first().click();
     await page.waitForFunction(() => window.testAudio.readyState >= 1 && !window.testAudio.seeking);

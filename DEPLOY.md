@@ -28,7 +28,7 @@ too, if it runs a Docker image, ends HTTPS and can run a command before each rel
 3. In the project's settings, look at how far back Neon can restore. Set it as high as your plan allows.
 
 ## 3. Cloudflare R2
-1. Create a bucket `lowtide-production`. Leave public access off.
+1. Create a bucket `lowtide-production`, unless you did so during setup. Leave public access off.
 2. Add the CORS policy from [docs/SETUP.md](docs/SETUP.md), with only your real address in `AllowedOrigins`, for example
    `https://music.example.com`. No `/` at the end, and no localhost.
 3. Add the lifecycle rule from the same page: delete `uploads/` after 2 days.
@@ -58,7 +58,7 @@ Lowtide refuses to start in production without `SMTP_HOST`.
        python -m app.cli check           # every line should say ok
        python -m app.cli create-owner    # asks for email, name and password
 
-   Don't run `seed` here. It is refused in production.
+   If you made your owner account during setup, skip `create-owner`: there can be only one first owner.
 
 ## 6. Check it, before you tell anybody
 - [ ] `https://YOUR-ADDRESS/health` answers, and `http://` changes to `https://`.

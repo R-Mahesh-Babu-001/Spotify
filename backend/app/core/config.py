@@ -1,7 +1,9 @@
 """Application settings, read from environment variables."""
 
+import os
 import re
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal, Self
 
 from pydantic import BeforeValidator, Field, SecretStr, model_validator
@@ -14,8 +16,12 @@ _HTTPS_ORIGIN = re.compile(r"https://[a-z0-9.-]+(:\d+)?")
 type Optional[T] = Annotated[T | None, BeforeValidator(lambda value: value or None)]
 
 
+# ENV_FILE=.env.production runs a command with the production settings.
+ENV_FILE = os.environ.get("ENV_FILE") or ".env"
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -23,6 +29,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
     web_dir: str = ""
     client_ip_header: str = ""
+    allow_test_data: bool = False
 
     database_url: SecretStr
     database_direct_url: SecretStr
@@ -74,6 +81,15 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def keep_test_data_out(self) -> Self:
+        if self.allow_test_data and (
+            self.environment == "production" or "test" not in self.s3_bucket
+        ):
+            msg = "ALLOW_TEST_DATA needs a test bucket, with test in its name, and never production"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
     def reject_unsafe_production_values(self) -> Self:
         if self.environment != "production":
             return self
@@ -98,4 +114,8 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    if os.environ.get("ENV_FILE") and not Path(ENV_FILE).is_file():
+        # Without this, a typing mistake would silently use other settings.
+        msg = f"ENV_FILE is {ENV_FILE}, and that file does not exist here."
+        raise FileNotFoundError(msg)
     return Settings()  # type: ignore[call-arg]  # values come from the environment

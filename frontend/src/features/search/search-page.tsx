@@ -291,14 +291,21 @@ function Recent() {
 
 function Genres() {
   const genres = useGenres();
+  if (genres.data?.length === 0) {
+    return (
+      <EmptyState
+        icon={Search}
+        title="Nothing to search yet"
+        message="Songs, artists and albums can be found here once music is added."
+      />
+    );
+  }
   return (
     <section aria-labelledby="genres">
       <h2 id="genres" className="mb-3 text-headline-sm">
         Browse genres
       </h2>
-      {genres.data?.length === 0 ? (
-        <p className="text-body-md text-muted">There are no genres yet.</p>
-      ) : genres.isError ? (
+      {genres.isError ? (
         <ErrorState
           title="Couldn’t load genres"
           message="Check your connection and try again."

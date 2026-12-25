@@ -35,7 +35,7 @@ export function HomePage() {
           </div>
         </div>
         <HomeBanner />
-        <InstallCard />
+        {!!home.data?.length && <InstallCard />}
         {home.isPending ? (
           <HomeSkeleton />
         ) : home.isError ? (
@@ -46,7 +46,7 @@ export function HomePage() {
             onRetry={() => void home.refetch()}
           />
         ) : home.data.length === 0 ? (
-          <EmptyState icon={Disc3} title="No music yet" message="Songs appear here as soon as they are published." />
+          <EmptyState icon={Disc3} title="No music yet" message="Check back soon." />
         ) : (
           home.data.map((section) =>
             section.kind === 'recently_played' ? (

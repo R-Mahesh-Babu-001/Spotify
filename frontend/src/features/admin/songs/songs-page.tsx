@@ -7,6 +7,7 @@ import { Chips } from '@/components/ui/choice';
 import { EmptyState } from '@/components/ui/empty-state';
 import { IconButton } from '@/components/ui/icon-button';
 import {
+  Add,
   AudioFile,
   Ellipsis,
   EyeOff,
@@ -201,7 +202,7 @@ export function SongsPage() {
             }}
           />
         </div>
-        {canEdit && (
+        {canEdit && items.length > 0 && (
           <section aria-label="Change several songs" className={cx(panel, 'space-y-3 p-3')}>
             <div className="flex items-center justify-between">
               <CheckBox
@@ -252,11 +253,21 @@ export function SongsPage() {
             list.length === 0 ? (
               <EmptyState
                 icon={MusicNote}
-                title={q || show !== 'all' ? 'No songs found' : 'No songs yet'}
+                title={q || show !== 'all' ? 'No songs found' : canEdit ? 'Upload your first song' : 'No songs yet'}
                 message={
                   q || show !== 'all'
                     ? 'Try another word or another filter.'
-                    : 'Songs appear here as soon as you upload them.'
+                    : 'Songs appear here as soon as they are uploaded.'
+                }
+                action={
+                  canEdit &&
+                  !q &&
+                  show === 'all' && (
+                    <Link to="/admin/upload" className="flex min-h-touch items-center justify-center gap-2 rounded-full bg-accent px-5 text-label-lg text-on-accent transition active:scale-95 over:opacity-90">
+                      <Add className="size-5" />
+                      Upload song
+                    </Link>
+                  )
                 }
               />
             ) : (

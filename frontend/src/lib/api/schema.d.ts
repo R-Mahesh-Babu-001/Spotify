@@ -1954,6 +1954,11 @@ export interface components {
              * @constant
              */
             status: "ok";
+            /**
+             * Test Data
+             * @default false
+             */
+            test_data: boolean;
         };
         /**
          * HomeSectionOut

@@ -161,3 +161,17 @@ it('invites to create the first playlist', async () => {
   open('/library');
   expect(await screen.findByText('No playlists yet')).toBeVisible();
 });
+
+it('shows one message on every empty page, and no player before a song is played', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  answers['/api/v1/home'] = () => json(200, []);
+  answers['/api/v1/genres'] = () => json(200, []);
+  player.clear();
+  const router = open('/');
+  expect(await screen.findByText('No music yet')).toBeVisible();
+  expect(screen.getByText('Check back soon.')).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Now playing' })).toBeNull();
+  await router.navigate('/search');
+  expect(await screen.findByText('Nothing to search yet')).toBeVisible();
+  expect(screen.queryByText('Browse genres')).toBeNull();
+});

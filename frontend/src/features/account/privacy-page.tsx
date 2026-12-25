@@ -60,7 +60,7 @@ export function PrivacyPage() {
             Logging out removes them too.
           </li>
           <li>The app itself, so that it opens without internet, and whether you closed the suggestion to install it.</li>
-          <li>The volume, which stays. A cookie keeps you logged in.</li>
+          <li>The volume and the version of this saved data, which stay. A cookie keeps you logged in.</li>
         </Section>
         <Section title="How long it is kept">
           <li>

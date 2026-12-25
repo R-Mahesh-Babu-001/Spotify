@@ -1,4 +1,6 @@
-"""Demo catalog: the songs, artists and artwork shown in the Stitch design, with generated audio.
+"""Test catalog: the songs, artists and artwork shown in the Stitch design, with generated audio.
+
+Only for tests. Nothing in `app` imports it, and the image does not contain it.
 
 Stitch credits some songs to real musicians. Here those songs belong to fictional artists.
 """
@@ -36,7 +38,7 @@ from app.services.songs import find_or_create_album, find_or_create_artist, sear
 from app.storage import keys
 from app.storage.client import ObjectStorage
 
-ARTWORK = Path(__file__).resolve().parent.parent / "seed" / "artwork"
+ARTWORK = Path(__file__).resolve().parent / "artwork"
 NAMESPACE = UUID("6f0f7a52-6f1b-4a51-9f0e-0d1f7ad5c3b1")
 DEMO_LISTENER = "demo-listener@lowtide.invalid"
 _WAV_SECONDS = 40
@@ -168,7 +170,7 @@ def generate_audio(settings: Settings, index: int, target: Path) -> None:
     seconds = _WAV_SECONDS + index % 9
     source = f"aevalsrc='{pad}+{pulse}':s=44100:d={seconds}"
     fades = f"afade=in:d=1.5,afade=out:st={seconds - 3}:d=3"
-    subprocess.run(  # noqa: S603 - fixed arguments, no shell
+    subprocess.run(
         [settings.ffmpeg_path, "-v", "error", "-y", "-f", "lavfi", "-i", source]
         + ["-af", fades, "-f", "wav", str(target)],
         check=True,
@@ -313,7 +315,7 @@ class Seeder:
             id=demo_id("user", DEMO_LISTENER),
             email=DEMO_LISTENER,
             display_name="Demo listener",
-            password_hash="!",  # noqa: S106
+            password_hash="!",
             status=UserStatus.blocked,
         )
         await session.execute(listener.on_conflict_do_nothing())

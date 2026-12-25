@@ -97,7 +97,7 @@ async def test_web_app_and_api_share_one_address(site: AsyncClient) -> None:
         assert "<title>Lowtide" in answer.text
         assert answer.headers["Cache-Control"] == "no-cache"
         assert "Content-Security-Policy" in answer.headers
-    assert (await site.get("/health")).json() == {"status": "ok"}
+    assert (await site.get("/health")).json() == {"status": "ok", "test_data": False}
     for missing in ("/api/v1/nope", "/assets/old.js", "/nope.png", "/app-1.js.br"):
         answer = await site.get(missing)
         assert (answer.status_code, answer.json()["code"]) == (404, "not_found"), missing

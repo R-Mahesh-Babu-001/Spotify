@@ -8,9 +8,10 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+import { onlyTestData } from './guard.mjs';
 
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
-if (!/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(base)) throw new Error('Only for a local app.');
+await onlyTestData();
 const { COMPARE_ADMIN_EMAIL: email, COMPARE_ADMIN_PASSWORD: password } = process.env;
 if (!email || !password) throw new Error('Set COMPARE_ADMIN_EMAIL and COMPARE_ADMIN_PASSWORD');
 
@@ -94,7 +95,7 @@ await page.getByLabel('Password', { exact: true }).fill(password);
 await button('Log in').click();
 await page.getByText('Songs played').first().waitFor();
 const playsNow = async () => {
-  const data = page.waitForResponse((response) => response.url().includes('/admin/dashboard') && response.ok());
+  const data = page.waitForResponse((response) => response.url().includes('/api/v1/admin/dashboard') && response.ok());
   await page.goto(`${base}/admin`);
   const body = await (await data).json();
   return { plays: body.songs_played.value, listening: body.listening_ms.value };
@@ -377,7 +378,7 @@ await page.reload();
 const log = page.getByRole('region', { name: 'Activity Log' });
 await log.getByText('invited').first().waitFor();
 await log.getByRole('button', { name: 'Show more' }).click();
-await log.getByText('unblocked').first().waitFor();
+await log.getByText('sent News').first().waitFor(); // On the second page
 const lines = (await log.innerText()).replaceAll(/\s*\n\s*/g, ' ');
 for (const words of ['blocked', 'sent a password reset to', 'deleted', 'hid ', 'published', 'sent News'])
   assert.ok(lines.includes(words), words);

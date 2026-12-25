@@ -56,3 +56,12 @@ def test_migrations_may_not_use_the_pooler(settings: Settings) -> None:
 def test_secrets_are_hidden_when_printed(settings: Settings) -> None:
     assert "local-only-replace" not in repr(settings)
     assert "PASSWORD@" not in repr(settings)
+
+
+def test_test_data_never_reaches_a_real_bucket(settings: Settings) -> None:
+    values = settings.model_dump() | {"allow_test_data": True}
+    allowed = Settings.model_validate(values | {"s3_bucket": "lowtide-test"})
+    assert allowed.allow_test_data
+    for unsafe in ({"s3_bucket": "lowtide-production"}, {"environment": "production"}):
+        with pytest.raises(ValidationError, match="ALLOW_TEST_DATA"):
+            Settings.model_validate(values | unsafe)

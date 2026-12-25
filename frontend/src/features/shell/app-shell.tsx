@@ -6,6 +6,7 @@ import { ToastRegion } from '@/components/ui/toast';
 import { AddToPlaylist } from '@/features/library/add-to-playlist';
 import { MiniPlayer } from '@/features/player/mini-player';
 import { PlayerBar } from '@/features/player/player-bar';
+import { selectTrack, usePlayerStore } from '@/features/player/player-store';
 import { shortcuts, useShortcuts } from '@/features/player/use-shortcuts';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cx } from '@/lib/cx';
@@ -26,6 +27,8 @@ export function AppShell() {
   const isDesk = useMediaQuery('(min-width: 64rem)');
   // The full player takes the whole screen on phones, without navigation.
   const immersive = useLocation().pathname === '/now-playing' && !isDesk;
+  // Without a song there is no player, so nothing needs room for it.
+  const hasPlayer = usePlayerStore((state) => !!selectTrack(state));
   const [helpOpen, setHelpOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -40,8 +43,9 @@ export function AppShell() {
   return (
     <div
       className={cx(
-        'desk:pl-60 desk:[--player-inset:6.5rem]',
-        immersive ? 'bg-stage [--player-inset:1rem]' : '[--player-inset:8.75rem]',
+        'desk:pl-60',
+        hasPlayer ? 'desk:[--player-inset:6.5rem]' : 'desk:[--player-inset:1rem]',
+        immersive ? 'bg-stage [--player-inset:1rem]' : hasPlayer ? '[--player-inset:8.75rem]' : '[--player-inset:4rem]',
       )}
     >
       <a
@@ -56,7 +60,10 @@ export function AppShell() {
         tabIndex={-1}
         className={cx(
           'min-h-dvh outline-none',
-          !immersive && 'pb-[calc(10rem+env(safe-area-inset-bottom))] desk:pb-34',
+          !immersive &&
+            (hasPlayer
+              ? 'pb-[calc(10rem+env(safe-area-inset-bottom))] desk:pb-34'
+              : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] desk:pb-8'),
         )}
       >
         <OfflineBar />

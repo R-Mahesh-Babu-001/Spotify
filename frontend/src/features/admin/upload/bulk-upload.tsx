@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { SelectField, TextField } from '@/components/ui/field';
+import { TextField } from '@/components/ui/field';
 import { FileButton, FileDrop } from '@/components/ui/file-drop';
 import { IconButton } from '@/components/ui/icon-button';
 import { Add, CircleAlert, CircleCheck, Download, RotateCw, Upload, X } from '@/components/ui/icons';
@@ -15,6 +15,7 @@ import { count, formatBytes } from '@/lib/format';
 import { saveFile } from '@/lib/save-file';
 import { panel } from '../admin-page';
 import { check, type Details, emptyDetails, type Problems, toInput, withTags } from '../songs/details';
+import { GenreField } from '../songs/genre-field';
 import { PublishOptions } from '../songs/song-fields';
 import { problemText } from '../use-admin';
 import { useStorage } from './audio-field';
@@ -271,7 +272,6 @@ export function BulkUpload({ active }: { active: boolean }) {
               <BulkItem
                 key={item.id}
                 item={item}
-                genres={genres.data ?? []}
                 onChange={(change) => {
                   update(item.id, ({ details }) => ({
                     details: { ...details, ...change },
@@ -336,13 +336,12 @@ export function BulkUpload({ active }: { active: boolean }) {
 
 type BulkItemProps = {
   item: Item;
-  genres: readonly { id: string; slug: string; name: string }[];
   onChange: (change: Partial<Details>) => void;
   onRemove: () => void;
   onRetry: () => void;
 };
 
-function BulkItem({ item, genres, onChange, onRemove, onRetry }: BulkItemProps) {
+function BulkItem({ item, onChange, onRemove, onRetry }: BulkItemProps) {
   const { details, problems, status, file } = item;
   const editing = status.step === 'review';
   return (
@@ -406,25 +405,14 @@ function BulkItem({ item, genres, onChange, onRemove, onRetry }: BulkItemProps) 
               onChange({ artist: event.target.value });
             }}
           />
-          <SelectField
-            label="Genre"
-            required
+          <GenreField
             background="bar"
             value={details.genre}
             error={problems.genre}
-            onChange={(event) => {
-              onChange({ genre: event.target.value });
+            onChange={(genre) => {
+              onChange({ genre });
             }}
-          >
-            <option value="" disabled>
-              Choose
-            </option>
-            {genres.map((genre) => (
-              <option key={genre.id} value={genre.slug}>
-                {genre.name}
-              </option>
-            ))}
-          </SelectField>
+          />
         </div>
       )}
     </li>

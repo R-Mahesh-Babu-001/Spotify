@@ -53,7 +53,9 @@ class ArtistNeededError(AppError):
 def slugify(name: str) -> str:
     """Letters of every script stay, so a genre with a Tamil name gets a readable address."""
     plain = unicodedata.normalize("NFKC", name).lower()
-    return re.sub(r"[\W_]+", "-", plain).strip("-")[:80] or str(uuid7())
+    # Vowel signs of Indian scripts are marks, which \w leaves out.
+    kept = "".join(c if c.isalnum() or unicodedata.category(c)[0] == "M" else "-" for c in plain)
+    return re.sub(r"-+", "-", kept).strip("-")[:80] or str(uuid7())
 
 
 class CatalogService:

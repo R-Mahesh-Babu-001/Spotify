@@ -31,7 +31,9 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
   answers or storage files. Whatever is stored for a user must be deleted at logout; `npm run e2e:pwa` checks both.
 - `features/pwa`: installing and updates. An update never interrupts music. Icons: `npm run icons:app` from `public/icon.svg`.
 - Icons come from `components/ui/icons.tsx`. Never edit it: add a line to `scripts/icons.mjs` and run `npm run icons`.
-- Shared components take props and never fetch. Show every state of a new one on `/dev/ui` (development only).
+- Shared components take props and never fetch.
+- The app starts empty. No demo or sample content outside `frontend/tests` and `backend/tests`; every screen has its own empty message.
+- When data saved in browsers must be dropped, raise `VERSION` in `lib/old-data.ts`.
 - Do not pass position or display classes to a shared component. Wrap it instead.
 - Use the `over:`, `row-over:` and `dense:` variants from `styles/index.css`. New colors need a test in `tokens.test.ts`.
 - Every screen has loading, empty and error states. Controls are labelled and have a 44px hit area.
@@ -69,15 +71,18 @@ Backend (in `backend/`):
 - `uv run pytest` (needs `TEST_DATABASE_URL` and FFmpeg), or `uv run pytest -m "not integration"`
 - `uv run python -m uvicorn app.main:create_app --factory --port 8000` (reads `.env`)
 - `uv run python -m alembic upgrade head`; new migration: `uv run python -m alembic revision --autogenerate --rev-id 0004 -m "..."`
-- `uv run python -m app.cli check | cors | create-owner | seed | backup | restore` (setup: `docs/SETUP.md`, production: `DEPLOY.md`)
+- `uv run python -m app.cli check | cors | contents | create-owner | backup | restore` (setup: `docs/SETUP.md`, production: `DEPLOY.md`)
 - `uv run python -m app.export_openapi` after any API change, then `npm run api:types` in `frontend/`
+- `.env` holds the test database and bucket, `.env.production` the real ones, used only with `ENV_FILE=.env.production`. Claude uses it only when the owner asks.
 - Avoid `uv run --env-file`: it strips quotes from list settings and the app fails to start.
 
 Frontend (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run dev`
 - `npm run compare` compares the designed pages with Stitch and checks all pages at four widths; `-- search` runs one. It needs `npm run dev`, the seeded API, and
-  `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener, `COMPARE_ADMIN_EMAIL` and `COMPARE_ADMIN_PASSWORD` of an owner (`seed --history-for EMAIL` gives it recent songs).
+  `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener, `COMPARE_ADMIN_EMAIL` and `COMPARE_ADMIN_PASSWORD` of an owner of the test database.
+- `uv run python -m tests.demo --history-for EMAIL [--owner EMAIL]` in `backend` fills the test database for the browser tests. All of them, in `frontend/tests/browser`, stop unless
+  the API says `ALLOW_TEST_DATA=true`. `npm run e2e:empty` checks every page without content.
 - `npm run e2e` walks through the main flows in Edge. Same needs as `compare`; it creates a test account each time.
 - `npm run e2e:pwa` tests the built app offline: `npm run build`, API with `WEB_DIR=../frontend/dist`, then set `BASE_URL`.
 - `npm run e2e:admin` uploads a song, plays it and finds the play in the admin area. Needs the same owner.
-- `npm run screenshots -- dev/ui` captures 360, 768, 1280 and 1600px and checks accessibility. Needs `npm run dev`.
+- `npm run screenshots -- login` captures 360, 768, 1280 and 1600px and checks accessibility. Needs `npm run dev`.
   Look at the images in `frontend/screenshots/` too.

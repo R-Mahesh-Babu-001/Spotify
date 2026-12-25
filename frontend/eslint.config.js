@@ -10,7 +10,7 @@ export default tseslint.config(
   { files: ['public/**/*.js'], languageOptions: { globals: globals.browser } },
   {
     // Runs in Node, with some functions sent to the browser.
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'tests/**/*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

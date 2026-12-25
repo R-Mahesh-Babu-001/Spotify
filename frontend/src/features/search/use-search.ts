@@ -35,9 +35,11 @@ export function useSearch(text: string) {
   });
 }
 
+export const genresKey = ['genres'];
+
 export function useGenres() {
   return useQuery({
-    queryKey: ['genres'],
+    queryKey: genresKey,
     queryFn: async () =>
       (await unwrap(api.GET('/api/v1/genres'))).map((genre) => ({ ...genre, artwork: toArtwork(genre.artwork) })),
   });

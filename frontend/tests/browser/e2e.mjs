@@ -4,9 +4,10 @@
  */
 import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
+import { onlyTestData } from './guard.mjs';
 
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
-if (!/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(base)) throw new Error('Only for a local app.');
+await onlyTestData();
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
 const account = { email: `e2e-${Date.now()}@example.com`, password: 'a-long-test-password' };
 const AUDIO = /\/tracks\/[^/]+\/\d+\.m4a/;
@@ -167,7 +168,7 @@ async function mainFlow() {
   await button('Log out').click();
   await page.getByRole('heading', { name: 'Log in' }).waitFor();
   const left = await page.evaluate(() => Object.entries(localStorage).filter(([, value]) => value !== '[]').map(([key]) => key));
-  assert.deepEqual(left.filter((key) => key !== 'lowtide-volume'), []);
+  assert.deepEqual(left.filter((key) => !['lowtide-volume', 'lowtide-data'].includes(key)), []);
   await page.goto(`${base}/library`);
   await page.getByRole('heading', { name: 'Log in' }).waitFor();
   step('change the name and log out, with nothing left on the device');

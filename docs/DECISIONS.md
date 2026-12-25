@@ -27,10 +27,8 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **On phones** a track is liked from its menu; the heart shows only on liked tracks, to leave room for titles.
 
 ## Interface: shell, player and first screens
-- **Demo catalog:** `npm run dev` opens the listener app on a fictional library with music generated in the
-  browser (`src/dev/demo-*.ts`). Production builds leave it out and still open the status page.
 - **One seam for the backend:** screens read music only through the `Catalog` interface in `lib/catalog.ts`.
-  The API client will implement it, and `src/dev/demo-app.tsx` shows how it is connected.
+  The API client will implement it.
 - **Cover tint** is mixed into the theme's surface at a fixed strength, so text contrast does not depend on the cover.
 - **Artist pages** do not exist yet, so "Go to artist" searches for the artist.
 - **Not built yet:** saving the queue across a refresh, preloading, sleep timer, quality, downloads, adding to
@@ -64,7 +62,7 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 
 ## Frontend foundation
 - **Dark only.** Stitch has no light theme, so the theme switch and the light colors are gone.
-- **The demo catalog is gone.** The app always uses the API; `seed` fills a development database.
+- **The demo catalog is gone.** The app always uses the API.
 - **Icons are SVG paths** from Google's Material Symbols, not the icon font: no 3 MB font and no flash of icon names.
 - **No desktop design exists in Stitch.** From 1024px the app uses Stitch's colors, type and cards with a 240px sidebar,
   a 104px player bar, three shortcuts per row and 176px cards. This layout is a proposal until the owner approves it.
@@ -131,3 +129,15 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **`POST /auth/refresh` answers 204** when nobody is logged in, because every new visitor asks.
 - **`glob` is pinned newer** than `workbox-build` asks for, because the older ones have known weaknesses. Only used to build.
 - **Backups** leave out logins, reset links and rate limits. Restoring works only into an empty database.
+
+## Starting empty
+- **No demo content.** The songs and artwork of the Stitch design are test data in `backend/tests/demo`. They can only be
+  loaded where `ALLOW_TEST_DATA` is on, which needs a bucket with "test" in its name.
+- **The four Home sections** come from migration 0004. Sections without songs are not shown.
+- **Artists and albums** are created from the name typed in the upload form, which says when a name is new. A genre has its
+  own small field there, because a typing mistake would show up in Search for everybody.
+- **Old browser data** is removed once, by the version number in `lib/old-data.ts`. Volume, download limit and a closed
+  install suggestion stay. Listeners stay logged in if their account still exists.
+- **Install pictures** in the manifest are gone, because they showed demo artwork. Browsers show a simpler install window.
+- **The player** is hidden until a song is played or a queue is restored.
+- **Two settings files:** `.env` for tests, `.env.production` for real data, so that nothing uses real data by accident.

@@ -5,6 +5,8 @@ from pydantic import BaseModel
 
 class HealthReport(BaseModel):
     status: Literal["ok"] = "ok"
+    test_data: bool = False
+    """The browser tests stop unless this is true."""
 
 
 class DependencyStatus(BaseModel):

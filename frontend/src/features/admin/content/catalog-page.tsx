@@ -145,9 +145,9 @@ function Catalog({ kind }: { kind: Kind }) {
             list.length === 0 ? (
               <EmptyState
                 icon={Disc3}
-                title={`No ${kind.value} found`}
+                title={`No ${kind.value} ${q ? 'found' : 'yet'}`}
                 message={
-                  q ? 'Try another word.' : `Add the first ${kind.one}, or upload a song: its ${kind.one} is added too.`
+                  q ? 'Try another word.' : `Add the first ${kind.one} here, or in the form when you upload a song.`
                 }
               />
             ) : (

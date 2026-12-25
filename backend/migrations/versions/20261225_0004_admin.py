@@ -119,7 +119,7 @@ def upgrade() -> None:
         ["id"],
         ondelete="CASCADE",
     )
-    # Home would stay empty on a new database, because the demo seed never runs in production.
+    # The sections of Home hold no content, only titles and their order.
     op.execute(
         """
         INSERT INTO home_sections (id, kind, title, position, is_enabled)

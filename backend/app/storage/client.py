@@ -152,6 +152,15 @@ class ObjectStorage:
         """Deleting a file that does not exist is not an error."""
         await self._s3.delete_object(Bucket=self._bucket, Key=key)
 
+    async def totals(self) -> tuple[int, int]:
+        """The number of files in the bucket, and their size in bytes."""
+        files = size = 0
+        async for page in self._s3.get_paginator("list_objects_v2").paginate(Bucket=self._bucket):
+            for item in page.get("Contents", []):
+                files += 1
+                size += item.get("Size", 0)
+        return files, size
+
     async def prepare_bucket(self, origins: list[str]) -> None:
         """Create a bucket and its CORS rules on local storage. R2 is set up in its dashboard."""
         try:

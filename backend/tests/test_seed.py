@@ -4,10 +4,10 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app import seed
 from app.core.config import Settings
 from app.models import Role
 from tests.conftest import LoginAs
+from tests.demo import seed
 
 pytestmark = pytest.mark.integration
 

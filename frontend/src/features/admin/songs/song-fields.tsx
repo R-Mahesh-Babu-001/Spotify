@@ -1,20 +1,32 @@
 import { useQuery } from '@tanstack/react-query';
-import { type ReactNode, useId } from 'react';
-import { SelectField, TextArea, TextField } from '@/components/ui/field';
+import { type ComponentProps, type ReactNode, useId } from 'react';
+import { TextArea, TextField } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
-import { useDebounced, useGenres } from '@/features/search/use-search';
+import { useDebounced } from '@/features/search/use-search';
 import { api, unwrap } from '@/lib/api/client';
 import { cx } from '@/lib/cx';
 import { nowInput } from '@/lib/dates';
 import { panel } from '../admin-page';
 import { type Details, moodNames, type Problems, type PublishMode } from './details';
+import { GenreField } from './genre-field';
 
 type Change = (change: Partial<Details>) => void;
 type FieldsProps = { value: Details; onChange: Change; problems: Problems };
 
-/** Names that already exist, so that one artist is not written in two ways. */
-function Suggestions({ id, kind, text }: { id: string; kind: 'artists' | 'albums'; text: string }) {
-  const q = useDebounced(text.trim(), 300);
+/** Offers names that already exist, so that one artist is not written in two ways, and says when a name is new. */
+function NameField({
+  kind,
+  value,
+  onChange,
+  ...field
+}: Pick<ComponentProps<typeof TextField>, 'label' | 'required' | 'size' | 'placeholder' | 'error'> & {
+  kind: 'artists' | 'albums';
+  value: string;
+  onChange: (name: string) => void;
+}) {
+  const id = useId();
+  const typed = value.trim();
+  const q = useDebounced(typed, 300);
   const { data } = useQuery({
     queryKey: ['admin', 'catalog', kind, 'suggest', q],
     enabled: q.length > 0,
@@ -25,18 +37,31 @@ function Suggestions({ id, kind, text }: { id: string; kind: 'artists' | 'albums
         }),
       ),
   });
+  const isNew =
+    typed !== '' && typed === q && data?.items.every((item) => item.name.toLowerCase() !== typed.toLowerCase());
   return (
-    <datalist id={id}>
-      {data?.items.map((item) => (
-        <option key={item.id} value={item.name} />
-      ))}
-    </datalist>
+    <>
+      <TextField
+        {...field}
+        maxLength={200}
+        autoComplete="off"
+        list={id}
+        value={value}
+        hint={isNew ? `New ${kind === 'artists' ? 'artist' : 'album'}, added with this song` : undefined}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+      />
+      <datalist id={id}>
+        {data?.items.map((item) => (
+          <option key={item.id} value={item.name} />
+        ))}
+      </datalist>
+    </>
   );
 }
 
 export function SongFields({ value, onChange, problems }: FieldsProps) {
-  const lists = useId();
-  const genres = useGenres();
   const moods = [...new Set([...moodNames, ...value.moods])];
   return (
     <>
@@ -46,7 +71,7 @@ export function SongFields({ value, onChange, problems }: FieldsProps) {
           label="Song title"
           required
           size="lg"
-          placeholder="e.g. Midnight Pulse"
+          placeholder="Enter the song title"
           maxLength={200}
           value={value.title}
           error={problems.title}
@@ -54,57 +79,42 @@ export function SongFields({ value, onChange, problems }: FieldsProps) {
             onChange({ title: event.target.value });
           }}
         />
-        <TextField
+        <NameField
+          kind="artists"
           label="Artist"
           required
           size="lg"
-          placeholder="e.g. Kaelen Vance"
-          maxLength={200}
-          autoComplete="off"
-          list={`${lists}-artists`}
+          placeholder="Enter the artist name"
           value={value.artist}
           error={problems.artist}
-          onChange={(event) => {
-            onChange({ artist: event.target.value });
+          onChange={(artist) => {
+            onChange({ artist });
           }}
         />
-        <Suggestions id={`${lists}-artists`} kind="artists" text={value.artist} />
-        <SelectField
-          label="Genre"
-          required
+        <GenreField
           size="lg"
           value={value.genre}
           error={problems.genre}
-          hint={genres.data?.length === 0 ? 'Add a genre first, under More, Albums & Genres.' : undefined}
-          onChange={(event) => {
-            onChange({ genre: event.target.value });
+          onChange={(genre) => {
+            onChange({ genre });
           }}
-        >
-          <option value="" disabled>
-            Select primary genre
-          </option>
-          {genres.data?.map((genre) => (
-            <option key={genre.id} value={genre.slug}>
-              {genre.name}
-            </option>
-          ))}
-        </SelectField>
+        />
       </section>
 
       <section aria-label="Optional metadata" className="space-y-4 border-t border-raised pt-2">
         <h2 className="text-title-sm">Optional Metadata</h2>
         <div className="grid grid-cols-2 gap-3">
-          <TextField
-            label="Album"
-            placeholder="Album title"
-            maxLength={200}
-            autoComplete="off"
-            list={`${lists}-albums`}
-            value={value.album}
-            onChange={(event) => {
-              onChange({ album: event.target.value });
-            }}
-          />
+          <div>
+            <NameField
+              kind="albums"
+              label="Album"
+              placeholder="Album title"
+              value={value.album}
+              onChange={(album) => {
+                onChange({ album });
+              }}
+            />
+          </div>
           <TextField
             label="Language"
             placeholder="English"
@@ -115,7 +125,6 @@ export function SongFields({ value, onChange, problems }: FieldsProps) {
             }}
           />
         </div>
-        <Suggestions id={`${lists}-albums`} kind="albums" text={value.album} />
         <TextField
           label="Featured artists"
           placeholder="Separate multiple artists with commas"

@@ -38,7 +38,7 @@ export function imageProblem(file: File, maxBytes = MAX_IMAGE_BYTES): string | n
   return file.size > maxBytes ? `This picture is larger than ${String(maxBytes / 1_000_000)} MB.` : null;
 }
 
-/** "03 - Midnight Pulse.flac" → "Midnight Pulse", for files without tags. */
+/** "03 - My song.flac" → "My song", for files without tags. */
 export function titleFromName(name: string): string {
   const base = name.replace(/\.[^.]+$/, '');
   return (

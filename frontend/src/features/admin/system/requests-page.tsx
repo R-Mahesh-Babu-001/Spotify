@@ -76,8 +76,8 @@ export function RequestsPage() {
             items.length === 0 ? (
               <div className={cx(panel, 'flex flex-col items-center p-6 text-center')}>
                 <Inbox className="mb-2 size-6 text-muted" />
-                <p className="text-title-sm">No items found</p>
-                <p className="mt-1 text-body-sm text-muted">There are no entries matching this filter.</p>
+                <p className="text-title-sm">{filter === 'all' ? 'Nothing here yet' : 'No items found'}</p>
+                <p className="mt-1 text-body-sm text-muted">{filter === 'all' ? 'What listeners send appears here.' : 'There are no entries matching this filter.'}</p>
               </div>
             ) : (
               <>

@@ -39,11 +39,13 @@ describe('CSV', () => {
     ]);
   });
 
-  it('understands its own template', () => {
-    const [row] = parseCsv(csvTemplate);
+  it('has a template with every column, and no example that could be uploaded by mistake', () => {
+    expect(parseCsv(csvTemplate)).toEqual([]);
+    const line = 'my-song.flac,Low Tide,Nadia Vance,Electronic,,English,,"Nocturnal, Chill",2026-12-25,no,,';
+    const [row] = parseCsv(csvTemplate + line);
     expect(row && fromCsvRow(row, genres)).toEqual({
-      title: 'Midnight Pulse',
-      artist: 'Kaelen Vance',
+      title: 'Low Tide',
+      artist: 'Nadia Vance',
       genre: 'electronic',
       language: 'English',
       moods: ['Nocturnal', 'Chill'],

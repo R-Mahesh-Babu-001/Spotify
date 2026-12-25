@@ -278,7 +278,7 @@ function Misses({ misses }: { misses: Analytics['search_misses'] }) {
       note="Catalog gaps to prioritize"
       end={<SearchX className="size-5 text-accent" />}
     >
-      {misses.length === 0 && <Nothing>Every search in this period found something.</Nothing>}
+      {misses.length === 0 && <Nothing>No search came up empty in this period.</Nothing>}
       <ul className="flex flex-wrap gap-2">
         {misses.map((miss, index) => (
           <li key={miss.term} className="flex max-w-full items-center gap-2 rounded-full bg-raised px-3 py-1.5">

@@ -5,9 +5,10 @@
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
 import { chromium } from '@playwright/test';
+import { onlyTestData } from './guard.mjs';
 
 const target = new URL(process.env.BASE_URL ?? 'http://localhost:8000');
-if (!['localhost', '127.0.0.1'].includes(target.hostname)) throw new Error('Only for a local app.');
+await onlyTestData(target.origin);
 const account = { email: `pwa-${Date.now()}@example.com`, password: 'a-long-test-password' };
 const step = (text) => console.log(`ok  ${text}`);
 
@@ -72,7 +73,7 @@ async function installing() {
   // Private windows, which tests use, can never install apps.
   assert.deepEqual(installabilityErrors.map(({ errorId }) => errorId).filter((id) => id !== 'in-incognito'), []);
   const manifest = await (await page.request.get(`${base}/manifest.webmanifest`)).json();
-  for (const { src, sizes } of [...manifest.icons, ...manifest.screenshots]) {
+  for (const { src, sizes } of manifest.icons) {
     const real = await page.evaluate(async (address) => {
       const image = await createImageBitmap(await (await fetch(address)).blob());
       return `${image.width}x${image.height}`;
@@ -193,7 +194,7 @@ async function leaving() {
     return { songs: await count('songs'), audio: await count('audio'), keys: Object.keys(localStorage) };
   });
   assert.deepEqual([left.songs, left.audio], [0, 0]);
-  assert.deepEqual(left.keys.filter((key) => !['lowtide-volume', 'lowtide-install-hidden'].includes(key)), []);
+  assert.deepEqual(left.keys.filter((key) => !['lowtide-volume', 'lowtide-install-hidden', 'lowtide-data'].includes(key)), []);
   await goOffline(true);
   await page.goto(`${base}/`);
   await page.getByRole('heading', { name: /You’re offline|isn’t answering/ }).waitFor();

@@ -158,7 +158,7 @@
   }
 }
 
-/* Hover styles for devices that can hover. [data-force] lets /dev/ui show the state. */
+/* Hover styles for devices that can hover. [data-force] shows the state without a pointer. */
 @custom-variant over {
   @media (hover: hover) {
     &:hover {

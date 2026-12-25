@@ -16,8 +16,8 @@ def get_readiness_service(request: Request) -> ReadinessService:
 
 
 @router.get("/health", operation_id="getHealth")
-async def health() -> HealthReport:
-    return HealthReport()
+async def health(request: Request) -> HealthReport:
+    return HealthReport(test_data=request.app.state.settings.allow_test_data)
 
 
 @router.get("/ready", operation_id="getReadiness", responses={503: {"model": ReadinessReport}})
