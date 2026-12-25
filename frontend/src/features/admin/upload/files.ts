@@ -1,7 +1,7 @@
 import type { Schemas } from '../use-admin';
 
 type AudioType = Schemas['AudioUpload']['content_type'];
-export type ImageType = Schemas['ImageUpload']['content_type'];
+type ImageType = Schemas['ImageUpload']['content_type'];
 
 /* By file name: browsers do not agree on the types of audio files. The server looks at the content. */
 const audioTypes: Record<string, AudioType> = {
@@ -12,7 +12,7 @@ const audioTypes: Record<string, AudioType> = {
 };
 export const AUDIO_ACCEPT = '.mp3,.wav,.flac,.m4a';
 export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
-export const MAX_IMAGE_BYTES = 15_000_000;
+const MAX_IMAGE_BYTES = 15_000_000;
 
 const imageTypes: readonly string[] = IMAGE_ACCEPT.split(',');
 const isImageType = (type: string): type is ImageType => imageTypes.includes(type);

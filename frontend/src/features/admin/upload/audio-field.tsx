@@ -85,7 +85,7 @@ const BARS = 20;
 const flat: number[] = Array.from({ length: BARS }, () => 0.3);
 
 /** Plays the file from this device, before it is sent anywhere. */
-export function AudioPreview({ file, onRemove, disabled }: { file: File; onRemove: () => void; disabled?: boolean }) {
+function AudioPreview({ file, onRemove, disabled }: { file: File; onRemove: () => void; disabled?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   const url = useObjectUrl(file);
   const [playing, setPlaying] = useState(false);

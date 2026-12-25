@@ -7,7 +7,7 @@ import type { components } from '@/lib/api/schema';
 
 type Section = components['schemas']['HomeSectionOut'];
 
-export type HomeCard = {
+type HomeCard = {
   id: string;
   title: string;
   subtitle: string;

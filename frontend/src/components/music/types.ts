@@ -5,7 +5,7 @@ export type ArtworkSource = {
   srcSet?: string;
 };
 
-export type NamedRef = { id: string; name: string };
+type NamedRef = { id: string; name: string };
 
 export type TrackSummary = {
   id: string;

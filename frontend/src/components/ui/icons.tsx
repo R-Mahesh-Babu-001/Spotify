@@ -4,7 +4,7 @@
  */
 import type { ComponentType } from 'react';
 
-export type IconProps = { className?: string; filled?: boolean };
+type IconProps = { className?: string; filled?: boolean };
 export type IconType = ComponentType<IconProps>;
 
 /** Decoration only: the control around it carries the label. */

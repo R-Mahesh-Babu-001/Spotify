@@ -11,7 +11,7 @@ const tones = {
   quiet: 'bg-bar text-muted',
   danger: 'bg-error-fill/40 text-error',
 };
-export type BadgeTone = keyof typeof tones;
+type BadgeTone = keyof typeof tones;
 
 type BadgeProps = {
   tone: BadgeTone;

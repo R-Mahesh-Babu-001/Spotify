@@ -29,7 +29,7 @@ export function ToastRegion() {
   );
 }
 
-export function Toast({ toast }: { toast: ToastItem }) {
+function Toast({ toast }: { toast: ToastItem }) {
   const dismiss = useToastStore((state) => state.dismiss);
   const [paused, setPaused] = useState(false);
   const { id, message, action, tone = 'default', lasting = false } = toast;

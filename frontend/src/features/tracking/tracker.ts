@@ -3,7 +3,7 @@ import type { ListenObserver } from '@/features/player/player-engine';
 import type { PlaySource } from '@/features/player/player-store';
 
 /** One listen to one song. It is sent again as it grows; the server keeps the highest value. */
-export type Listen = {
+type Listen = {
   id: string;
   song_id: string;
   app_session_id: string;
@@ -14,14 +14,14 @@ export type Listen = {
   source: string | null;
 };
 
-export type Visit = { id: string; startedAt: number; activeMs: number; lastActiveAt: number };
+type Visit = { id: string; startedAt: number; activeMs: number; lastActiveAt: number };
 
 export type EventsBody = {
   sent_at: string;
   app_session: { id: string; device_type: DeviceType; started_at: string; active_ms: number } | null;
   plays: Listen[];
 };
-export type DeviceType = 'android' | 'ios' | 'web';
+type DeviceType = 'android' | 'ios' | 'web';
 /** `rejected` means that sending it again will never work. */
 export type SendResult = 'sent' | 'failed' | 'rejected';
 type Send = (body: EventsBody, options: { keepalive: boolean }) => Promise<SendResult>;

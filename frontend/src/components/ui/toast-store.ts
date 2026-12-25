@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type ToastInput = {
+type ToastInput = {
   message: string;
   tone?: 'default' | 'error';
   /** For example Undo. Running it also closes the toast. */

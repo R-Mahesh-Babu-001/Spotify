@@ -16,7 +16,7 @@ type LyricsViewProps = {
 
 const RESUME_FOLLOWING_MS = 4_000;
 
-export function activeLineIndex(lines: readonly LyricLine[], positionMs: number): number {
+function activeLineIndex(lines: readonly LyricLine[], positionMs: number): number {
   return lines.findLastIndex((line) => line.timeMs !== null && line.timeMs <= positionMs);
 }
 

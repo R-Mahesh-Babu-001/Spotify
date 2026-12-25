@@ -2,7 +2,7 @@ import createClient from 'openapi-fetch';
 import type { components, paths } from './schema';
 import { getAccessToken, refreshSession, useSession } from './session';
 
-export type Problem = components['schemas']['Problem'];
+type Problem = components['schemas']['Problem'];
 
 function withToken(request: Request): Request {
   const token = getAccessToken();

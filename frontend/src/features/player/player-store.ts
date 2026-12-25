@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { PlaybackStatus, TrackSummary } from '@/components/music/types';
 
-export type SourceKind =
+type SourceKind =
   | 'playlist'
   | 'album'
   | 'artist'
@@ -23,7 +23,7 @@ export type StreamLink = {
 };
 
 /** Why nothing is heard although the listener pressed play. */
-export type PlayerNotice = 'offline' | 'slow' | null;
+type PlayerNotice = 'offline' | 'slow' | null;
 
 export type QueueEntry = { entryId: string; track: TrackSummary };
 export type RepeatMode = 'off' | 'all' | 'one';

@@ -22,7 +22,7 @@ export class UploadError extends Error {
 }
 
 /** Sends a file straight to storage. XMLHttpRequest, because fetch can't report progress. */
-export function putFile(
+function putFile(
   target: Target,
   file: Blob,
   onProgress: (sent: number) => void,

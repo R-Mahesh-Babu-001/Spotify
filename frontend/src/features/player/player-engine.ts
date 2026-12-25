@@ -13,7 +13,7 @@ import {
 /** Thrown by `loadStream` when a song is gone for good, so trying again is pointless. */
 export class SongUnavailableError extends Error {}
 
-export type EngineServices = {
+type EngineServices = {
   loadStream: (trackId: string) => Promise<StreamLink>;
   /** Fresh details of these songs. Songs that no longer exist are left out. */
   lookup: (trackIds: string[]) => Promise<TrackSummary[]>;

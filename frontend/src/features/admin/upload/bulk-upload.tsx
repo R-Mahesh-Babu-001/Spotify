@@ -24,7 +24,7 @@ import { Footer, footerButton } from './footer';
 import { isCancelled, Transfer } from './send';
 import { failure, isAtRisk } from './use-transfer';
 
-export const MAX_FILES = 25;
+const MAX_FILES = 25;
 const AT_ONCE = 2;
 
 type Status =
