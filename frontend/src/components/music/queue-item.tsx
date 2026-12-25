@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, X } from 'lucide-react';
+import { GripVertical, X } from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { IconButton } from '../ui/icon-button';
 import { Artwork } from './artwork';
@@ -41,7 +41,7 @@ export function QueueItem({ entryId, track, status = 'idle', onPlay, onRemove }:
         aria-label={`Move ${track.title}`}
         className="grid h-touch w-8 shrink-0 cursor-grab touch-none place-items-center rounded-art text-muted active:cursor-grabbing over:text-ink"
       >
-        <GripVertical aria-hidden="true" className="size-4" />
+        <GripVertical className="size-4" />
       </button>
       <button
         type="button"
@@ -59,8 +59,8 @@ export function QueueItem({ entryId, track, status = 'idle', onPlay, onRemove }:
         </span>
         <span className="min-w-0">
           <span className="sr-only">Play </span>
-          <span className="block truncate text-sm font-semibold">{track.title}</span>
-          <span className="block truncate text-sm text-muted">{artists}</span>
+          <span className="block truncate text-body-md font-semibold">{track.title}</span>
+          <span className="block truncate text-body-md text-muted">{artists}</span>
         </span>
       </button>
       {onRemove && (

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { X } from '@/components/ui/icons';
 import { Dialog as Radix } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { IconButton } from './icon-button';
@@ -35,7 +35,7 @@ export function Dialog({ open, onOpenChange, title, description, children, actio
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1 pt-1">
-                <Radix.Title className="text-lg font-semibold">{title}</Radix.Title>
+                <Radix.Title className="text-headline-sm font-semibold">{title}</Radix.Title>
                 {description && (
                   <Radix.Description className="text-muted">{description}</Radix.Description>
                 )}

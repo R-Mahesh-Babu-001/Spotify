@@ -14,7 +14,7 @@ export function Tabs({ label, tabs, defaultValue, className }: TabsProps) {
             key={tab.value}
             value={tab.value}
             disabled={tab.disabled ?? false}
-            className="min-h-touch shrink-0 rounded-t-art border-b-2 px-2 border-transparent text-sm font-semibold text-muted transition -outline-offset-2 disabled:opacity-45 data-[state=active]:border-ink data-[state=active]:text-ink over:text-ink dense:min-h-10"
+            className="min-h-touch shrink-0 rounded-t-art border-b-2 px-2 border-transparent text-body-md font-semibold text-muted transition -outline-offset-2 disabled:opacity-45 data-[state=active]:border-ink data-[state=active]:text-ink over:text-ink dense:min-h-10"
           >
             {tab.label}
           </Radix.Trigger>

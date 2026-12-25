@@ -1,4 +1,4 @@
-import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff } from '@/components/ui/icons';
 import { type ComponentProps, useId, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { IconButton } from './icon-button';
@@ -18,7 +18,7 @@ export function Input({ label, hint, error, type = 'text', className, ...props }
 
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-sm font-semibold">
+      <label htmlFor={id} className="text-title-sm">
         {label}
       </label>
       <div className="relative">
@@ -28,7 +28,7 @@ export function Input({ label, hint, error, type = 'text', className, ...props }
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
           className={cx(
-            'h-12 w-full rounded-panel border bg-surface px-3 text-base transition placeholder:text-muted disabled:opacity-45 dense:h-10 dense:text-sm',
+            'h-12 w-full rounded-panel border bg-surface px-3.5 text-body-lg transition placeholder:text-muted disabled:opacity-45',
             isPassword && 'pr-12',
             error ? 'border-error' : 'border-control over:border-ink',
           )}
@@ -50,9 +50,9 @@ export function Input({ label, hint, error, type = 'text', className, ...props }
       {note && (
         <p
           id={`${id}-note`}
-          className={cx('flex items-start gap-1.5 text-sm', error ? 'text-error' : 'text-muted')}
+          className={cx('flex items-start gap-1.5 text-body-md', error ? 'text-error' : 'text-muted')}
         >
-          {error && <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
+          {error && <CircleAlert className="mt-0.5 size-4 shrink-0" />}
           {note}
         </p>
       )}

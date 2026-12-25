@@ -1,14 +1,14 @@
-import { LoaderCircle, type LucideIcon } from 'lucide-react';
+import { LoaderCircle, type IconType } from '@/components/ui/icons';
 import type { ComponentProps } from 'react';
 import { cx } from '@/lib/cx';
 import { Tooltip } from './tooltip';
 
 type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label' | 'className'> & {
-  icon: LucideIcon;
+  icon: IconType;
   /** Read by screen readers and shown as the tooltip. */
   label: string;
   shortcut?: string;
-  variant?: 'quiet' | 'raised' | 'primary';
+  variant?: 'quiet' | 'plain' | 'raised' | 'primary';
   size?: 'md' | 'lg';
   /** For toggles such as like or shuffle. Leave out for plain actions. */
   pressed?: boolean;
@@ -20,9 +20,10 @@ type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label' 
 };
 
 const variants = {
-  quiet: 'text-muted over:bg-raised over:text-ink aria-pressed:text-ink',
-  raised: 'bg-raised text-ink over:ring-1 over:ring-control',
-  primary: 'bg-accent text-on-accent over:bg-accent-strong',
+  quiet: 'text-muted over:bg-raised over:text-ink aria-pressed:text-accent',
+  plain: 'text-ink over:bg-highest',
+  raised: 'bg-surface text-ink over:bg-raised',
+  primary: 'bg-accent text-on-accent over:opacity-90',
 };
 
 export function IconButton({
@@ -52,17 +53,16 @@ export function IconButton({
           if (!loading) onClick?.(event);
         }}
         className={cx(
-          'relative inline-flex shrink-0 items-center justify-center rounded-panel transition active:scale-95 disabled:opacity-45 disabled:active:scale-100',
-          size === 'lg' ? 'size-14' : 'size-touch dense:size-9',
+          'relative inline-flex shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-45 disabled:active:scale-100',
+          size === 'lg' ? 'size-16' : 'size-touch',
           variants[variant],
           className,
         )}
         {...props}
       >
         <Icon
-          aria-hidden="true"
-          className={cx(size === 'lg' ? 'size-6' : 'size-5', loading && 'animate-spin')}
-          fill={filled && !loading ? 'currentColor' : 'none'}
+          className={cx(size === 'lg' ? 'size-8' : 'size-6', loading && 'animate-spin')}
+          filled={filled && !loading}
         />
         {/* A toggle that is on gets a dot, so its state does not rely on color alone. */}
         {pressed && !filled && (

@@ -1,19 +1,19 @@
-import { LoaderCircle, type LucideIcon } from 'lucide-react';
+import { LoaderCircle, type IconType } from '@/components/ui/icons';
 import type { ComponentProps } from 'react';
 import { cx } from '@/lib/cx';
 
 type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent over:bg-accent-strong',
-  secondary: 'bg-raised text-ink over:ring-1 over:ring-control',
+  primary: 'bg-accent text-on-accent over:opacity-90',
+  secondary: 'bg-bar text-ink ring-1 ring-raised over:bg-raised',
   quiet: 'text-ink over:bg-raised',
-  danger: 'text-error ring-1 ring-error over:bg-raised',
+  danger: 'text-error ring-1 ring-error/40 over:bg-raised',
 };
 
 type ButtonProps = ComponentProps<'button'> & {
   variant?: Variant;
-  icon?: LucideIcon;
+  icon?: IconType;
   /** Shows a spinner and ignores clicks, but keeps keyboard focus. */
   loading?: boolean;
 };
@@ -38,16 +38,16 @@ export function Button({
         else onClick?.(event);
       }}
       className={cx(
-        'inline-flex min-h-touch items-center justify-center gap-2 rounded-panel px-5 whitespace-nowrap text-sm font-semibold transition active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100 aria-disabled:cursor-progress dense:min-h-10 dense:px-4',
+        'inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-5 whitespace-nowrap text-label-lg transition active:scale-95 disabled:opacity-45 disabled:active:scale-100 aria-disabled:cursor-progress ',
         variants[variant],
         className,
       )}
       {...props}
     >
       {loading ? (
-        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+        <LoaderCircle className="size-5 animate-spin" />
       ) : (
-        Icon && <Icon aria-hidden="true" className="size-4" />
+        Icon && <Icon className="size-5" />
       )}
       {children}
     </button>

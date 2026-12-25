@@ -42,7 +42,7 @@ const tracks = ['a', 'b', 'c', 'd'].map(
 );
 
 const initial = usePlayerStore.getState();
-const load = vi.fn((id: string) => Promise.resolve({ url: `blob:${id}`, peaks: null, lyrics: [] }));
+const load = vi.fn((id: string) => Promise.resolve({ url: `blob:${id}`, expiresAt: Date.now() + 3_600_000, lyrics: [] }));
 let audio: FakeAudio;
 let engine: PlayerEngine;
 
@@ -102,7 +102,7 @@ it('ignores a slow answer for a track that was skipped', async () => {
     (id) =>
       new Promise((resolve) => {
         answer = () => {
-          resolve({ url: `blob:${id}`, peaks: null, lyrics: [] });
+          resolve({ url: `blob:${id}`, expiresAt: Date.now() + 3_600_000, lyrics: [] });
         };
       }),
   );
@@ -167,4 +167,27 @@ it('offers to try again when a song cannot be loaded', async () => {
   engine.play();
   await settle();
   expect(audio.src).toBe('blob:a');
+});
+
+it('gets a new address when the old one has expired, at the same position', async () => {
+  engine.playTracks(tracks, 0);
+  await settle();
+  engine.pause();
+  usePlayerStore.setState({
+    positionMs: 40_000,
+    details: { url: 'blob:a', expiresAt: Date.now() - 1, lyrics: [] },
+  });
+  load.mockClear();
+  engine.play();
+  expect(load).toHaveBeenCalledOnce();
+  await settle();
+  expect(audio.currentTime).toBe(40);
+});
+
+it('forgets everything at logout', async () => {
+  engine.playTracks(tracks, 0);
+  await settle();
+  engine.clear();
+  expect(state()).toMatchObject({ queue: [], status: 'idle', positionMs: 0, details: null });
+  expect(audio.src).toBeNull();
 });

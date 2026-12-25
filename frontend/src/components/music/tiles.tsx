@@ -1,4 +1,4 @@
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play } from '@/components/ui/icons';
 import { Link } from 'react-router';
 import { cx } from '@/lib/cx';
 import { Artwork } from './artwork';
@@ -19,10 +19,10 @@ function TilePlayButton({ name, playing = false, onTogglePlay }: PlayProps & { n
         'absolute right-2 bottom-2 grid size-touch place-items-center rounded-panel transition',
         playing
           ? 'bg-accent text-on-accent'
-          : 'bg-scrim text-on-scrim dense:opacity-0 dense:row-over:opacity-100',
+          : 'bg-scrim text-ink dense:opacity-0 dense:row-over:opacity-100',
       )}
     >
-      <Icon aria-hidden="true" className="size-5" fill="currentColor" strokeWidth={1} />
+      <Icon className="size-5" filled />
     </button>
   );
 }
@@ -30,8 +30,8 @@ function TilePlayButton({ name, playing = false, onTogglePlay }: PlayProps & { n
 function TileText({ title, detail }: { title: string; detail: string }) {
   return (
     <span className="block pt-2">
-      <span className="line-clamp-2 font-semibold row-over:underline break-words dense:text-sm">{title}</span>
-      <span className="block truncate text-sm text-muted">{detail}</span>
+      <span className="line-clamp-2 font-semibold row-over:underline break-words dense:text-body-md">{title}</span>
+      <span className="block truncate text-body-md text-muted">{detail}</span>
     </span>
   );
 }

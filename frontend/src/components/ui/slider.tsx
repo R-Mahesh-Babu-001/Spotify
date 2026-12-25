@@ -13,7 +13,7 @@ type SliderProps = {
   className?: string;
 };
 
-/** For settings such as volume. Playback position uses Waveform instead. */
+/** For volume and playback position. */
 export function Slider({
   label,
   value,
@@ -29,14 +29,14 @@ export function Slider({
   return (
     <span
       className={cx(
-        'relative flex h-touch items-center dense:h-9',
+        'relative flex h-touch items-center',
         disabled && 'opacity-45',
         className,
       )}
     >
-      <span aria-hidden="true" className="absolute inset-x-0 h-1 rounded-full bg-control/50">
+      <span aria-hidden="true" className="absolute inset-x-0 h-1 rounded-full bg-raised">
         <span
-          className="block h-full rounded-full bg-ink"
+          className="block h-full rounded-full bg-accent"
           style={{ width: `${String(percent)}%` }}
         />
       </span>

@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import type { PlaybackStatus, TrackSummary } from '@/components/music/types';
-import type { TrackDetails } from '@/lib/catalog';
+
+export type TrackDetails = {
+  /** A signed address that stops working at `expiresAt` (milliseconds since 1970). */
+  url: string;
+  expiresAt: number;
+  lyrics: readonly { timeMs: number | null; text: string }[];
+};
 
 export type QueueEntry = { entryId: string; track: TrackSummary };
 export type RepeatMode = 'off' | 'all' | 'one';

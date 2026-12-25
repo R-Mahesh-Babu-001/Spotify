@@ -94,14 +94,6 @@ export const tracks = {
   telugu: track('10', 'వెన్నెల రాత్రి', 'సిరి వర్మ', 'తొలి వెలుగు', 231, covers.clay),
 };
 
-/** Shaped like a song: a quiet start, two louder sections and a fade. */
-export const peaks: number[] = Array.from({ length: 400 }, (_, i) => {
-  const t = i / 400;
-  const section = t < 0.08 ? 0.3 : t < 0.35 ? 0.6 : t < 0.5 ? 0.95 : t < 0.62 ? 0.5 : t < 0.9 ? 1 : 0.4;
-  const beat = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.37));
-  return section * beat;
-});
-
 export const lyrics: LyricLine[] = [
   { timeMs: 0, text: '' },
   { timeMs: 6_000, text: 'Boats come in on borrowed light' },

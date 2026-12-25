@@ -1,0 +1,151 @@
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { z } from 'zod';
+import { api, unwrap } from '@/lib/api/client';
+import { startSession } from '@/lib/api/session';
+import { AuthForm, AuthLayout, linkClass } from './auth-form';
+
+const email = z.email('Enter a valid email address.');
+const newPassword = z.string().min(10, 'Use at least 10 characters.').max(128, 'Use at most 128 characters.');
+
+const loginSchema = z.object({ email, password: z.string().min(1, 'Enter your password.') });
+const signupSchema = z.object({
+  display_name: z.string().trim().min(1, 'Enter your name.').max(80, 'Use at most 80 characters.'),
+  email,
+  password: newPassword,
+});
+
+export function LoginPage() {
+  const { search } = useLocation();
+  return (
+    <AuthLayout title="Log in">
+      <AuthForm
+        schema={loginSchema}
+        defaults={{ email: '', password: '' }}
+        fields={[
+          { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' },
+          { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password' },
+        ]}
+        submitLabel="Log in"
+        onSubmit={async (body) => {
+          startSession(await unwrap(api.POST('/api/v1/auth/login', { body })));
+        }}
+      />
+      <div className="flex flex-wrap justify-between gap-x-4">
+        <Link to={`/signup${search}`} className={linkClass}>
+          Create an account
+        </Link>
+        <Link to="/forgot-password" className={linkClass}>
+          Forgot password?
+        </Link>
+      </div>
+    </AuthLayout>
+  );
+}
+
+export function SignupPage() {
+  const { search } = useLocation();
+  return (
+    <AuthLayout title="Create an account">
+      <AuthForm
+        schema={signupSchema}
+        defaults={{ display_name: '', email: '', password: '' }}
+        fields={[
+          { name: 'display_name', label: 'Name', autoComplete: 'name' },
+          { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' },
+          {
+            name: 'password',
+            label: 'Password',
+            type: 'password',
+            autoComplete: 'new-password',
+            hint: 'At least 10 characters.',
+          },
+        ]}
+        submitLabel="Sign up"
+        onSubmit={async (body) => {
+          startSession(await unwrap(api.POST('/api/v1/auth/signup', { body })));
+        }}
+      />
+      <p className="text-body-sm text-muted">
+        Lowtide keeps a history of what you play, to suggest music. The owner of this app can see it.
+      </p>
+      <Link to={`/login${search}`} className={linkClass}>
+        I already have an account
+      </Link>
+    </AuthLayout>
+  );
+}
+
+export function ForgotPasswordPage() {
+  const [sent, setSent] = useState(false);
+  return (
+    <AuthLayout
+      title={sent ? 'Check your email' : 'Forgot password'}
+      intro={
+        sent
+          ? 'If this address has an account, a link is on its way. It works for 30 minutes.'
+          : 'We’ll email you a link to choose a new one.'
+      }
+    >
+      {!sent && (
+        <AuthForm
+          schema={z.object({ email })}
+          defaults={{ email: '' }}
+          fields={[{ name: 'email', label: 'Email', type: 'email', autoComplete: 'username' }]}
+          submitLabel="Send link"
+          onSubmit={async (body) => {
+            await unwrap(api.POST('/api/v1/auth/password/forgot', { body }));
+            setSent(true);
+          }}
+        />
+      )}
+      <Link to="/login" className={linkClass}>
+        Back to login
+      </Link>
+    </AuthLayout>
+  );
+}
+
+export function ResetPasswordPage() {
+  // The token is after "#", so it is never sent to a server with the page request.
+  const token = new URLSearchParams(useLocation().hash.slice(1)).get('token');
+  const [done, setDone] = useState(false);
+  if (!token || done) {
+    return (
+      <AuthLayout
+        title={done ? 'Password changed' : 'This link is incomplete'}
+        intro={
+          done
+            ? 'You were logged out on all devices. Log in with the new password.'
+            : 'Open the link from the email again, or ask for a new one.'
+        }
+      >
+        <Link to={done ? '/login' : '/forgot-password'} className={linkClass}>
+          {done ? 'Log in' : 'Get a new link'}
+        </Link>
+      </AuthLayout>
+    );
+  }
+  return (
+    <AuthLayout title="Choose a new password">
+      <AuthForm
+        schema={z.object({ password: newPassword })}
+        defaults={{ password: '' }}
+        fields={[
+          {
+            name: 'password',
+            label: 'New password',
+            type: 'password',
+            autoComplete: 'new-password',
+            hint: 'At least 10 characters.',
+          },
+        ]}
+        submitLabel="Save password"
+        onSubmit={async ({ password }) => {
+          await unwrap(api.POST('/api/v1/auth/password/reset', { body: { token, password } }));
+          setDone(true);
+        }}
+      />
+    </AuthLayout>
+  );
+}

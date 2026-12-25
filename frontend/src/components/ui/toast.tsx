@@ -1,4 +1,4 @@
-import { CircleAlert, X } from 'lucide-react';
+import { CircleAlert, X } from '@/components/ui/icons';
 import { useEffect, useState } from 'react';
 import { IconButton } from './icon-button';
 import { type ToastItem, useToastStore } from './toast-store';
@@ -54,9 +54,9 @@ export function Toast({ toast }: { toast: ToastItem }) {
       onPointerLeave={resume}
       onFocus={pause}
       onBlur={resume}
-      className="pointer-events-auto flex w-full max-w-md animate-rise-in items-center gap-2 rounded-panel bg-raised py-1 pr-1 pl-4 text-sm ring-1 ring-control/40"
+      className="pointer-events-auto flex w-full max-w-md animate-rise-in items-center gap-2 rounded-panel bg-raised py-1 pr-1 pl-4 text-body-md ring-1 ring-highest"
     >
-      {tone === 'error' && <CircleAlert aria-hidden="true" className="size-5 shrink-0 text-error" />}
+      {tone === 'error' && <CircleAlert className="size-5 shrink-0 text-error" />}
       <p className="flex-1 py-2">{message}</p>
       {action && (
         <button
@@ -65,7 +65,7 @@ export function Toast({ toast }: { toast: ToastItem }) {
             action.onClick();
             dismiss(id);
           }}
-          className="min-h-touch rounded-panel px-3 font-semibold underline underline-offset-4 over:bg-surface dense:min-h-9"
+          className="min-h-touch rounded-panel px-3 font-semibold underline underline-offset-4 over:bg-surface"
         >
           {action.label}
         </button>

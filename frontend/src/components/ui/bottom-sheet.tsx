@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { X } from '@/components/ui/icons';
 import { Dialog as Radix } from 'radix-ui';
 import { type PointerEvent, type ReactNode, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
@@ -61,7 +61,7 @@ export function BottomSheet({ open, onOpenChange, title, children }: BottomSheet
           >
             <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-control" />
             <div className="flex min-h-14 items-center justify-between">
-              <Radix.Title className="text-lg font-semibold">{title}</Radix.Title>
+              <Radix.Title className="text-headline-sm font-semibold">{title}</Radix.Title>
               <Radix.Close asChild>
                 <IconButton icon={X} label="Close" className="-mr-2" />
               </Radix.Close>

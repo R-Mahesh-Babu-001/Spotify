@@ -13,7 +13,7 @@ export function Tooltip({ label, shortcut, children }: TooltipProps) {
           <Radix.Content
             sideOffset={6}
             collisionPadding={8}
-            className="z-50 flex animate-fade-in items-center gap-2 rounded-art bg-ink px-2 py-1 text-xs font-medium text-canvas"
+            className="z-50 flex animate-fade-in items-center gap-2 rounded-art bg-ink px-2 py-1 text-body-sm font-medium text-canvas"
           >
             {label}
             {shortcut && <kbd className="font-sans opacity-75">{shortcut}</kbd>}

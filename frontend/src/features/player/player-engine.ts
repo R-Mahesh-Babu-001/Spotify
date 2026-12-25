@@ -1,7 +1,12 @@
 import { artistNames, type TrackSummary } from '@/components/music/types';
 import { showToast } from '@/components/ui/toast-store';
-import type { TrackDetails } from '@/lib/catalog';
-import { type PlayerState, type QueueEntry, selectTrack, usePlayerStore } from './player-store';
+import {
+  type PlayerState,
+  type QueueEntry,
+  selectTrack,
+  type TrackDetails,
+  usePlayerStore,
+} from './player-store';
 
 type LoadDetails = (trackId: string) => Promise<TrackDetails>;
 
@@ -63,7 +68,9 @@ export class PlayerEngine {
       this.handleEnded();
     });
     audio.addEventListener('error', () => {
-      if (audio.getAttribute('src')) this.fail();
+      if (!audio.getAttribute('src')) return;
+      if (this.hasExpired()) this.reload();
+      else this.fail();
     });
     this.registerMediaKeys();
   }
@@ -95,8 +102,20 @@ export class PlayerEngine {
   play(): void {
     if (!selectTrack(usePlayerStore.getState())) return;
     this.wantsToPlay = true;
-    if (this.audio.getAttribute('src')) this.startAudio();
+    if (this.audio.getAttribute('src') && !this.hasExpired()) this.startAudio();
     else void this.load(true, usePlayerStore.getState().positionMs);
+  }
+
+  /** Stops and forgets everything, for example at logout. */
+  clear(): void {
+    this.loadId++;
+    this.wantsToPlay = false;
+    this.ready = false;
+    this.unshuffled = null;
+    this.audio.pause();
+    this.audio.removeAttribute('src');
+    this.set({ queue: [], index: 0, sourceId: null, status: 'idle', positionMs: 0, durationMs: 0, details: null });
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
   }
 
   pause(): void {
@@ -241,6 +260,16 @@ export class PlayerEngine {
       return;
     }
     this.set({ queue: queue.toSpliced(at, 0, this.entry(track)) });
+  }
+
+  private hasExpired(): boolean {
+    const { details } = usePlayerStore.getState();
+    return details !== null && Date.now() >= details.expiresAt;
+  }
+
+  /** Gets a new signed address and continues at the same position. */
+  private reload(): void {
+    void this.load(this.wantsToPlay, usePlayerStore.getState().positionMs);
   }
 
   private jumpTo(index: number): void {

@@ -1,4 +1,4 @@
-import { LoaderCircle, Search, X } from 'lucide-react';
+import { LoaderCircle, Search, X } from '@/components/ui/icons';
 import { type ComponentProps, useRef } from 'react';
 import { cx } from '@/lib/cx';
 import { IconButton } from './icon-button';
@@ -27,7 +27,6 @@ export function SearchField({
   return (
     <div className={cx('relative', className)}>
       <Icon
-        aria-hidden="true"
         className={cx(
           'pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-muted',
           loading && 'animate-spin',
@@ -42,7 +41,7 @@ export function SearchField({
         onChange={(event) => {
           onValueChange(event.target.value);
         }}
-        className="h-12 w-full rounded-panel border border-control bg-surface pr-12 pl-10 text-base transition placeholder:text-muted disabled:opacity-45 over:border-ink dense:h-10 dense:text-sm [&::-webkit-search-cancel-button]:hidden"
+        className="h-12 w-full rounded-panel border border-control bg-surface pr-12 pl-11 text-body-lg transition placeholder:text-muted disabled:opacity-45 over:border-ink [&::-webkit-search-cancel-button]:hidden"
         {...props}
       />
       {value ? (
@@ -60,7 +59,7 @@ export function SearchField({
         shortcut && (
           <kbd
             aria-hidden="true"
-            className="absolute inset-y-0 right-3 my-auto hidden h-6 min-w-6 items-center justify-center rounded-art bg-raised font-sans text-xs text-muted dense:flex"
+            className="absolute inset-y-0 right-3 my-auto hidden h-6 min-w-6 items-center justify-center rounded-art bg-raised font-sans text-body-sm text-muted dense:flex"
           >
             {shortcut}
           </kbd>

@@ -53,7 +53,7 @@ export function QueuePanel() {
         </ul>
       </SortableContext>
       {upcoming.length === 1 && (
-        <p className="p-3 text-sm text-muted">
+        <p className="p-3 text-body-md text-muted">
           This is the last song. Add more from any song’s menu.
         </p>
       )}

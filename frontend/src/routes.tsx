@@ -1,60 +1,56 @@
 import type { RouteObject } from 'react-router';
-import { AppLayout } from '@/components/app-layout';
 import { NotFoundPage } from '@/components/not-found-page';
+import { RequireLogin, RequireLogout } from '@/features/auth/auth-gate';
 
 const noFallback = () => null;
+const authPages = () => import('@/features/auth/auth-pages');
+const simplePages = () => import('@/features/shell/simple-pages');
 
-const status: RouteObject = {
-  lazy: async () => ({ Component: (await import('@/features/status/status-page')).StatusPage }),
-};
-
-/*
- * Until the music API exists, the listener screens run on a fictional catalog in development.
- * The build replaces DEV with false, which drops these routes and the demo data.
- */
+/* The build replaces DEV with false, which drops the component overview and its demo data. */
 const developmentRoutes: RouteObject[] = import.meta.env.DEV
-  ? [
+  ? [{ path: '/dev/ui', lazy: async () => ({ Component: (await import('@/dev/dev-ui-page')).DevUiPage }) }]
+  : [];
+
+export const routes: RouteObject[] = [
+  {
+    HydrateFallback: noFallback,
+    children: [
       {
-        HydrateFallback: noFallback,
-        lazy: async () => ({ Component: (await import('@/dev/demo-app')).DemoApp }),
+        element: <RequireLogin />,
         children: [
-          { index: true, lazy: async () => ({ Component: (await import('@/features/home/home-page')).HomePage }) },
-          { path: 'explore', lazy: async () => ({ Component: (await import('@/features/explore/explore-page')).ExplorePage }) },
-          { path: 'genre/:slug', lazy: async () => ({ Component: (await import('@/features/explore/genre-page')).GenrePage }) },
-          { path: 'library', lazy: async () => ({ Component: (await import('@/features/library/library-page')).LibraryPage }) },
-          { path: 'profile', lazy: async () => ({ Component: (await import('@/features/profile/profile-page')).ProfilePage }) },
           {
-            path: 'album/:id',
-            lazy: async () => {
-              const { CollectionPage } = await import('@/features/collection/collection-page');
-              return { element: <CollectionPage kind="album" /> };
-            },
-          },
-          {
-            path: 'playlist/:id',
-            lazy: async () => {
-              const { CollectionPage } = await import('@/features/collection/collection-page');
-              return { element: <CollectionPage kind="playlist" /> };
-            },
+            lazy: async () => ({ Component: (await import('@/features/shell/app-shell')).AppShell }),
+            children: [
+              { index: true, lazy: async () => ({ Component: (await import('@/features/home/home-page')).HomePage }) },
+              {
+                path: 'section/:id',
+                lazy: async () => ({ Component: (await import('@/features/home/section-page')).SectionPage }),
+              },
+              { path: 'search', lazy: async () => ({ Component: (await simplePages()).SearchPage }) },
+              { path: 'library', lazy: async () => ({ Component: (await simplePages()).LibraryPage }) },
+              { path: 'notifications', lazy: async () => ({ Component: (await simplePages()).NotificationsPage }) },
+              {
+                path: 'profile',
+                lazy: async () => ({ Component: (await import('@/features/account/profile-page')).ProfilePage }),
+              },
+            ],
           },
         ],
       },
       {
-        path: '/dev/ui',
-        HydrateFallback: noFallback,
-        lazy: async () => ({ Component: (await import('@/dev/dev-ui-page')).DevUiPage }),
+        element: <RequireLogout />,
+        children: [
+          { path: 'login', lazy: async () => ({ Component: (await authPages()).LoginPage }) },
+          { path: 'signup', lazy: async () => ({ Component: (await authPages()).SignupPage }) },
+        ],
       },
-    ]
-  : [];
-
-export const routes: RouteObject[] = [
-  ...developmentRoutes,
-  {
-    element: <AppLayout />,
-    HydrateFallback: noFallback,
-    children: [
-      ...(import.meta.env.DEV ? [] : [{ index: true, ...status } as RouteObject]),
-      { path: 'status', ...status },
+      { path: 'forgot-password', lazy: async () => ({ Component: (await authPages()).ForgotPasswordPage }) },
+      { path: 'reset-password', lazy: async () => ({ Component: (await authPages()).ResetPasswordPage }) },
+      {
+        path: 'status',
+        lazy: async () => ({ Component: (await import('@/features/status/status-page')).StatusPage }),
+      },
+      ...developmentRoutes,
       { path: '*', element: <NotFoundPage /> },
     ],
   },

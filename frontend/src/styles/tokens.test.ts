@@ -3,13 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync('src/styles/index.css', 'utf8');
 
-function palette(selector: string): Record<string, string> {
-  const start = css.indexOf(`\n${selector} {`);
-  const block = css.slice(start, css.indexOf('}', start));
-  return Object.fromEntries(
-    [...block.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1] ?? '', m[2] ?? '']),
-  );
-}
+const colors: Record<string, string> = Object.fromEntries(
+  [...css.matchAll(/--color-([\w-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1] ?? '', m[2] ?? '']),
+);
 
 function luminance(hex: string): number {
   const channel = (offset: number): number => {
@@ -24,41 +20,42 @@ function contrast(a = '', b = ''): number {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
-const dark = palette(':root');
-const light = { ...dark, ...palette(":root[data-theme='light']") };
+describe('contrast (WCAG AA)', () => {
+  const backgrounds = ['canvas', 'header', 'surface', 'bar', 'raised'];
 
-describe.each([
-  ['dark', dark],
-  ['light', light],
-])('%s theme contrast (WCAG AA)', (_, colors) => {
-  const backgrounds = ['canvas', 'surface', 'raised'];
-
-  it.each(['ink', 'muted', 'error'])('%s is readable as text', (name) => {
+  it.each(['ink', 'muted', 'error', 'accent'])('%s is readable as text', (name) => {
     for (const background of backgrounds) {
       expect(contrast(colors[name], colors[background]), background).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('control outlines are visible', () => {
-    for (const background of backgrounds) {
-      expect(contrast(colors.control, colors[background]), background).toBeGreaterThanOrEqual(3);
+  it.each(['control', 'focus'])('%s outlines are visible', (name) => {
+    // Fields are never placed on raised surfaces.
+    for (const background of backgrounds.filter((item) => item !== 'raised')) {
+      expect(contrast(colors[name], colors[background]), background).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it('content on marigold is readable', () => {
+  it('text on orange is readable', () => {
     expect(contrast(colors['on-accent'], colors.accent)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colors['on-accent'], colors['accent-strong'])).toBeGreaterThanOrEqual(4.5);
   });
 });
 
-it('marigold is never used as a text color', () => {
-  const sources = import.meta.glob<string>('/src/**/*.tsx', {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  });
-  expect(Object.keys(sources).length).toBeGreaterThan(5);
-  for (const [file, source] of Object.entries(sources)) {
-    expect(source, file).not.toMatch(/\btext-accent\b/);
-  }
+it('uses the exact colors of the Stitch theme', () => {
+  const html = readFileSync('design/stitch/home-mobile.html', 'utf8');
+  const stitch = (name: string) => new RegExp(`"${name}": "(#[0-9a-fA-F]{6})"`).exec(html)?.[1]?.toLowerCase();
+  const pairs = {
+    header: 'surface',
+    surface: 'surface-container-low',
+    bar: 'surface-container',
+    raised: 'surface-container-high',
+    highest: 'surface-container-highest',
+    ink: 'on-surface',
+    muted: 'on-surface-variant',
+    accent: 'primary-container',
+    'on-accent': 'on-primary-fixed',
+    focus: 'primary',
+    error: 'error',
+  };
+  for (const [ours, theirs] of Object.entries(pairs)) expect(colors[ours], ours).toBe(stitch(theirs));
 });

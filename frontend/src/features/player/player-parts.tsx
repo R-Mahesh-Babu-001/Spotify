@@ -1,23 +1,45 @@
-import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from 'lucide-react';
-import { Waveform } from '@/components/music/waveform';
+import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from '@/components/ui/icons';
 import { IconButton } from '@/components/ui/icon-button';
 import { Slider } from '@/components/ui/slider';
+import { formatTime, spokenTime } from '@/lib/format';
 import { player } from './player-engine';
 import { usePlayerStore } from './player-store';
 
 /** The only parts that follow the position, so progress never re-renders a page. */
-export function PlayerWaveform({ showTimes = true }: { showTimes?: boolean }) {
+export function SeekBar({ inline = false }: { inline?: boolean }) {
   const positionMs = usePlayerStore((state) => state.positionMs);
   const durationMs = usePlayerStore((state) => state.durationMs);
-  const peaks = usePlayerStore((state) => state.details?.peaks ?? null);
-  return (
-    <Waveform
-      peaks={peaks}
-      durationMs={durationMs}
-      positionMs={positionMs}
-      onSeek={player.seek}
-      showTimes={showTimes}
+  const position = <span>{formatTime(positionMs)}</span>;
+  const duration = <span>{formatTime(durationMs)}</span>;
+  const slider = (
+    <Slider
+      label="Position"
+      value={Math.round(positionMs)}
+      max={Math.max(1, Math.round(durationMs))}
+      step={1000}
+      valueText={`${spokenTime(positionMs)} of ${spokenTime(durationMs)}`}
+      disabled={durationMs === 0}
+      onValueChange={player.seek}
+      className="flex-1"
     />
+  );
+  if (inline) {
+    return (
+      <div className="flex items-center gap-3 text-label-sm text-muted tabular-nums">
+        {position}
+        {slider}
+        {duration}
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col text-label-md text-muted tabular-nums">
+      {slider}
+      <div className="-mt-1 flex justify-between">
+        {position}
+        {duration}
+      </div>
+    </div>
   );
 }
 
@@ -26,45 +48,54 @@ export function ProgressLine() {
     state.durationMs > 0 ? (state.positionMs / state.durationMs) * 100 : 0,
   );
   return (
-    <div aria-hidden="true" className="h-0.75 bg-control/40">
+    <div aria-hidden="true" className="h-0.75 w-full bg-highest">
       <div className="h-full bg-accent" style={{ width: `${String(percent)}%` }} />
     </div>
   );
 }
 
-export function PlayPauseButton({ size = 'md' }: { size?: 'md' | 'lg' }) {
+export function PlayPauseButton({ size = 'md', plain = false }: { size?: 'md' | 'lg'; plain?: boolean }) {
   const status = usePlayerStore((state) => state.status);
   const active = status === 'playing' || status === 'loading';
   return (
     <IconButton
       icon={active ? Pause : Play}
-      filled
+      filled={!plain}
       label={active ? 'Pause' : 'Play'}
       shortcut="Space"
-      variant="primary"
+      variant={plain ? 'plain' : 'primary'}
       size={size}
       onClick={player.toggle}
     />
   );
 }
 
-export function NextButton() {
+export function NextButton({ plain = false }: { plain?: boolean }) {
   const disabled = usePlayerStore(
     (state) => state.index + 1 >= state.queue.length && state.repeat === 'off',
   );
-  return <IconButton icon={SkipForward} filled label="Next" onClick={player.next} disabled={disabled} />;
+  return (
+    <IconButton
+      icon={SkipForward}
+      filled={!plain}
+      variant="plain"
+      label="Next"
+      onClick={player.next}
+      disabled={disabled}
+    />
+  );
 }
 
 const repeatLabels = { off: 'Repeat: off', all: 'Repeat: queue', one: 'Repeat: this song' };
 
-export function TransportControls() {
+export function TransportControls({ compact = false }: { compact?: boolean }) {
   const shuffle = usePlayerStore((state) => state.shuffle);
   const repeat = usePlayerStore((state) => state.repeat);
   return (
-    <div className="flex items-center justify-between">
+    <div className={compact ? 'flex items-center justify-center gap-2' : 'flex items-center justify-between'}>
       <IconButton icon={Shuffle} label="Shuffle" pressed={shuffle} onClick={player.toggleShuffle} />
-      <IconButton icon={SkipBack} filled label="Previous" onClick={player.previous} />
-      <PlayPauseButton size="lg" />
+      <IconButton icon={SkipBack} filled variant="plain" label="Previous" onClick={player.previous} />
+      <PlayPauseButton size={compact ? 'md' : 'lg'} />
       <NextButton />
       <IconButton
         icon={repeat === 'one' ? Repeat1 : Repeat}

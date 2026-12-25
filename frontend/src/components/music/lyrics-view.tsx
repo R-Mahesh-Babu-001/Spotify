@@ -72,7 +72,7 @@ export function LyricsView({ lines, positionMs, onSeek, className }: LyricsViewP
               onSeek(timeMs);
             }}
             className={cx(
-              'block min-h-touch w-full rounded-art px-2 py-1.5 text-left font-display text-lg font-semibold transition-colors -outline-offset-2 over:text-ink',
+              'block min-h-touch w-full rounded-art px-2 py-1.5 text-left text-headline-sm font-semibold transition-colors -outline-offset-2 over:text-ink',
               index === activeIndex ? 'text-ink' : 'text-muted',
             )}
           >

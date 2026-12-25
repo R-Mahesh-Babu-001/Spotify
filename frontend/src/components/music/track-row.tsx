@@ -11,7 +11,7 @@ import {
   Play,
   Share2,
   UserRound,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { type MouseEvent, useRef } from 'react';
 import { cx } from '@/lib/cx';
 import { formatTime } from '@/lib/format';
@@ -125,7 +125,7 @@ export function TrackRow({
           <span
             aria-hidden="true"
             className={cx(
-              'pointer-events-none absolute inset-0 grid place-items-center text-sm text-muted tabular-nums',
+              'pointer-events-none absolute inset-0 grid place-items-center text-body-md text-muted tabular-nums',
               track.available && 'row-over:invisible',
               current && 'invisible',
             )}
@@ -157,20 +157,20 @@ export function TrackRow({
               aria-hidden="true"
               className={cx(
                 'invisible absolute inset-0 grid place-items-center rounded-art row-over:visible',
-                number === undefined ? 'bg-scrim text-on-scrim' : 'text-ink',
+                number === undefined ? 'bg-scrim text-ink' : 'text-ink',
               )}
             >
-              <PlayIcon className="size-5" fill="currentColor" strokeWidth={1} />
+              <PlayIcon className="size-5" filled />
             </span>
           )}
         </button>
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className={cx('truncate font-semibold dense:text-sm', !track.available && 'text-muted')}>
+        <div className={cx('truncate font-semibold dense:text-body-md', !track.available && 'text-muted')}>
           {track.title}
         </div>
-        <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
+        <div className="flex min-w-0 items-center gap-1.5 text-body-md text-muted">
           {track.explicit && (
             <span className="grid size-4 shrink-0 place-items-center rounded-[3px] bg-control/40 text-[0.625rem] font-bold text-ink">
               <span aria-hidden="true">E</span>
@@ -178,7 +178,9 @@ export function TrackRow({
             </span>
           )}
           {downloaded && (
-            <CircleCheck role="img" aria-label="Downloaded" className="size-4 shrink-0 text-ink" />
+            <span role="img" aria-label="Downloaded" className="shrink-0 text-ink">
+              <CircleCheck className="size-4" />
+            </span>
           )}
           <span className="truncate">{track.available ? artists : `Unavailable · ${artists}`}</span>
         </div>
@@ -186,7 +188,7 @@ export function TrackRow({
 
       {/* A numbered list belongs to one album, so its name would only repeat. */}
       {track.album && number === undefined && (
-        <div className="hidden w-1/4 min-w-0 truncate text-sm text-muted tablet:block">
+        <div className="hidden w-1/4 min-w-0 truncate text-body-md text-muted tablet:block">
           {track.album.name}
         </div>
       )}
@@ -205,7 +207,7 @@ export function TrackRow({
           onClick={actions.onToggleLike}
         />
       </span>
-      <span className="hidden w-14 text-right text-sm text-muted tabular-nums tablet:block">
+      <span className="hidden w-14 text-right text-body-md text-muted tabular-nums tablet:block">
         {formatTime(track.durationMs)}
       </span>
       <Menu

@@ -1,4 +1,4 @@
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from '@/components/ui/icons';
 import type { PlaybackStatus } from './types';
 
 /** Marigold tile that marks the current track. The bars move only while it plays. */

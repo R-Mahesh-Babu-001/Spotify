@@ -4,26 +4,25 @@ import {
   Copy,
   Ellipsis,
   Heart,
-  Moon,
   Pencil,
   Play,
   Repeat,
   Search,
   Shuffle,
   SkipForward,
-  Sun,
   Trash2,
   WifiOff,
-} from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+} from '@/components/ui/icons';
+import { type ReactNode, useState } from 'react';
 import { Artwork } from '@/components/music/artwork';
+import { CoverCard } from '@/components/music/cover-card';
 import { DownloadButton } from '@/components/music/download-button';
 import { LyricsView } from '@/components/music/lyrics-view';
 import { QueueItem } from '@/components/music/queue-item';
+import { ShortcutTile } from '@/components/music/shortcut-tile';
 import { AlbumTile, ArtistTile, PlaylistTile } from '@/components/music/tiles';
 import { type TrackActions, TrackRow } from '@/components/music/track-row';
 import type { DownloadStatus, TrackSummary } from '@/components/music/types';
-import { Waveform } from '@/components/music/waveform';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -38,14 +37,13 @@ import { Slider } from '@/components/ui/slider';
 import { Tabs } from '@/components/ui/tabs';
 import { ToastRegion } from '@/components/ui/toast';
 import { showToast } from '@/components/ui/toast-store';
-import { useTheme } from '@/hooks/use-theme';
-import { covers, lyrics, peaks, tracks } from './demo-data';
+import { covers, lyrics, tracks } from './demo-data';
 import './dev-ui.css';
 
 const sections = [
   ['colors', 'Colors', ColorsDemo],
   ['type', 'Type and shape', TypeDemo],
-  ['waveform', 'Waveform', WaveformDemo],
+  ['home-cards', 'ShortcutTile, CoverCard', HomeCardsDemo],
   ['track-row', 'TrackRow', TrackRowDemo],
   ['buttons', 'Button, IconButton', ButtonsDemo],
   ['fields', 'Input, SearchField, Slider', FieldsDemo],
@@ -59,14 +57,13 @@ const sections = [
 ] as const;
 
 export function DevUiPage() {
-  const { theme, toggleTheme } = useTheme();
   return (
     <div className="mx-auto flex max-w-6xl gap-10 px-4 pb-24 tablet:px-8">
       <nav aria-label="Components" className="sticky top-0 hidden h-dvh w-52 shrink-0 overflow-y-auto py-8 desk:block">
         <ul>
           {sections.map(([id, title]) => (
             <li key={id}>
-              <a href={`#${id}`} className="block rounded-art px-2 py-1.5 text-sm text-muted over:bg-raised over:text-ink">
+              <a href={`#${id}`} className="block rounded-art px-2 py-1.5 text-body-md text-muted over:bg-raised over:text-ink">
                 {title}
               </a>
             </li>
@@ -76,21 +73,15 @@ export function DevUiPage() {
       <main className="flex min-w-0 flex-1 flex-col gap-16 py-8">
         <header className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">The listening desk</h1>
+            <h1 className="text-headline-lg font-bold">Lowtide components</h1>
             <p className="max-w-prose text-muted">
               Every component in every state. Development only, with fictional artists.
             </p>
           </div>
-          <IconButton
-            icon={theme === 'dark' ? Sun : Moon}
-            label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            variant="raised"
-            onClick={toggleTheme}
-          />
         </header>
         {sections.map(([id, title, Demo]) => (
           <section key={id} id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-8 flex-col gap-6">
-            <h2 id={`${id}-title`} className="text-xl font-bold">
+            <h2 id={`${id}-title`} className="text-headline-md font-bold">
               {title}
             </h2>
             <Demo />
@@ -107,7 +98,7 @@ type SpecimenProps = { label: string; force?: 'hover' | 'focus'; children: React
 function Specimen({ label, force, children, className = '' }: SpecimenProps) {
   return (
     <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
-      <p className="text-xs text-muted">{label}</p>
+      <p className="text-body-sm text-muted">{label}</p>
       <div data-force={force}>{children}</div>
     </div>
   );
@@ -115,13 +106,15 @@ function Specimen({ label, force, children, className = '' }: SpecimenProps) {
 
 const swatches = [
   ['bg-canvas', 'Canvas', 'Page background'],
-  ['bg-surface', 'Surface', 'Panels'],
-  ['bg-raised', 'Raised', 'Hover, menus, selected'],
-  ['bg-ink', 'Ink', 'Text, focus, sliders'],
+  ['bg-header', 'Header', 'Phone header, sidebar'],
+  ['bg-surface', 'Surface', 'Cards and rows'],
+  ['bg-bar', 'Bar', 'Navigation, player bar, menus'],
+  ['bg-raised', 'Raised', 'Hover, mini player, tracks'],
+  ['bg-ink', 'Ink', 'Text'],
   ['bg-muted', 'Muted', 'Secondary text'],
   ['bg-control', 'Control', 'Field outlines'],
-  ['bg-accent', 'Marigold', 'Main action, progress, current track'],
-  ['bg-error', 'Coral', 'Errors'],
+  ['bg-accent', 'Orange', 'Main action, progress, active items'],
+  ['bg-error', 'Error', 'Errors'],
 ] as const;
 
 function ColorsDemo() {
@@ -130,8 +123,8 @@ function ColorsDemo() {
       {swatches.map(([className, name, use]) => (
         <li key={name}>
           <div className={`h-16 rounded-panel ring-1 ring-control/40 ${className}`} />
-          <p className="pt-2 text-sm font-semibold">{name}</p>
-          <p className="text-sm text-muted">{use}</p>
+          <p className="pt-2 text-body-md font-semibold">{name}</p>
+          <p className="text-body-md text-muted">{use}</p>
         </li>
       ))}
     </ul>
@@ -148,73 +141,48 @@ function TypeDemo() {
   return (
     <>
       <div className="flex flex-col gap-3">
-        <p className="font-display text-2xl font-bold">Pick up where you left off</p>
-        <p className="font-display text-xl font-bold">New this week</p>
-        <p className="font-display text-lg font-semibold">Panel heading</p>
-        <p>Body text is Figtree at 16px, for descriptions and messages.</p>
-        <p className="text-sm text-muted">Small text for artists, albums and details.</p>
-        <p className="text-sm tabular-nums">Tabular times: 1:11 · 4:44 · 10:08</p>
+        <p className="text-headline-lg font-bold">Pick up where you left off</p>
+        <p className="text-headline-md font-bold">New this week</p>
+        <p className="text-headline-sm font-semibold">Panel heading</p>
+        <p>Body text is Plus Jakarta Sans at 16px, for descriptions and messages.</p>
+        <p className="text-body-md text-muted">Small text for artists, albums and details.</p>
+        <p className="text-body-md tabular-nums">Tabular times: 1:11 · 4:44 · 10:08</p>
       </div>
       <dl className="grid gap-4 tablet:grid-cols-2">
         {indic.map(([script, track]) => (
           <div key={script} className="rounded-panel bg-surface p-4">
-            <dt className="text-xs text-muted">{script}</dt>
-            <dd className="font-display text-xl font-bold">{track.title}</dd>
+            <dt className="text-body-sm text-muted">{script}</dt>
+            <dd className="text-headline-md font-bold">{track.title}</dd>
             <dd className="text-muted">{track.artists[0]?.name}</dd>
           </div>
         ))}
       </dl>
       <div className="flex flex-wrap gap-4">
-        <div className="grid size-24 place-items-center rounded-art bg-raised text-sm">Art 6px</div>
-        <div className="grid size-24 place-items-center rounded-panel bg-raised text-sm">Panel 10px</div>
+        <div className="grid size-24 place-items-center rounded-art bg-raised text-body-md">Art 8px</div>
+        <div className="grid size-24 place-items-center rounded-panel bg-raised text-body-md">Panel 12px</div>
       </div>
     </>
   );
 }
 
-function WaveformDemo() {
-  const durationMs = tracks.lanterns.durationMs;
-  const [positionMs, setPositionMs] = useState(84_000);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => {
-      setPositionMs((current) => (current + 250) % durationMs);
-    }, 250);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [playing, durationMs]);
-
+function HomeCardsDemo() {
+  const play = () => {
+    showToast({ message: 'Play' });
+  };
+  const long = tracks.long;
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-panel bg-surface p-4">
-        <Waveform peaks={peaks} durationMs={durationMs} positionMs={positionMs} onSeek={setPositionMs} />
-        <Button
-          variant="secondary"
-          className="self-start"
-          onClick={() => {
-            setPlaying(!playing);
-          }}
-        >
-          {playing ? 'Stop the demo' : 'Simulate playback'}
-        </Button>
+      <div className="grid grid-cols-2 gap-2 tablet:grid-cols-4">
+        <Specimen label="ShortcutTile"><ShortcutTile title="Harbor Lights" artwork={covers.harbor} onPlay={play} /></Specimen>
+        <Specimen label="Hover" force="hover"><ShortcutTile title="Small Machines" artwork={covers.orbit} onPlay={play} /></Specimen>
+        <Specimen label="Long title"><ShortcutTile title={long.title} artwork={long.artwork} onPlay={play} /></Specimen>
+        <Specimen label="No cover"><ShortcutTile title="Loose Tapes" artwork={null} onPlay={play} /></Specimen>
       </div>
-      <p className="max-w-prose text-sm text-muted">
-        Hover for a time preview, drag, or focus it and use the arrow keys (5 seconds), Page Up and Page
-        Down (30 seconds), Home and End.
-      </p>
-      <div className="grid gap-6 tablet:grid-cols-3">
-        <Specimen label="At the player’s width">
-          <Waveform peaks={peaks} durationMs={durationMs} positionMs={positionMs} onSeek={setPositionMs} />
-        </Specimen>
-        <Specimen label="No peaks: plain progress bar">
-          <Waveform peaks={null} durationMs={durationMs} positionMs={positionMs} onSeek={setPositionMs} />
-        </Specimen>
-        <Specimen label="Disabled: nothing loaded">
-          <Waveform peaks={peaks} durationMs={0} positionMs={0} onSeek={setPositionMs} />
-        </Specimen>
+      <div className="flex flex-wrap gap-3">
+        <Specimen label="CoverCard"><CoverCard title="Harbor Lights" subtitle="Mira Oakhaven" artwork={covers.harbor} onPlay={play} /></Specimen>
+        <Specimen label="Hover" force="hover"><CoverCard title="Small Machines" subtitle="The Paper Satellites" artwork={covers.orbit} onPlay={play} /></Specimen>
+        <Specimen label="Focus" force="focus"><CoverCard title="Night Signals" subtitle="Neon Parish" artwork={covers.signal} onPlay={play} /></Specimen>
+        <Specimen label="Long title, no cover"><CoverCard title={long.title} subtitle="The Greater Northern Valley Ensemble" artwork={null} onPlay={play} /></Specimen>
       </div>
     </>
   );
@@ -438,7 +406,7 @@ function QueueDemo() {
 
   return (
     <div className="w-full max-w-90 rounded-panel bg-surface p-2">
-      {entries.length === 0 && <p className="p-4 text-sm text-muted">Nothing is queued.</p>}
+      {entries.length === 0 && <p className="p-4 text-body-md text-muted">Nothing is queued.</p>}
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -598,9 +566,9 @@ function TabsDemo() {
       label="Player panels"
       className="max-w-90 rounded-panel bg-surface p-3"
       tabs={[
-        { value: 'queue', label: 'Queue', content: <p className="text-sm text-muted">What plays next.</p> },
-        { value: 'lyrics', label: 'Lyrics', content: <p className="text-sm text-muted">Words, line by line.</p> },
-        { value: 'details', label: 'Details', content: <p className="text-sm text-muted">Credits and release date.</p> },
+        { value: 'queue', label: 'Queue', content: <p className="text-body-md text-muted">What plays next.</p> },
+        { value: 'lyrics', label: 'Lyrics', content: <p className="text-body-md text-muted">Words, line by line.</p> },
+        { value: 'details', label: 'Details', content: <p className="text-body-md text-muted">Credits and release date.</p> },
         { value: 'disabled', label: 'Disabled', content: null, disabled: true },
       ]}
     />

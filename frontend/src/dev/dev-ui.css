@@ -2,6 +2,6 @@
 [data-force='focus'] > :is(button, a),
 [data-force='focus'] input,
 [data-force='focus'] > .hover-group > div:first-child > button {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

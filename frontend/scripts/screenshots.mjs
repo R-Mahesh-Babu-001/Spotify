@@ -1,5 +1,5 @@
 /*
- * Screenshots a page at every review width in both themes, and fails on accessibility
+ * Screenshots a page at every review width, and fails on accessibility
  * violations, sideways scrolling or console errors. Needs `npm run dev` running.
  *
  *   npm run screenshots -- dev/ui
@@ -20,17 +20,14 @@ await mkdir('screenshots', { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
 let failed = false;
 
-async function capture(theme, width) {
-  const touch = width < 1200;
+async function capture(width) {
+  const touch = width < 1024;
   const context = await browser.newContext({
     viewport: { width, height: 900 },
     hasTouch: touch,
     isMobile: touch,
     reducedMotion: 'reduce',
   });
-  await context.addInitScript((value) => {
-    localStorage.setItem('lowtide-theme', value);
-  }, theme);
   const page = await context.newPage();
   const problems = [];
   page.on('console', (message) => {
@@ -70,17 +67,15 @@ async function capture(theme, width) {
   for (const { id, nodes } of violations) {
     problems.push(`${id}: ${nodes.map((node) => node.target.join(' ')).slice(0, 4).join(' | ')}`);
   }
-  await page.screenshot({ path: `screenshots/${name}-${theme}-${width}.png`, fullPage: true });
+  await page.screenshot({ path: `screenshots/${name}-${width}.png`, fullPage: true });
   await context.close();
   if (problems.length > 0) failed = true;
-  console.log(`${theme} ${width}: ${problems.length > 0 ? `\n  ${problems.join('\n  ')}` : 'ok'}`);
+  console.log(`${width}: ${problems.length > 0 ? `\n  ${problems.join('\n  ')}` : 'ok'}`);
 }
 
-for (const theme of ['dark', 'light']) {
-  // Two at a time keeps this quick without overloading a small laptop.
-  for (let i = 0; i < widths.length; i += 2) {
-    await Promise.all(widths.slice(i, i + 2).map((width) => capture(theme, width)));
-  }
+// Two at a time keeps this quick without overloading a small laptop.
+for (let i = 0; i < widths.length; i += 2) {
+  await Promise.all(widths.slice(i, i + 2).map(capture));
 }
 await browser.close();
 process.exitCode = failed ? 1 : 0;

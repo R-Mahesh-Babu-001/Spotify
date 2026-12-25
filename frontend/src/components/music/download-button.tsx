@@ -1,4 +1,4 @@
-import { Check, CircleAlert, Download } from 'lucide-react';
+import { Check, CircleAlert, Download } from '@/components/ui/icons';
 import type { ComponentProps } from 'react';
 import { cx } from '@/lib/cx';
 import { Tooltip } from '../ui/tooltip';
@@ -69,12 +69,12 @@ export function DownloadButton({ status, itemName, className, ...props }: Downlo
           </>
         ) : status.state === 'downloaded' ? (
           <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-ink text-canvas">
-            <Check className="size-3.5" strokeWidth={3} />
+            <Check className="size-3.5" />
           </span>
         ) : status.state === 'failed' ? (
-          <CircleAlert aria-hidden="true" className="size-5" />
+          <CircleAlert className="size-5" />
         ) : (
-          <Download aria-hidden="true" className="size-5" />
+          <Download className="size-5" />
         )}
       </button>
     </Tooltip>
