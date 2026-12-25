@@ -48,6 +48,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 ## Medium
 
 ### A-03 The next person in the same tab sees the earlier person's data
+- **Fixed** in `eb487ca`: loaded data, the queue, recent searches, open dialogs and messages are cleared at every end or change of login. What is saved on the device is deleted when somebody else logs in, and a request is never repeated with another person's login. The same person still gets the queue, searches and downloads back after an expired login.
 - **Where:** `frontend/src/features/account/profile-page.tsx:73` is the only place that clears loaded data; missing in
   `features/player/connect.ts:43-69` and `lib/api/session.ts:31-41`; `features/library/likes.ts:12`
 - **Wrong:** loaded data is cleared only by the Log out button. When a login ends any other way (blocked, password reset,
