@@ -1,6 +1,6 @@
 # Plan: Lowtide with the Stitch design
 
-**Status: approved.** Built: backend foundation (phase 2 and the core of 3 and 4), the frontend foundation with Home (phase 1), and listening: the player, all listener pages and tracking (phases 3 and 5). Replaces `docs/PLAN.md`; the Neon, R2 and bulk upload plan is merged in.
+**Status: approved.** Built: backend foundation (phase 2 and the core of 3 and 4), the frontend foundation with Home (phase 1), listening: the player, all listener pages and tracking (phases 3 and 5), and the admin area with bulk upload (phases 4 and 6). Replaces `docs/PLAN.md`; the Neon, R2 and bulk upload plan is merged in.
 The design is in `frontend/design/DESIGN.md`. Earlier choices are in `docs/DECISIONS.md`.
 The previous look is kept on the git branch `design/listening-desk`.
 
@@ -107,7 +107,7 @@ Each ends with the app running, tests passing, proof shown (test output and scre
 - **Quality claims:** Stitch mentions "Lossless" and "Hi-Res". We store 128k, so those words are left out.
 - **Billing and revenue:** mentioned in Roles, but there are no payments. Left out.
 - **Real artists and songs:** Home and Requests show some (Bonobo, The Weeknd). Demo data uses fictional names and our own artwork.
-- **Song requests:** admins can review them, but listeners have no screen to send one.
+- **Song requests:** listeners had no screen to send one. Profile, the song menu and an empty search now open a small form.
 - **Languages:** Plus Jakarta Sans has no Indian scripts. Noto Sans stays as the fallback for those characters only.
 - **Live activity:** constant updates would keep Neon awake. It refreshes when opened and every minute while visible.
 - Differences between Stitch screens are listed in `DESIGN.md`.

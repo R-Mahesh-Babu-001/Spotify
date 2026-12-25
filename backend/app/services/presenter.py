@@ -1,6 +1,8 @@
 """Turns database rows into API objects, with signed links to artwork."""
 
-from app.models import Album, Artist, Genre, ProcessingStatus, Song
+from datetime import UTC, datetime
+
+from app.models import Album, Artist, Genre, ProcessingStatus, PublishStatus, Song
 from app.schemas.songs import (
     AdminSongOut,
     AlbumOut,
@@ -12,6 +14,17 @@ from app.schemas.songs import (
 )
 from app.storage import keys
 from app.storage.client import ObjectStorage
+
+
+def effective_status(song: Song) -> PublishStatus:
+    """A scheduled song is published once its time has come. No job has to change the row."""
+    if (
+        song.publish_status is PublishStatus.scheduled
+        and song.publish_at
+        and song.publish_at <= datetime.now(UTC)
+    ):
+        return PublishStatus.published
+    return song.publish_status
 
 
 class Presenter:
@@ -26,6 +39,9 @@ class Presenter:
             for name, size in keys.COVER_SIZES.items()
         }
         return Artwork(**links)
+
+    async def wide(self, prefix: str) -> str:
+        return await self._storage.signed_image(keys.wide(prefix))
 
     async def song(self, song: Song) -> SongOut:
         album = song.album
@@ -43,15 +59,18 @@ class Presenter:
             artwork=await self.artwork(song.artwork_key or (album.artwork_key if album else None)),
         )
 
-    async def admin_song(self, song: Song) -> AdminSongOut:
+    async def admin_song(self, song: Song, plays: int, *, featured: bool) -> AdminSongOut:
         public = await self.song(song)
         return AdminSongOut(
             **dict(public),
-            publish_status=song.publish_status,
+            plays=plays,
+            feature_on_home=featured,
+            publish_status=effective_status(song),
             publish_at=song.publish_at,
             processing_status=song.processing_status,
             failure_code=song.failure_code,
             failure_detail=song.failure_detail,
+            is_playable=song.audio_key is not None,
             can_retry=song.processing_status is ProcessingStatus.failed
             and song.source_key is not None,
             source_filename=song.source_filename,

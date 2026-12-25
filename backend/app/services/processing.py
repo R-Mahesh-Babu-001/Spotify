@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.db.session import Sessions
 from app.media.ffmpeg import Ffmpeg, MediaError
-from app.models import Album, ProcessingStatus, RateLimit, Song, StorageDeletion
+from app.models import Album, Image, ProcessingStatus, RateLimit, Song, StorageDeletion
 from app.schemas.songs import MAX_ARTWORK_BYTES
 from app.services.songs import file_keys, queue_deletions
 from app.storage import keys
@@ -42,6 +42,9 @@ class _Job:
     album_has_artwork: bool
     source_key: str
     artwork_source_key: str | None
+    source_bytes: int
+    # The song already plays: only its audio changes.
+    is_replacement: bool
 
 
 @dataclass(frozen=True)
@@ -168,6 +171,8 @@ class SongProcessor:
                 bool(album and album.artwork_key),
                 song.source_key,
                 song.artwork_source_key,
+                song.source_bytes or 0,
+                song.audio_key is not None,
             )
 
     async def _requeue(self, song_id: UUID) -> None:
@@ -184,7 +189,9 @@ class SongProcessor:
         with TemporaryDirectory(prefix="lowtide-", ignore_cleanup_errors=True) as folder:
             work = Path(folder)
             source = work / "source"
-            await self._storage.download(job.source_key, source, self._settings.upload_max_bytes)
+            await self._storage.download(
+                job.source_key, source, max(job.source_bytes, self._settings.upload_max_bytes)
+            )
             sha256 = await run(_sha256, source)
             await self._reject_duplicate(job.song_id, sha256)
             info = await run(self._ffmpeg.inspect_audio, source)
@@ -217,6 +224,8 @@ class SongProcessor:
     async def _make_covers(
         self, job: _Job, work: Path, source: Path, demuxer: str, embedded: bool
     ) -> dict[int, Path]:
+        if job.is_replacement:
+            return {}
         picture = work / "picture"
         if job.artwork_source_key:
             await self._storage.download(job.artwork_source_key, picture, MAX_ARTWORK_BYTES)
@@ -288,7 +297,9 @@ class SongProcessor:
             song.processing_status = ProcessingStatus.failed
             song.failure_code, song.failure_detail = code, detail
             if not keep_source:
-                await queue_deletions(session, file_keys(song))
+                sources = [key for key in (song.source_key, song.artwork_source_key) if key]
+                # What a song already plays must survive a replacement that did not work.
+                await queue_deletions(session, sources if song.audio_key else file_keys(song))
                 song.source_key = song.artwork_source_key = None
         await self.run_deletions()
 
@@ -315,10 +326,21 @@ class SongProcessor:
             abandoned = await session.scalars(
                 select(Song).where(
                     Song.processing_status == ProcessingStatus.awaiting_upload,
-                    Song.created_at < now - _ABANDONED_AFTER,
+                    Song.updated_at < now - _ABANDONED_AFTER,
                 )
             )
             for song in abandoned:
+                if song.audio_key:
+                    # Only a replacement never arrived. The song keeps the audio it has.
+                    song.processing_status = ProcessingStatus.ready
+                    song.source_key = None
+                    continue
                 await queue_deletions(session, file_keys(song))
                 await session.delete(song)
+            pictures = await session.scalars(
+                delete(Image)
+                .where(Image.stored_bytes.is_(None), Image.created_at < now - _ABANDONED_AFTER)
+                .returning(Image.id)
+            )
+            await queue_deletions(session, [keys.source_image(image) for image in pictures])
         await self.run_deletions()

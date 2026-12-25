@@ -267,7 +267,7 @@ The smallest change that passes. Everything not listed stays as in Stitch. Text 
 - **Labels, nothing visible:** names for 9 unlabelled switches and buttons, alt text for images, correct roles for the Users filter,
   keyboard scrolling for the 3 rows on Home, and the seek bar as a real slider with arrow keys
 
-Done so far, on all listener screens and in the shared components: input outlines, keyboard focus, touch targets and scrolling rows by
+Done on all screens and in the shared components: input outlines, keyboard focus, touch targets and scrolling rows by
 keyboard. Also added, nothing visible: cards on Home are real buttons, "See all" names its section, and the greeting row's
 settings button is a link.
 
@@ -275,7 +275,24 @@ settings button is a link.
 - **Search box:** outline `#2a2a2a` → `#6a6a6a`, as for all fields
 - **Toggles that are on** (shuffle, repeat) also get a dot, so they do not rely on color alone
 
-**Visual check:** `npm run compare`. Pixels that differ at 390px, in all and outside the edges of text and icons:
+- **Admin fields:** placeholders `#e2bfb0` at 50-60% → 100%, dashed upload areas `#2a2a2a` → `#6a6a6a`, small fields 42px → 44px high
+- **Admin lists:** the song and hours line of Users `#e2bfb0` at 80% → 100%. Charts also have a table for screen readers
+- **Song status, roles, trends:** always words or signs next to the color
+
+**Admin screens, other differences from Stitch**
+- Upload button: raised everywhere. "More" is lit on every page it leads to
+- Initials instead of photos: accounts have no pictures
+- Dashboard: "Every minute" instead of "Real-time", and the chart starts at 0. Analytics: hours stand under their own column,
+  and "Growth" instead of "Monthly streams"
+- Songs: scheduled songs show their time. Official Playlists: "Add songs", "Visible to listeners" and delete were missing
+- Notifications: a note that they arrive in the app. Roles: a fifth row. Settings: PNG, JPG or WebP instead of SVG
+- No "Lossless", "Hi-Res", billing or revenue
+
+**Visual check of admin screens:** the app is drawn with the names and numbers of Stitch (`scripts/stitch-samples.mjs`), pictures
+are left out, and so are controls that Stitch does not have. Pixels that differ at 390px, in all and outside the edges of text
+and icons: most pages 0.3-2.4% and 0-1.8%, Settings 4.0% and 1.6%, Upload Song 5.8% and 3.8%. What remains is mostly the clearer outlines and placeholders above, and fields 2px higher.
+
+**Visual check of listener screens:** `npm run compare`. Pixels that differ at 390px, in all and outside the edges of text and icons:
 Home 0.2% and 0%, Search 0.3% and 0.2% (the outline above), Library 0.1% and 0%, Playlist 0.6% and 0%, Now Playing 0.4%
 and 0.02%. The mini player and navigation are compared on Home only, because Stitch draws them differently on each page.
 

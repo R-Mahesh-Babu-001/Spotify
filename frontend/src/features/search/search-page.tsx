@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { Artwork } from '@/components/music/artwork';
 import { GenreTile } from '@/components/music/genre-tile';
 import type { ArtworkSource } from '@/components/music/types';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { IconButton } from '@/components/ui/icon-button';
@@ -14,6 +15,7 @@ import { showToast } from '@/components/ui/toast-store';
 import { SongList } from '@/features/library/song-list';
 import { player } from '@/features/player/player-engine';
 import { AppHeader } from '@/features/shell/app-header';
+import { tellTeam } from '@/features/shell/tell-team';
 import {
   addRecentSearch,
   clearRecentSearches,
@@ -21,6 +23,7 @@ import {
   removeRecentSearch,
   useRecentSearches,
 } from './recent-searches';
+import { useSearchMiss } from './use-search-miss';
 import { useDebounced, useGenres, useRecentDetails, useSearch } from './use-search';
 
 const kindLabels = { song: 'Song', artist: 'Artist', album: 'Album' };
@@ -33,7 +36,10 @@ export function SearchPage() {
   const search = useSearch(query);
 
   useEffect(() => {
-    setParams(query ? { q: query } : {}, { replace: true, preventScrollReset: true });
+    setParams(query ? { q: query } : {}, {
+      replace: true,
+      preventScrollReset: true,
+    });
   }, [query, setParams]);
 
   return (
@@ -68,6 +74,10 @@ export function SearchPage() {
 
 function Results({ query, search }: { query: string; search: ReturnType<typeof useSearch> }) {
   const { data } = search;
+  useSearchMiss(
+    query,
+    !!data && !search.isPlaceholderData && data.songs.length + data.artists.length + data.albums.length === 0,
+  );
   if (search.isError) {
     return (
       <ErrorState
@@ -99,6 +109,16 @@ function Results({ query, search }: { query: string; search: ReturnType<typeof u
           icon={Search}
           title={`Nothing found for “${query}”`}
           message="Check the spelling, or try the name of a song, artist or album."
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                tellTeam({ kind: 'song', title: query });
+              }}
+            >
+              Request this song
+            </Button>
+          }
         />
       )}
       {songs.length > 0 && (
@@ -129,7 +149,12 @@ function Results({ query, search }: { query: string; search: ReturnType<typeof u
                 artwork={artwork}
                 action={`/artist/${id}`}
                 onOpen={() => {
-                  addRecentSearch({ kind: 'artist', id, title: name, detail: '' });
+                  addRecentSearch({
+                    kind: 'artist',
+                    id,
+                    title: name,
+                    detail: '',
+                  });
                 }}
               />
             ))}
@@ -147,7 +172,12 @@ function Results({ query, search }: { query: string; search: ReturnType<typeof u
                 artwork={artwork}
                 action={`/album/${id}`}
                 onOpen={() => {
-                  addRecentSearch({ kind: 'album', id, title, detail: artist.name });
+                  addRecentSearch({
+                    kind: 'album',
+                    id,
+                    title,
+                    detail: artist.name,
+                  });
                 }}
               />
             ))}
@@ -203,9 +233,18 @@ function Recent() {
     if (item.kind !== 'song') return `/${item.kind}/${item.id}`;
     return () => {
       const song = details.data?.songs[item.id];
-      if (song) player.playTracks([song], 0, { kind: 'song', id: song.id, title: song.title });
+      if (song)
+        player.playTracks([song], 0, {
+          kind: 'song',
+          id: song.id,
+          title: song.title,
+        });
       else if (details.isPending) showToast({ message: 'One moment, the song is still loading.' });
-      else showToast({ tone: 'error', message: `Couldn’t play ${item.title}. It may not be available any more.` });
+      else
+        showToast({
+          tone: 'error',
+          message: `Couldn’t play ${item.title}. It may not be available any more.`,
+        });
     };
   }
 

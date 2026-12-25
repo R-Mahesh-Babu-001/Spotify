@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
     Artist,
+    HomePin,
     HomeSection,
     PlayEvent,
     Playlist,
@@ -75,7 +76,20 @@ class HomeService:
                 query = query.order_by(PlaylistSong.position)
             case _:
                 query = query.order_by(Song.release_date.desc().nulls_last(), Song.id.desc())
-        return (await self._session.scalars(query.limit(limit))).all()
+        songs = (await self._session.scalars(query.limit(limit))).all()
+        pinned = await self._pinned(section)
+        first = {song.id for song in pinned}
+        return [*pinned, *(song for song in songs if song.id not in first)][:limit]
+
+    async def _pinned(self, section: HomeSection) -> list[Song]:
+        songs = await self._session.scalars(
+            select(Song)
+            .options(*WITH_DETAILS)
+            .join(HomePin, HomePin.song_id == Song.id)
+            .where(HomePin.section_id == section.id, is_listenable())
+            .order_by(HomePin.position)
+        )
+        return list(songs)
 
     async def _official_playlists(self) -> list[PlaylistCard]:
         playlists = (

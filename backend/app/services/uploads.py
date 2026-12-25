@@ -7,14 +7,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.errors import AppError, ConflictError, StorageFullError
-from app.models import ProcessingStatus, PublishStatus, Song, User
-from app.schemas.songs import SignedUpload, SongUpload, StorageReport
+from app.models import Image, ProcessingStatus, PublishStatus, Song, User
+from app.schemas.songs import AudioUpload, SignedUpload, SongUpload, StorageReport
 from app.services import audit
+from app.services.app_config import get_config
 from app.services.songs import (
+    feature_on_home,
     find_genre,
     find_or_create_album,
     find_or_create_artist,
     get_song,
+    queue_deletions,
     search_text,
 )
 from app.storage import keys
@@ -35,11 +38,21 @@ class NotRetryableError(ConflictError):
     code = "not_retryable"
 
 
+async def upload_limit_mb(session: AsyncSession, settings: Settings) -> int:
+    return (await get_config(session)).upload_max_mb or settings.upload_max_mb
+
+
 async def storage_report(session: AsyncSession, settings: Settings) -> StorageReport:
     # Uploads that are still on their way count too, or many at once could pass the limit.
     waiting = func.coalesce(func.sum(Song.source_bytes).filter(Song.source_key.is_not(None)), 0)
+    pictures = select(
+        func.coalesce(func.sum(func.coalesce(Image.stored_bytes, Image.source_bytes)), 0)
+    ).scalar_subquery()
     used = int(
-        await session.scalar(select(func.coalesce(func.sum(Song.stored_bytes), 0) + waiting)) or 0
+        await session.scalar(
+            select(func.coalesce(func.sum(Song.stored_bytes), 0) + waiting + pictures)
+        )
+        or 0
     )
     limit = settings.storage_limit_bytes
     return StorageReport(
@@ -47,6 +60,7 @@ async def storage_report(session: AsyncSession, settings: Settings) -> StorageRe
         limit_bytes=limit,
         warning=used >= limit * WARNING_SHARE,
         full=used >= limit,
+        upload_max_mb=await upload_limit_mb(session, settings),
     )
 
 
@@ -61,11 +75,7 @@ class UploadService:
     ) -> tuple[Song, SignedUpload, SignedUpload | None]:
         artwork = upload.artwork
         size = upload.size_bytes + (artwork.size_bytes if artwork else 0)
-        if upload.size_bytes > self._settings.upload_max_bytes:
-            raise FileTooLargeError(f"Songs can be up to {self._settings.upload_max_mb} MB.")
-        report = await storage_report(self._session, self._settings)
-        if report.used_bytes + size > report.limit_bytes:
-            raise StorageFullError("There is not enough storage left. Delete some songs first.")
+        await self._check_size(upload.size_bytes, size)
 
         genre = await find_genre(self._session, upload.genre) if upload.genre else None
         artist = await find_or_create_artist(self._session, upload.artist)
@@ -102,6 +112,8 @@ class UploadService:
         )
         self._session.add(song)
         await self._session.flush()
+        if upload.feature_on_home:
+            await feature_on_home(self._session, song_id, featured=True)
         audit.record(
             self._session,
             actor,
@@ -118,6 +130,41 @@ class UploadService:
         )
         await self._session.commit()
         return await get_song(self._session, song_id, include_hidden=True), audio, cover
+
+    async def _check_size(self, audio_bytes: int, all_bytes: int) -> None:
+        limit = await upload_limit_mb(self._session, self._settings)
+        if audio_bytes > limit * 1_000_000:
+            raise FileTooLargeError(f"Songs can be up to {limit} MB.")
+        report = await storage_report(self._session, self._settings)
+        if report.used_bytes + all_bytes > report.limit_bytes:
+            raise StorageFullError("There is not enough storage left. Delete some songs first.")
+
+    async def replace_audio(
+        self, actor: User, song_id: UUID, upload: AudioUpload
+    ) -> tuple[Song, SignedUpload]:
+        """The old version plays until the new one is ready, and stays if it fails."""
+        await self._check_size(upload.size_bytes, upload.size_bytes)
+        song = await get_song(self._session, song_id, include_hidden=True)
+        await self._session.refresh(song, with_for_update={"of": Song})
+        if song.processing_status in {ProcessingStatus.queued, ProcessingStatus.processing}:
+            raise ConflictError("This song is still being processed. Try again in a moment.")
+        if song.source_key:
+            await queue_deletions(self._session, [song.source_key])
+        song.source_key = keys.replacement(song.id, uuid7())
+        song.source_filename, song.source_bytes = upload.file_name, upload.size_bytes
+        song.processing_status = ProcessingStatus.awaiting_upload
+        song.failure_code = song.failure_detail = None
+        audit.record(
+            self._session,
+            actor,
+            "song.audio_replaced",
+            target_type="song",
+            target_id=song.id,
+            target_name=song.title,
+        )
+        link = await self._sign(song.source_key, upload.content_type, upload.size_bytes)
+        await self._session.commit()
+        return await get_song(self._session, song_id, include_hidden=True), link
 
     async def _sign(self, key: str, content_type: str, size: int) -> SignedUpload:
         seconds = self._settings.upload_url_seconds
@@ -140,11 +187,19 @@ class UploadService:
         await self._session.commit()
         return await get_song(self._session, song_id, include_hidden=True)
 
-    async def retry(self, song_id: UUID) -> Song:
+    async def retry(self, actor: User, song_id: UUID) -> Song:
         song = await get_song(self._session, song_id, include_hidden=True)
         if song.processing_status is not ProcessingStatus.failed or song.source_key is None:
             raise NotRetryableError("Only a failed song whose upload still exists can be retried.")
         song.processing_status = ProcessingStatus.queued
         song.failure_code = song.failure_detail = None
+        audit.record(
+            self._session,
+            actor,
+            "song.retried",
+            target_type="song",
+            target_id=song.id,
+            target_name=song.title,
+        )
         await self._session.commit()
         return await get_song(self._session, song_id, include_hidden=True)

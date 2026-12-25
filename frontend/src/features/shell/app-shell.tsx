@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { Dialog } from '@/components/ui/dialog';
-import { Equalizer, House, Library, Search, UserRound } from '@/components/ui/icons';
+import { House, Library, Search, UserRound } from '@/components/ui/icons';
 import { ToastRegion } from '@/components/ui/toast';
 import { AddToPlaylist } from '@/features/library/add-to-playlist';
 import { MiniPlayer } from '@/features/player/mini-player';
@@ -9,6 +9,9 @@ import { PlayerBar } from '@/features/player/player-bar';
 import { shortcuts, useShortcuts } from '@/features/player/use-shortcuts';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cx } from '@/lib/cx';
+import { useAppConfig } from './app-config';
+import { BrandMark } from './brand';
+import { TellTeam } from './tell-team';
 
 const destinations = [
   { to: '/', label: 'Home', icon: House },
@@ -68,6 +71,7 @@ export function AppShell() {
         )
       )}
       <AddToPlaylist />
+      <TellTeam />
       <ToastRegion />
       <ScrollRestoration />
       <Dialog open={helpOpen} onOpenChange={setHelpOpen} title="Keyboard shortcuts">
@@ -87,11 +91,12 @@ export function AppShell() {
 }
 
 function Sidebar() {
+  const { name } = useAppConfig();
   return (
     <div className="fixed inset-y-0 left-0 z-20 flex w-60 flex-col gap-4 bg-header px-3 pt-4 pb-28">
-      <Link to="/" aria-label="Lowtide, home" className="flex min-h-touch items-center gap-3 rounded-panel px-3">
-        <Equalizer className="size-6 text-accent" />
-        <span className="text-headline-sm font-bold tracking-tight">Lowtide</span>
+      <Link to="/" aria-label={`${name}, home`} className="flex min-h-touch items-center gap-3 rounded-panel px-3">
+        <BrandMark />
+        <span className="truncate text-headline-sm font-bold tracking-tight">{name}</span>
       </Link>
       <nav aria-label="Main navigation" className="flex flex-col gap-1">
         {destinations.map(({ to, label, icon: Icon }) => (

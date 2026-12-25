@@ -35,3 +35,52 @@ export function formatLength(ms: number): string {
   const rest = minutes % 60;
   return [hours > 0 && `${String(hours)} hr`, rest > 0 && `${String(rest)} min`].filter(Boolean).join(' ');
 }
+
+/** 142800 → "142.8K", 24180 → "24,180": short only from the given size on. */
+export function formatNumber(value: number, shortFrom = 100_000): string {
+  if (value < shortFrom) return value.toLocaleString('en-US');
+  return new Intl.NumberFormat('en-US', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+/** 87300000 → "24h 15m", 1920000 → "32m", 20000 → "20s" */
+export function formatHours(ms: number): string {
+  if (ms > 0 && ms < 60_000) return `${String(Math.max(1, Math.round(ms / 1000)))}s`;
+  const minutes = Math.round(ms / 60_000);
+  const hours = Math.floor(minutes / 60);
+  if (hours >= 1000) return `${hours.toLocaleString('en-US')} hrs`;
+  return hours > 0 ? `${String(hours)}h ${String(minutes % 60)}m` : `${String(minutes)}m`;
+}
+
+/** 228000 → "3m 48s" */
+export function formatPlayed(ms: number): string {
+  const seconds = Math.round(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  return minutes > 0 ? `${String(minutes)}m ${String(seconds % 60).padStart(2, '0')}s` : `${String(seconds)}s`;
+}
+
+/** 12.4 → "+12.4%", -3 → "−3%" */
+export function formatChange(change: number): string {
+  const amount = Math.abs(change).toLocaleString('en-US', {
+    maximumFractionDigits: 1,
+  });
+  return `${change < 0 ? '−' : '+'}${amount}%`;
+}
+
+export function formatPercent(value: number): string {
+  return `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+}
+
+/** 42800000 → "42.8 MB" */
+export function formatBytes(bytes: number): string {
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
+    unit++;
+  }
+  return `${value.toLocaleString('en-US', { maximumFractionDigits: unit < 2 ? 0 : 1 })} ${units[unit] ?? ''}`;
+}

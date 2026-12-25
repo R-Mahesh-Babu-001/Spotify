@@ -29,6 +29,29 @@ describe('contrast (WCAG AA)', () => {
     }
   });
 
+  it.each(['info', 'outline'])('%s is readable in the admin area', (name) => {
+    for (const background of ['stage', 'surface', 'bar']) {
+      expect(contrast(colors[name], colors[background]), background).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('badges are readable on their own tint', () => {
+    const mix = (top = '', base = '', share: number) =>
+      `#${[1, 3, 5]
+        .map((at) => parseInt(top.slice(at, at + 2), 16) * share + parseInt(base.slice(at, at + 2), 16) * (1 - share))
+        .map((value) => Math.round(value).toString(16).padStart(2, '0'))
+        .join('')}`;
+    const badges: [string, string, number][] = [
+      ['accent', 'accent', 0.15],
+      ['info', 'info', 0.15],
+      ['info', 'info-fill', 0.2],
+      ['error', 'error-fill', 0.4],
+    ];
+    for (const [text, fill, share] of badges) {
+      expect(contrast(colors[text], mix(colors[fill], colors.surface, share)), text).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it.each(['control', 'focus'])('%s outlines are visible', (name) => {
     // Fields are never placed on raised surfaces.
     for (const background of backgrounds.filter((item) => item !== 'raised')) {
@@ -72,13 +95,18 @@ it('uses the exact colors of the Stitch theme', () => {
     'on-accent': 'on-primary-fixed',
     focus: 'primary',
     error: 'error',
+    'error-fill': 'error-container',
+    info: 'tertiary',
+    'info-fill': 'tertiary-container',
+    outline: 'outline',
   };
   for (const [ours, theirs] of Object.entries(pairs)) expect(colors[ours], ours).toBe(stitch(theirs));
 });
 
 it('uses the exact colors that Library and Now Playing write out', () => {
   const library = readFileSync('design/stitch/library-mobile.html', 'utf8').toLowerCase();
-  for (const name of ['card', 'card-hover', 'line', 'neutral']) expect(library, name).toContain(`[${colors[name] ?? '?'}]`);
+  for (const name of ['card', 'card-hover', 'line', 'neutral'])
+    expect(library, name).toContain(`[${colors[name] ?? '?'}]`);
   const nowPlaying = readFileSync('design/stitch/now-playing-mobile.html', 'utf8').toLowerCase();
   expect(nowPlaying).toContain(colors.stage);
 });

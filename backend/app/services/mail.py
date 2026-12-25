@@ -14,6 +14,27 @@ class Mailer:
         self._settings = settings
 
     async def send_password_reset(self, address: str, token: str, minutes: int) -> None:
+        await self._send_link(
+            address,
+            token,
+            "Reset your Lowtide password",
+            f"Open this link to choose a new password. It works once, for {minutes} minutes.",
+            "If you did not ask for this, you can ignore this email.",
+        )
+
+    async def send_invite(self, address: str, token: str, days: int) -> None:
+        await self._send_link(
+            address,
+            token,
+            "Join the Lowtide team",
+            f"Open this link to choose a password. It works once, for {days} days.\n"
+            "Then log in with this email address.",
+            "If you do not know Lowtide, you can ignore this email.",
+        )
+
+    async def _send_link(
+        self, address: str, token: str, subject: str, intro: str, ending: str
+    ) -> None:
         # After "#", so the token is not sent to servers or written to their logs.
         link = f"{self._settings.app_url}/reset-password#token={token}"
         if not self._settings.smtp_host:
@@ -21,13 +42,10 @@ class Mailer:
             log.warning("password_reset_link", link=link)
             return
         message = EmailMessage()
-        message["Subject"] = "Reset your Lowtide password"
+        message["Subject"] = subject
         message["From"] = self._settings.smtp_from
         message["To"] = address
-        message.set_content(
-            f"Open this link to choose a new password. It works once, for {minutes} minutes.\n\n"
-            f"{link}\n\nIf you did not ask for this, you can ignore this email.\n"
-        )
+        message.set_content(f"{intro}\n\n{link}\n\n{ending}\n")
         await asyncio.to_thread(self._send, message)
 
     def _send(self, message: EmailMessage) -> None:

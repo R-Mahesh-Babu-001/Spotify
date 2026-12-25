@@ -69,6 +69,10 @@ class SongOut(BaseModel):
 
 
 class AdminSongOut(SongOut):
+    plays: int
+    feature_on_home: bool
+    # Audio exists. Stays true while a replacement is on its way.
+    is_playable: bool
     publish_status: PublishStatus
     publish_at: datetime | None
     processing_status: ProcessingStatus
@@ -102,10 +106,13 @@ class ArtworkUpload(BaseModel):
     size_bytes: Annotated[int, Field(gt=0, le=MAX_ARTWORK_BYTES)]
 
 
-class SongUpload(_Schedule):
+class AudioUpload(BaseModel):
     file_name: Annotated[str, Field(min_length=1, max_length=255)]
     content_type: AudioType
     size_bytes: Annotated[int, Field(gt=0)]
+
+
+class SongUpload(AudioUpload, _Schedule):
     artwork: ArtworkUpload | None = None
 
     title: Name
@@ -120,6 +127,7 @@ class SongUpload(_Schedule):
     credits: Annotated[str, Field(max_length=5_000)] | None = None
     explicit: bool = False
     allow_download: bool = True
+    feature_on_home: bool = False
 
 
 class SongUpdate(_Schedule):
@@ -137,10 +145,16 @@ class SongUpdate(_Schedule):
     credits: Annotated[str, Field(max_length=5_000)] | None = None
     explicit: bool | None = None
     allow_download: bool | None = None
+    feature_on_home: bool | None = None
+    # A picture from POST /admin/images. Null: use the cover of the album.
+    image_id: UUID | None = None
 
     @model_validator(mode="after")
     def reject_nulls(self) -> Self:
-        required = ("title", "artist", "moods", "explicit", "allow_download", "publish_status")
+        required = (
+            *("title", "artist", "moods", "explicit"),
+            *("allow_download", "publish_status", "feature_on_home"),
+        )
         for name in required:
             if name in self.model_fields_set and getattr(self, name) is None:
                 msg = f"{name} cannot be empty."
@@ -183,6 +197,8 @@ class StorageReport(BaseModel):
     warning: bool
     # True when new uploads are refused.
     full: bool
+    # For one audio file
+    upload_max_mb: int
 
 
 class PlaylistCard(BaseModel):

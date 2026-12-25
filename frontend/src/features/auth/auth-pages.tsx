@@ -3,12 +3,16 @@ import { Link, useLocation } from 'react-router';
 import { z } from 'zod';
 import { api, unwrap } from '@/lib/api/client';
 import { startSession } from '@/lib/api/session';
+import { useAppConfig } from '@/features/shell/app-config';
 import { AuthForm, AuthLayout, linkClass } from './auth-form';
 
 const email = z.email('Enter a valid email address.');
 const newPassword = z.string().min(10, 'Use at least 10 characters.').max(128, 'Use at most 128 characters.');
 
-const loginSchema = z.object({ email, password: z.string().min(1, 'Enter your password.') });
+const loginSchema = z.object({
+  email,
+  password: z.string().min(1, 'Enter your password.'),
+});
 const signupSchema = z.object({
   display_name: z.string().trim().min(1, 'Enter your name.').max(80, 'Use at most 80 characters.'),
   email,
@@ -17,14 +21,25 @@ const signupSchema = z.object({
 
 export function LoginPage() {
   const { search } = useLocation();
+  const { allowSignups } = useAppConfig();
   return (
     <AuthLayout title="Log in">
       <AuthForm
         schema={loginSchema}
         defaults={{ email: '', password: '' }}
         fields={[
-          { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' },
-          { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password' },
+          {
+            name: 'email',
+            label: 'Email',
+            type: 'email',
+            autoComplete: 'username',
+          },
+          {
+            name: 'password',
+            label: 'Password',
+            type: 'password',
+            autoComplete: 'current-password',
+          },
         ]}
         submitLabel="Log in"
         onSubmit={async (body) => {
@@ -32,9 +47,11 @@ export function LoginPage() {
         }}
       />
       <div className="flex flex-wrap justify-between gap-x-4">
-        <Link to={`/signup${search}`} className={linkClass}>
-          Create an account
-        </Link>
+        {allowSignups && (
+          <Link to={`/signup${search}`} className={linkClass}>
+            Create an account
+          </Link>
+        )}
         <Link to="/forgot-password" className={linkClass}>
           Forgot password?
         </Link>
@@ -45,6 +62,16 @@ export function LoginPage() {
 
 export function SignupPage() {
   const { search } = useLocation();
+  const { name, allowSignups } = useAppConfig();
+  if (!allowSignups) {
+    return (
+      <AuthLayout title="Sign up is closed" intro={`${name} isn’t taking new accounts right now.`}>
+        <Link to="/login" className={linkClass}>
+          Back to login
+        </Link>
+      </AuthLayout>
+    );
+  }
   return (
     <AuthLayout title="Create an account">
       <AuthForm
@@ -52,7 +79,12 @@ export function SignupPage() {
         defaults={{ display_name: '', email: '', password: '' }}
         fields={[
           { name: 'display_name', label: 'Name', autoComplete: 'name' },
-          { name: 'email', label: 'Email', type: 'email', autoComplete: 'username' },
+          {
+            name: 'email',
+            label: 'Email',
+            type: 'email',
+            autoComplete: 'username',
+          },
           {
             name: 'password',
             label: 'Password',
@@ -67,8 +99,8 @@ export function SignupPage() {
         }}
       />
       <p className="text-body-sm text-muted">
-        Lowtide records the songs you play, how long you listen, what you skip and how long you use the app. It uses
-        this for your history, for suggestions and for statistics that the owner of this app can see.{' '}
+        {name} records the songs you play, how long you listen, what you skip and how long you use the app. It uses this
+        for your history, for suggestions and for statistics that the owner of this app can see.{' '}
         <Link to="/privacy" className="text-accent underline underline-offset-4">
           Read what is recorded
         </Link>
@@ -95,7 +127,14 @@ export function ForgotPasswordPage() {
         <AuthForm
           schema={z.object({ email })}
           defaults={{ email: '' }}
-          fields={[{ name: 'email', label: 'Email', type: 'email', autoComplete: 'username' }]}
+          fields={[
+            {
+              name: 'email',
+              label: 'Email',
+              type: 'email',
+              autoComplete: 'username',
+            },
+          ]}
           submitLabel="Send link"
           onSubmit={async (body) => {
             await unwrap(api.POST('/api/v1/auth/password/forgot', { body }));
@@ -146,7 +185,11 @@ export function ResetPasswordPage() {
         ]}
         submitLabel="Save password"
         onSubmit={async ({ password }) => {
-          await unwrap(api.POST('/api/v1/auth/password/reset', { body: { token, password } }));
+          await unwrap(
+            api.POST('/api/v1/auth/password/reset', {
+              body: { token, password },
+            }),
+          );
           setDone(true);
         }}
       />

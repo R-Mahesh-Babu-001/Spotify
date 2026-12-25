@@ -25,6 +25,8 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
   `lib/api/session.ts` holds the login. The access token stays in memory; never put it in storage.
 - Pages inside `RequireLogin` in `routes.tsx` need a login. Below 1024px the shell has bottom navigation and a mini
   player, from 1024px (`desk:`) a sidebar and a player bar.
+- `features/admin`: pages use `SubHeader`, `PageBody`, `Loaded` and `usePages`; changes go through `useAction`. `RequireRole` in
+  `routes.tsx` and `useCan` hide what a role may not do. Times there use `lib/dates.ts` (India time).
 - Icons come from `components/ui/icons.tsx`. Never edit it: add a line to `scripts/icons.mjs` and run `npm run icons`.
 - Shared components take props and never fetch. Show every state of a new one on `/dev/ui` (development only).
 - Do not pass position or display classes to a shared component. Wrap it instead.
@@ -37,6 +39,7 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
 - Layers: routers, services, models, schemas. No business logic in routers.
 - Services raise `AppError` subclasses. All errors use the `Problem` schema; never echo input or internal reasons.
 - Endpoints get services, the database and the user from `api/deps.py`. Admin endpoints take `Viewer`, `Editor` or `Owner`.
+- Every admin change is written with `audit.record` in the same transaction. A test checks that listeners get 403 from every admin endpoint.
 - Listener queries use `is_listenable()`, so drafts and unprocessed songs never leak. Lists use `fetch_page`.
 - Files are uploaded with signed links and processed by `SongProcessor` inside the API. There is no Redis and no worker.
 - To stop using a file, queue it with `queue_deletions` in the same transaction.
@@ -67,7 +70,8 @@ Backend (in `backend/`):
 
 Frontend (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run dev`
 - `npm run compare` compares the designed pages with Stitch and checks all pages at four widths; `-- search` runs one. It needs `npm run dev`, the seeded API, and
-  `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener (`seed --history-for EMAIL` gives it recent songs).
+  `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener, `COMPARE_ADMIN_EMAIL` and `COMPARE_ADMIN_PASSWORD` of an owner (`seed --history-for EMAIL` gives it recent songs).
 - `npm run e2e` walks through the main flows in Edge. Same needs as `compare`; it creates a test account each time.
+- `npm run e2e:admin` uploads a song, plays it and finds the play in the admin area. Needs the same owner.
 - `npm run screenshots -- dev/ui` captures 360, 768, 1280 and 1600px and checks accessibility. Needs `npm run dev`.
   Look at the images in `frontend/screenshots/` too.

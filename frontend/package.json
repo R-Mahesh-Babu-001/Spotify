@@ -16,6 +16,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "compare": "node scripts/compare-design.mjs",
     "e2e": "node scripts/e2e.mjs",
+    "e2e:admin": "node scripts/e2e-admin.mjs",
     "icons": "node scripts/icons.mjs",
     "api:types": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts"
   },
@@ -30,6 +31,7 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@hookform/resolvers": "^7.0.29",
     "@tanstack/react-query": "^5.108.9",
+    "music-metadata": "^13.7.0",
     "openapi-fetch": "^0.17.0",
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",

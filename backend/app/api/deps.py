@@ -11,6 +11,7 @@ from app.core.config import Settings
 from app.core.errors import ForbiddenError, UnauthorizedError
 from app.models import Role, User
 from app.services.auth import AuthService
+from app.services.images import ImageService
 from app.services.presenter import Presenter
 from app.services.processing import SongProcessor
 from app.services.rate_limit import RateLimiter
@@ -59,12 +60,17 @@ def _uploads(session: Db, storage: Storage, settings: AppSettings) -> UploadServ
     return UploadService(session, storage, settings)
 
 
+def _images(session: Db, storage: Storage, settings: AppSettings) -> ImageService:
+    return ImageService(session, storage, settings)
+
+
 def _presenter(storage: Storage) -> Presenter:
     return Presenter(storage)
 
 
 type Auth = Annotated[AuthService, Depends(_auth)]
 type Uploads = Annotated[UploadService, Depends(_uploads)]
+type Images = Annotated[ImageService, Depends(_images)]
 type Present = Annotated[Presenter, Depends(_presenter)]
 
 

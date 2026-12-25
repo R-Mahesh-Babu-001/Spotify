@@ -24,6 +24,9 @@ LOGIN_PER_ADDRESS = Limit("login-address", 50, 15 * 60)
 SIGNUP_PER_ADDRESS = Limit("signup-address", 10, 60 * 60)
 RESET_PER_ACCOUNT = Limit("reset-account", 3, 60 * 60)
 RESET_PER_ADDRESS = Limit("reset-address", 20, 60 * 60)
+RESET_BY_ADMIN = Limit("reset-admin", 5, 60 * 60)
+REQUESTS_PER_USER = Limit("requests-user", 20, 60 * 60)
+SEARCH_MISSES_PER_USER = Limit("misses-user", 60, 60 * 60)
 UPLOAD_PER_USER = Limit("upload-user", 200, 60 * 60)
 
 

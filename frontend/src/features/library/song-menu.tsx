@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router';
 import type { TrackSummary } from '@/components/music/types';
 import { IconButton } from '@/components/ui/icon-button';
-import { Disc3, Ellipsis, Heart, ListEnd, ListPlus, ListStart, UserRound } from '@/components/ui/icons';
+import { Disc3, Ellipsis, Flag, Heart, ListEnd, ListPlus, ListStart, UserRound } from '@/components/ui/icons';
 import { Menu, type MenuItem } from '@/components/ui/menu';
 import { showToast } from '@/components/ui/toast-store';
 import { player } from '@/features/player/player-engine';
+import { tellTeam } from '@/features/shell/tell-team';
 import { choosePlaylistFor } from './add-to-playlist';
 import { useIsLiked, useToggleLike } from './likes';
 
@@ -63,12 +64,31 @@ export function SongMenu({ track, extra = [], current = false, variant = 'quiet'
       },
     },
     ...(artist
-      ? [{ label: 'Go to artist', icon: UserRound, onSelect: () => void navigate(`/artist/${artist.id}`) }]
+      ? [
+          {
+            label: 'Go to artist',
+            icon: UserRound,
+            onSelect: () => void navigate(`/artist/${artist.id}`),
+          },
+        ]
       : []),
     ...(album
-      ? [{ label: 'Go to album', icon: Disc3, onSelect: () => void navigate(`/album/${album.id}`) }]
+      ? [
+          {
+            label: 'Go to album',
+            icon: Disc3,
+            onSelect: () => void navigate(`/album/${album.id}`),
+          },
+        ]
       : []),
     ...extra,
+    {
+      label: 'Report a problem',
+      icon: Flag,
+      onSelect: () => {
+        tellTeam({ kind: 'report', song: track });
+      },
+    },
   ];
 
   return (

@@ -22,7 +22,7 @@ API docs: http://localhost:8000/docs
 ## Test
 - Backend: `uv run pytest`, `uv run ruff check .`, `uv run mypy`
 - Frontend: `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`
-- Whole app in a browser, with the API and `npm run dev` running: `npm run e2e` and `npm run compare` (see the scripts)
+- Whole app in a browser, with the API and `npm run dev` running: `npm run e2e`, `npm run e2e:admin` and `npm run compare` (see the scripts)
 
 Windows Smart App Control can block mypy. GitHub Actions runs it as well.
 

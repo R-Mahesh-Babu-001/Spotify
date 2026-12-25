@@ -82,6 +82,8 @@ In `backend`:
 Seeding again is safe: it skips songs that exist. To also fill "Recently played" for your account, add
 `--history-for you@example.com`.
 
+The admin area is at `/admin`, or under Profile. Invite the rest of the team there, in More > Admins & Roles.
+
 Start the API:
 
     uv run python -m uvicorn app.main:create_app --factory --port 8000
@@ -100,4 +102,4 @@ development database, or contains tables that the tests did not create.
 - **Signed upload HTTP 403:** the key belongs to another bucket or is read-only, or the secret was cut off.
 
 ## Password reset emails
-With `SMTP_HOST` empty, the reset link is written to the API's log. Production refuses to start without SMTP.
+With `SMTP_HOST` empty, reset links and team invitations are written to the API's log. Production refuses to start without SMTP.

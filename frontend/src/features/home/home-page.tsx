@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { Disc3, Settings } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AppHeader, NotificationsLink } from '@/features/shell/app-header';
+import { HomeBanner } from './banner';
 import { greeting } from './greeting';
 import { type HomeSection, useHome } from './use-home';
 
@@ -32,6 +33,7 @@ export function HomePage() {
             </Link>
           </div>
         </div>
+        <HomeBanner />
         {home.isPending ? (
           <HomeSkeleton />
         ) : home.isError ? (

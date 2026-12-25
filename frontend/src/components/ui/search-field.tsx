@@ -10,6 +10,8 @@ type SearchFieldProps = Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'ty
   loading?: boolean;
   /** Key hint shown while the field is empty, for example "/". */
   shortcut?: string;
+  /** The admin screens have smaller icons, and Songs also a lower field. */
+  look?: 'listener' | 'admin' | 'compact';
 };
 
 export function SearchField({
@@ -18,6 +20,7 @@ export function SearchField({
   onValueChange,
   loading = false,
   shortcut,
+  look = 'listener',
   className,
   ...props
 }: SearchFieldProps) {
@@ -28,7 +31,8 @@ export function SearchField({
     <div className={cx('relative', className)}>
       <Icon
         className={cx(
-          'pointer-events-none absolute inset-y-0 left-3.25 my-auto size-6 text-muted',
+          'pointer-events-none absolute inset-y-0 my-auto text-muted',
+          look === 'listener' ? 'left-3.25 size-6' : 'left-3.5 size-5',
           loading && 'animate-spin',
         )}
       />
@@ -41,7 +45,14 @@ export function SearchField({
         onChange={(event) => {
           onValueChange(event.target.value);
         }}
-        className="h-12 w-full rounded-panel border border-control bg-surface pr-12 pb-0.5 pl-11.5 text-body-lg transition placeholder:text-muted disabled:opacity-45 over:border-ink [&::-webkit-search-cancel-button]:hidden"
+        className={cx(
+          'w-full rounded-panel border border-control bg-surface pr-12 transition placeholder:text-muted disabled:opacity-45 over:border-ink [&::-webkit-search-cancel-button]:hidden',
+          {
+            listener: 'h-12 pb-0.5 pl-11.5 text-body-lg',
+            admin: 'h-12 pl-11 text-body-lg',
+            compact: 'h-11 pl-10 text-body-md',
+          }[look],
+        )}
         {...props}
       />
       {value ? (

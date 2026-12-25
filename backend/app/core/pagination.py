@@ -20,6 +20,10 @@ class Page[T](BaseModel):
     next_cursor: str | None
 
 
+class CountedPage[T](Page[T]):
+    total: int
+
+
 class InvalidCursorError(AppError):
     code = "invalid_cursor"
 
@@ -35,6 +39,17 @@ def decode_cursor(cursor: str) -> UUID:
         raise InvalidCursorError(
             "This page link is not valid. Start again from page one."
         ) from error
+
+
+async def fetch_offset[M](
+    session: AsyncSession, query: Select[tuple[M]], *, cursor: str | None, limit: int
+) -> tuple[Sequence[M], str | None]:
+    """For short admin lists in any order. The query must be ordered, with an ID at the end."""
+    if cursor and not (cursor.isascii() and cursor.isdigit() and len(cursor) < 8):
+        raise InvalidCursorError("This page link is not valid. Start again from page one.")
+    start = int(cursor or 0)
+    rows = (await session.scalars(query.offset(start).limit(limit + 1))).all()
+    return rows[:limit], str(start + limit) if len(rows) > limit else None
 
 
 async def fetch_page[M](

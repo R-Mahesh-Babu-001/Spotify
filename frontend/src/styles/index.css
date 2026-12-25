@@ -35,6 +35,11 @@
   --color-on-accent: #351000; /* on-primary-fixed */
   --color-focus: #ffb693; /* primary: keyboard focus, not designed in Stitch */
   --color-error: #ffb4ab;
+  /* Only in the admin area. */
+  --color-error-fill: #93000a; /* error-container, always at 20 to 40% */
+  --color-info: #9ccaff; /* tertiary: scheduled and new */
+  --color-info-fill: #059eff; /* tertiary-container, always at 20% */
+  --color-outline: #a98a7d; /* outline: quiet text next to charts and dates */
   /* Only in Library, which Stitch draws with its own greys, and behind the full player. */
   --color-card: #141414;
   --color-card-hover: #1f1f1f;
@@ -92,6 +97,7 @@
   --spacing: 0.25rem;
   --spacing-touch: 2.75rem;
 
+  --radius-check: 4px;
   --radius-art: 8px;
   --radius-panel: 12px;
   --radius-full: 9999px;

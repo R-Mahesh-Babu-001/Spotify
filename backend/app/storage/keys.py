@@ -21,12 +21,26 @@ def track(song_id: UUID, bitrate: int) -> str:
     return f"tracks/{song_id}/{bitrate}.m4a"
 
 
+def replacement(song_id: UUID, upload_id: UUID) -> str:
+    # A new name each time, so a late deletion of the last upload cannot hit this one.
+    return f"uploads/{song_id}/{upload_id}"
+
+
+def source_image(image_id: UUID) -> str:
+    return f"uploads/images/{image_id}"
+
+
 def cover_prefix(owner_id: UUID) -> str:
     return f"covers/{owner_id}"
 
 
 def cover(prefix: str, size: int) -> str:
     return f"{prefix}/{size}.webp"
+
+
+def wide(prefix: str) -> str:
+    """A 16:9 picture, for banners and notifications."""
+    return f"{prefix}/wide.webp"
 
 
 def covers(prefix: str) -> list[str]:

@@ -23,14 +23,21 @@ import { QueueItem } from '@/components/music/queue-item';
 import { ShortcutTile } from '@/components/music/shortcut-tile';
 import { SongRow } from '@/components/music/song-row';
 import type { TrackSummary } from '@/components/music/types';
+import { Avatar } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
+import { CheckBox } from '@/components/ui/check-box';
+import { Chips, Segmented } from '@/components/ui/choice';
 import { Dialog } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { SelectField, TextArea, TextField } from '@/components/ui/field';
+import { FileButton, FileDrop } from '@/components/ui/file-drop';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Menu } from '@/components/ui/menu';
+import { ProgressBar } from '@/components/ui/progress-bar';
 import { SearchField } from '@/components/ui/search-field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Slider } from '@/components/ui/slider';
@@ -48,6 +55,7 @@ const sections = [
   ['song-row', 'SongRow', SongRowDemo],
   ['buttons', 'Button, IconButton', ButtonsDemo],
   ['fields', 'Input, SearchField, Slider, Switch', FieldsDemo],
+  ['admin', 'Admin: fields, filters, badges, files', AdminDemo],
   ['tiles', 'Artwork, GenreTile, LibraryRow', TilesDemo],
   ['queue', 'QueueItem', QueueDemo],
   ['lyrics', 'LyricsView', LyricsDemo],
@@ -301,6 +309,61 @@ function FieldsDemo() {
         <Specimen label="Off"><Switch label="Private session" checked={false} onChange={setPublic} /></Specimen>
       </div>
     </>
+  );
+}
+
+const periods = [
+  { value: 'week', label: '7 days' },
+  { value: 'month', label: '30 days' },
+] as const;
+
+function AdminDemo() {
+  const [period, setPeriod] = useState<'week' | 'month'>('week');
+  const [checked, setChecked] = useState(true);
+  const files = (chosen: File[]) => {
+    showToast({ message: `${String(chosen.length)} chosen` });
+  };
+  return (
+    <div className="grid gap-6 tablet:grid-cols-2">
+      <Specimen label="TextField"><TextField label="Song title" required placeholder="e.g. Midnight Pulse" /></Specimen>
+      <Specimen label="Error"><TextField label="Artist" required error="Enter the artist." /></Specimen>
+      <Specimen label="Hint and disabled"><TextField label="Album" hint="Leave empty for a single" disabled /></Specimen>
+      <Specimen label="SelectField"><SelectField label="Genre"><option>Ambient</option><option>Indie</option></SelectField></Specimen>
+      <Specimen label="TextArea"><TextArea label="Lyrics" rows={3} /></Specimen>
+      <Specimen label="Chips"><Chips label="Period" options={periods} value={period} onChange={setPeriod} /></Specimen>
+      <Specimen label="Chips, light"><Chips label="Period, light" tone="light" options={periods} value={period} onChange={setPeriod} /></Specimen>
+      <Specimen label="Segmented"><Segmented label="Period, segmented" options={periods} value={period} onChange={setPeriod} /></Specimen>
+      <Specimen label="CheckBox"><CheckBox label="Select all" showLabel checked={checked} onChange={setChecked} /></Specimen>
+      <Specimen label="Mixed"><CheckBox label="Some" showLabel mixed checked={false} onChange={setChecked} /></Specimen>
+      <Specimen label="Badge">
+        <div className="flex flex-wrap gap-2">
+          <Badge tone="accent" dot>Published</Badge>
+          <Badge tone="info" dot>Scheduled</Badge>
+          <Badge tone="neutral" dot>Draft</Badge>
+          <Badge tone="danger" dot>Hidden</Badge>
+          <Badge tone="fresh">New</Badge>
+          <Badge tone="solid">Owner</Badge>
+          <Badge tone="plain">Editor</Badge>
+          <Badge tone="quiet">Viewer</Badge>
+        </div>
+      </Specimen>
+      <Specimen label="Avatar">
+        <div className="flex items-center gap-3">
+          <Avatar name="Maya Lin" size="sm" />
+          <Avatar name="Maya Lin" />
+          <Avatar name="Maya Lin" size="lg" />
+          <Avatar name="Maya Lin" size="xl" />
+        </div>
+      </Specimen>
+      <Specimen label="ProgressBar"><ProgressBar value={64} label="Storage used" /></Specimen>
+      <Specimen label="Nearly full"><ProgressBar value={92} label="Storage used, nearly full" tone="error" /></Specimen>
+      <Specimen label="FileDrop"><FileDrop label="Choose audio" accept="audio/*" onFiles={files} className="p-6">Tap to add audio</FileDrop></Specimen>
+      <Specimen label="FileButton">
+        <FileButton label="Choose a picture" accept="image/*" onFiles={files} className="min-h-touch rounded-full border border-raised bg-bar px-4 text-label-lg">
+          Choose a picture
+        </FileButton>
+      </Specimen>
+    </div>
   );
 }
 

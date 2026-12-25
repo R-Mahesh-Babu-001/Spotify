@@ -3,6 +3,7 @@
 import hmac
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from http import HTTPStatus
 from uuid import UUID
 
 import structlog
@@ -14,10 +15,13 @@ from app.core import security
 from app.core.config import Settings
 from app.core.errors import AppError, ConflictError, ForbiddenError, UnauthorizedError
 from app.db.session import Sessions
-from app.models import PasswordResetToken, Role, Session, User, UserStatus
+from app.models import AppConfig, PasswordResetToken, Role, Session, User, UserStatus
+from app.services.app_config import get_config
 from app.services.mail import Mailer
+from app.services.users import end_sessions
 
 RESET_MINUTES = 30
+INVITE_DAYS = 3
 # Two tabs can refresh at the same moment. The second one is not theft.
 REFRESH_GRACE = timedelta(seconds=10)
 
@@ -36,6 +40,15 @@ class AccountBlockedError(ForbiddenError):
     code = "account_blocked"
 
 
+class SignupsClosedError(ForbiddenError):
+    code = "signups_closed"
+
+
+class MaintenanceError(AppError):
+    status = HTTPStatus.SERVICE_UNAVAILABLE
+    code = "maintenance"
+
+
 class SessionEndedError(UnauthorizedError):
     code = "session_ended"
 
@@ -50,14 +63,6 @@ class Login:
     access_token: str
     # None means: keep the cookie you have.
     refresh_token: str | None
-
-
-async def _revoke_all(session: AsyncSession, user_id: UUID, reason: str) -> None:
-    await session.execute(
-        update(Session)
-        .where(Session.user_id == user_id, Session.revoked_at.is_(None))
-        .values(revoked_at=datetime.now(UTC), revoke_reason=reason)
-    )
 
 
 class AuthService:
@@ -83,6 +88,9 @@ class AuthService:
     async def signup(
         self, email: str, password: str, display_name: str, user_agent: str | None
     ) -> Login:
+        config = await get_config(self._session)
+        if not config.allow_signups or config.maintenance_mode:
+            raise SignupsClosedError("New accounts cannot be created at the moment.")
         user = User(
             email=email,
             password_hash=await security.hash_password(password),
@@ -177,8 +185,9 @@ class AuthService:
         if ids is None:
             raise UnauthorizedError("Please log in.")
         user_id, session_id = ids
-        user = await self._session.scalar(
-            select(User)
+        paused = select(AppConfig.maintenance_mode).limit(1).scalar_subquery()
+        found = await self._session.execute(
+            select(User, paused)
             .join(Session, Session.user_id == User.id)
             .where(
                 User.id == user_id,
@@ -188,8 +197,12 @@ class AuthService:
                 Session.expires_at > datetime.now(UTC),
             )
         )
-        if user is None:
+        row = found.one_or_none()
+        if row is None:
             raise SessionEndedError("Please log in again.")
+        user, maintenance = row
+        if maintenance and not user.role.includes(Role.viewer):
+            raise MaintenanceError("We are working on the app. Please come back soon.")
         return user
 
     async def reset_password(self, token: str, password: str) -> None:
@@ -216,26 +229,40 @@ class AuthService:
             .where(PasswordResetToken.user_id == user_id, PasswordResetToken.used_at.is_(None))
             .values(used_at=now)
         )
-        await _revoke_all(self._session, user_id, "password_reset")
+        await end_sessions(self._session, user_id, "password_reset")
         await self._session.commit()
 
 
 async def send_reset_link(sessions: Sessions, mailer: Mailer, email: str) -> None:
     """Runs after the response, so its speed does not reveal whether the account exists."""
     try:
-        async with sessions.begin() as session:
-            user = await session.scalar(select(User).where(User.email == email))
-            if user is None or user.status is UserStatus.blocked:
-                return
-            token = security.new_secret()
-            session.add(
-                PasswordResetToken(
-                    user_id=user.id,
-                    token_hash=security.digest(token),
-                    expires_at=datetime.now(UTC) + timedelta(minutes=RESET_MINUTES),
-                )
-            )
-            address = user.email
-        await mailer.send_password_reset(address, token, RESET_MINUTES)
+        token = await _new_link(sessions, email, timedelta(minutes=RESET_MINUTES))
+        if token:
+            await mailer.send_password_reset(email, token, RESET_MINUTES)
     except Exception:
         log.exception("password_reset_failed")
+
+
+async def send_invite_link(sessions: Sessions, mailer: Mailer, email: str) -> None:
+    try:
+        token = await _new_link(sessions, email, timedelta(days=INVITE_DAYS))
+        if token:
+            await mailer.send_invite(email, token, INVITE_DAYS)
+    except Exception:
+        log.exception("invite_failed")
+
+
+async def _new_link(sessions: Sessions, email: str, valid_for: timedelta) -> str | None:
+    async with sessions.begin() as session:
+        user = await session.scalar(select(User).where(User.email == email))
+        if user is None or user.status is UserStatus.blocked:
+            return None
+        token = security.new_secret()
+        session.add(
+            PasswordResetToken(
+                user_id=user.id,
+                token_hash=security.digest(token),
+                expires_at=datetime.now(UTC) + valid_for,
+            )
+        )
+    return token

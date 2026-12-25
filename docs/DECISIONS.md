@@ -60,7 +60,7 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Search is not rate limited.** The brief asks for login, signup and upload.
 - **Demo data:** Stitch credits some songs to real musicians. Their titles and artwork are used, with fictional artists.
 - **Tests** use PostgreSQL and an S3 server in memory, never the R2 bucket.
-- **Not built yet:** bulk upload, folder import and the orphaned files command (phase 4).
+- **Not built yet:** folder import and the orphaned files command (phase 4).
 
 ## Frontend foundation
 - **Dark only.** Stitch has no light theme, so the theme switch and the light colors are gone.
@@ -89,3 +89,26 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Album, artist, genre, liked songs and recently played** have no design. They use the Playlist page.
 - **The download button** of Playlist is left out until downloads work.
 - **Playlist cards on Home** open the playlist. Songs play.
+
+## Admin
+- **Roles are fixed.** Viewer: catalog and numbers, read only. Editor: also songs, Home, playlists, notifications, requests,
+  and users (see, message, password reset). Owner: also block, delete, roles, invites, activity log and settings. The
+  switches on Admins & Roles only show this; they can't be changed. A row for "Help listeners" was added.
+- **Days are days in Asia/Kolkata**, also in charts, scheduling and the CSV file.
+- **Active users** opened the app in the period. **Returning** ones came on more than one day; its change is in
+  percentage points. **Songs played** counts plays, by the 30 second rule.
+- **Deleting a song deletes its plays** from the statistics too. Hiding keeps them.
+- **Live activity** refreshes each minute while visible, so that Neon can sleep. Viewers don't see it: it names people.
+- **Notifications** arrive under the bell in the app. Push to a locked phone comes with the PWA phase, and the page says so.
+- **Scheduled songs and notifications** need no timer: they appear when their time has passed and somebody looks.
+- **Bulk upload:** up to 25 files, two at a time. Tags are read in the browser, details can come from a CSV file. The
+  server finds duplicates by the hash of the file.
+- **Replaced audio** goes live when it is ready. Until then, and if it fails, listeners hear the old version.
+- **Home Manager:** pinned songs come first in Trending and New Releases. Recently Played and Made for You can't have pins.
+  "Feature on Home" pins in New Releases. The banner is on Home only while one is set.
+- **Merging** suggests names that look alike; a person chooses which one stays. Artists with songs can't be deleted.
+- **App name and logo** in Settings change the app, but not the name of an installed app. No SVG logos: they can contain code.
+- **Invites** are emailed links that work for 3 days.
+- **Listeners** can request a song, report a problem and send feedback from Profile, the song menu and an empty search. Stitch
+  has no screen for it. Searches that find nothing are counted without a name.
+- **No bottom player in the admin area**, as in Stitch. Music continues.

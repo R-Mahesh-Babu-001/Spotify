@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
-import { Equalizer } from '@/components/ui/icons';
+import { Clock, Equalizer } from '@/components/ui/icons';
+import { useAppConfig } from '@/features/shell/app-config';
 import { refreshSession, useSession } from '@/lib/api/session';
 
 function useSessionCheck() {
@@ -14,18 +17,33 @@ function useSessionCheck() {
 
 function Splash() {
   const status = useSession((state) => state.status);
+  const { name, maintenance } = useAppConfig();
+  const again = () => {
+    useSession.setState({ status: 'checking' });
+  };
   return (
     <main className="grid min-h-dvh place-items-center p-4">
       {status === 'unreachable' ? (
-        <ErrorState
-          title="Lowtide isn’t answering"
-          message="Check your connection. You are still logged in on this device."
-          onRetry={() => {
-            useSession.setState({ status: 'checking' });
-          }}
-        />
+        maintenance ? (
+          <EmptyState
+            icon={Clock}
+            title={`${name} is being updated`}
+            message="It will be back soon. You stay logged in."
+            action={
+              <Button variant="secondary" onClick={again}>
+                Try again
+              </Button>
+            }
+          />
+        ) : (
+          <ErrorState
+            title={`${name} isn’t answering`}
+            message="Check your connection. You are still logged in on this device."
+            onRetry={again}
+          />
+        )
       ) : (
-        <div role="status" aria-label="Loading Lowtide">
+        <div role="status" aria-label="Loading">
           <Equalizer className="size-12 animate-pulse text-accent" />
         </div>
       )}

@@ -146,16 +146,20 @@ class Ffmpeg:
         return result.returncode == 0 and target.exists() and target.stat().st_size > 0
 
     def resize_artwork(self, path: Path, targets: dict[int, Path]) -> None:
+        self.resize_image(path, {(size, size): target for size, target in targets.items()})
+
+    def resize_image(self, path: Path, targets: dict[tuple[int, int], Path]) -> None:
+        """Fill each size completely. What does not fit is cut off on both sides."""
         demuxer = sniff_image(path)
         streams = self._probe(path, demuxer).get("streams", [])
         width, height = (int(streams[0].get(side) or 0) for side in ("width", "height"))
         if not width or not height or width * height > MAX_IMAGE_PIXELS:
             raise MediaError("The artwork is damaged or too large.")
         command = [self._ffmpeg, "-v", "error", "-y", *self._input(path, demuxer)]
-        for size, target in targets.items():
-            square = f"scale={size}:{size}:force_original_aspect_ratio=increase:flags=lanczos"
+        for (wide, high), target in targets.items():
+            fill = f"scale={wide}:{high}:force_original_aspect_ratio=increase:flags=lanczos"
             command += ["-map", "0:v:0", "-frames:v", "1", "-map_metadata", "-1"]
-            command += ["-vf", f"{square},crop={size}:{size}"]
+            command += ["-vf", f"{fill},crop={wide}:{high}"]
             command += ["-c:v", "libwebp", "-quality", "82", "-f", "webp", str(target)]
         if self._run(command).returncode != 0:
             raise MediaError("The artwork could not be converted.")

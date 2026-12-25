@@ -13,8 +13,8 @@ def record(
     action: str,
     *,
     target_type: str,
-    target_id: UUID,
-    target_name: str,
+    target_id: UUID | None = None,
+    target_name: str | None = None,
     details: dict[str, Any] | None = None,
 ) -> None:
     """Add an audit entry to the current transaction: both are saved, or neither."""

@@ -1,33 +1,52 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
+import { initials } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, Heart, History, LogOut, Pencil, Shield } from '@/components/ui/icons';
+import {
+  AdminPanel,
+  Campaign,
+  ChevronRight,
+  Heart,
+  History,
+  type IconType,
+  LogOut,
+  MusicNote,
+  Pencil,
+  Shield,
+} from '@/components/ui/icons';
 import { Dialog } from '@/components/ui/dialog';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { showToast } from '@/components/ui/toast-store';
+import { allows, roleNames } from '@/features/admin/access';
 import { player } from '@/features/player/player-engine';
 import { forgetPlayer } from '@/features/player/session';
 import { clearRecentSearches } from '@/features/search/recent-searches';
 import { Page } from '@/features/shell/page';
+import { tellTeam } from '@/features/shell/tell-team';
 import { api, ApiError, unwrap } from '@/lib/api/client';
 import { tracker } from '@/features/tracking';
 import { endSession, type User, useSession } from '@/lib/api/session';
-
-const roleNames = { user: 'Listener', viewer: 'Viewer', editor: 'Editor', owner: 'Owner' };
-
-/** The first letter as people see it, also in scripts that combine several characters. */
-function initial(name: string): string {
-  const [first] = new Intl.Segmenter().segment(name);
-  return first?.segment.toLocaleUpperCase() ?? '';
-}
 
 const links = [
   { to: '/recent', label: 'Recently played', icon: History },
   { to: '/liked', label: 'Liked songs', icon: Heart },
   { to: '/privacy', label: 'Privacy', icon: Shield },
 ];
+
+const line =
+  'flex min-h-14 w-full items-center gap-3 px-4 text-left text-title-sm transition-colors -outline-offset-2 over:bg-raised';
+
+function LineContent({ icon: Icon, children }: { icon: IconType; children: ReactNode }) {
+  return (
+    <>
+      <Icon className="size-5 text-muted" />
+      <span className="flex-1">{children}</span>
+      <ChevronRight className="size-5 text-muted" />
+    </>
+  );
+}
 
 export function ProfilePage() {
   const user = useSession((state) => state.user);
@@ -48,7 +67,10 @@ export function ProfilePage() {
     } catch {
       if (user) tracker.start(user.id);
       setLeaving(false);
-      showToast({ tone: 'error', message: 'Couldn’t log out. Check your connection.' });
+      showToast({
+        tone: 'error',
+        message: 'Couldn’t log out. Check your connection.',
+      });
     }
   }
 
@@ -60,7 +82,7 @@ export function ProfilePage() {
           aria-hidden="true"
           className="grid size-14 shrink-0 place-items-center rounded-full bg-highest text-headline-sm"
         >
-          {initial(user.display_name)}
+          {initials(user.display_name)}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-title-lg">{user.display_name}</p>
@@ -76,17 +98,34 @@ export function ProfilePage() {
         />
       </section>
       <nav aria-label="Your account" className="mb-8 overflow-hidden rounded-panel bg-surface">
-        {links.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className="flex min-h-14 items-center gap-3 px-4 text-title-sm transition-colors -outline-offset-2 over:bg-raised"
-          >
-            <Icon className="size-5 text-muted" />
-            <span className="flex-1">{label}</span>
-            <ChevronRight className="size-5 text-muted" />
+        {allows(user.role, 'viewer') && (
+          <Link to="/admin" className={line}>
+            <LineContent icon={AdminPanel}>Admin</LineContent>
+          </Link>
+        )}
+        {links.map(({ to, label, icon }) => (
+          <Link key={to} to={to} className={line}>
+            <LineContent icon={icon}>{label}</LineContent>
           </Link>
         ))}
+        <button
+          type="button"
+          className={line}
+          onClick={() => {
+            tellTeam({ kind: 'song', title: '' });
+          }}
+        >
+          <LineContent icon={MusicNote}>Request a song</LineContent>
+        </button>
+        <button
+          type="button"
+          className={line}
+          onClick={() => {
+            tellTeam({ kind: 'feedback' });
+          }}
+        >
+          <LineContent icon={Campaign}>Send feedback</LineContent>
+        </button>
       </nav>
       <Button variant="secondary" icon={LogOut} loading={leaving} onClick={() => void logOut()}>
         Log out

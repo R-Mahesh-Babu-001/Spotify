@@ -3,16 +3,19 @@ import type { ReactNode } from 'react';
 import { type DefaultValues, type FieldValues, type Path, useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { CircleAlert, Equalizer } from '@/components/ui/icons';
+import { CircleAlert } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
+import { useAppConfig } from '@/features/shell/app-config';
+import { BrandMark } from '@/features/shell/brand';
 import { ApiError } from '@/lib/api/client';
 
 export function AuthLayout({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+  const { name } = useAppConfig();
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
       <p className="flex items-center gap-3 text-headline-sm font-bold tracking-tight">
-        <Equalizer className="size-6 text-accent" />
-        Lowtide
+        <BrandMark />
+        {name}
       </p>
       <div className="space-y-1">
         <h1 className="text-headline-lg">{title}</h1>

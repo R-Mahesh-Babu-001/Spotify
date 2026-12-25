@@ -1,4 +1,5 @@
 import asyncio
+import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -203,7 +204,7 @@ async def test_every_admin_endpoint_checks_the_role(
         if not path.startswith("/api/v1/admin"):
             continue
         for method in methods:
-            url = path.replace("{song_id}", str(Role)).replace("{user_id}", str(Role))
+            url = re.sub(r"\{\w+\}", "anything", path)
             assert (await http.request(method, url)).status_code == 401, (method, path)
             refused = await http.request(method, url, headers=user)
             assert refused.status_code == 403, (method, path)
@@ -211,7 +212,7 @@ async def test_every_admin_endpoint_checks_the_role(
                 refused = await http.request(method, url, headers=viewer)
                 assert refused.status_code == 403, (method, path)
             checked += 1
-    assert checked >= 9
+    assert checked >= 50
 
 
 async def test_only_owners_change_roles(
