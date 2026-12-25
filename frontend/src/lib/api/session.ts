@@ -40,29 +40,56 @@ export function endSession(): void {
   useSession.setState({ status: 'out', user: null });
 }
 
+const GIVE_UP_AFTER_MS = 20_000;
+const WAIT_FOR_OTHER_TAB_MS = 5_000;
+
+/** Only our own server can end a login. A Wi-Fi login page or a proxy can answer 401 and 403 too. */
+async function hasEnded(response: Response): Promise<boolean> {
+  if (response.status === 204) return true; // Nobody is logged in here.
+  if (response.status !== 401 && response.status !== 403) return false;
+  const problem = (await response.json()) as { code?: unknown } | null;
+  return typeof problem?.code === 'string';
+}
+
 async function requestRefresh(): Promise<boolean> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => {
+    stop.abort();
+  }, GIVE_UP_AFTER_MS);
   try {
-    const response = await fetch('/api/v1/auth/refresh', { method: 'POST' });
+    const response = await fetch('/api/v1/auth/refresh', { method: 'POST', signal: stop.signal });
     if (response.status === 200) {
       startSession((await response.json()) as AccessToken);
       return true;
     }
-    void response.body?.cancel(); // An answer that nobody reads keeps its connection busy.
-    // 204: nobody is logged in here. 4xx: the login ended.
-    if (response.status < 500) {
+    if (await hasEnded(response)) {
       endSession();
       return false;
     }
   } catch {
-    // Offline or the server is down. The login may still be valid.
+    // Offline, too slow, or the server is down. The login may still be valid.
+  } finally {
+    clearTimeout(timer);
+    stop.abort(); // An answer that nobody reads would keep its connection busy.
   }
   if (useSession.getState().status === 'checking') useSession.setState({ status: 'unreachable' });
   return false;
 }
 
+/** Tabs share the cookie, so they renew it one after the other. A tab that hangs is not waited for. */
+async function inTurn(): Promise<boolean> {
+  if (!('locks' in navigator)) return requestRefresh();
+  const signal = AbortSignal.timeout(WAIT_FOR_OTHER_TAB_MS);
+  try {
+    return await navigator.locks.request('lowtide-refresh', { signal }, requestRefresh);
+  } catch {
+    return requestRefresh();
+  }
+}
+
 /** Many requests can need a new token at once. They share one refresh. */
 export function refreshSession(): Promise<boolean> {
-  refreshing ??= requestRefresh().finally(() => {
+  refreshing ??= inTurn().finally(() => {
     refreshing = null;
   });
   return refreshing;

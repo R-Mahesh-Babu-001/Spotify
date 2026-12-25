@@ -22,7 +22,7 @@ from app.services.users import end_sessions
 
 RESET_MINUTES = 30
 INVITE_DAYS = 3
-# Two tabs can refresh at the same moment. The second one is not theft.
+# Two tabs can refresh at the same moment. The second one keeps the cookie of the first.
 REFRESH_GRACE = timedelta(seconds=10)
 
 log = structlog.stdlib.get_logger("app.auth")
@@ -141,19 +141,22 @@ class AuthService:
             raise AccountBlockedError("This account is blocked.")
 
         new_token: str | None = None
-        if hmac.compare_digest(digest, session.token_hash):
-            secret = security.new_secret()
-            session.previous_token_hash = session.token_hash
-            session.token_hash = security.digest(secret)
-            session.rotated_at = now
-            session.expires_at = now + timedelta(days=self._settings.refresh_token_days)
-            new_token = f"{session.id}.{secret}"
-        elif not (
-            session.previous_token_hash
-            and hmac.compare_digest(digest, session.previous_token_hash)
-            and session.rotated_at
-            and now - session.rotated_at < REFRESH_GRACE
-        ):
+        current = hmac.compare_digest(digest, session.token_hash)
+        # Nobody has used the current token yet, or this one would not be the previous one any more.
+        # So the answer with the current token got lost on the way.
+        previous = hmac.compare_digest(digest, session.previous_token_hash or "")
+        if current or previous:
+            just_now = session.rotated_at and now - session.rotated_at < REFRESH_GRACE
+            if current or not just_now:
+                secret = security.new_secret()
+                # The token just used stays valid until the new one is used. If the current one had
+                # arrived after all, its owner is refused next time, and the session ends.
+                session.previous_token_hash = digest
+                session.token_hash = security.digest(secret)
+                session.rotated_at = now
+                session.expires_at = now + timedelta(days=self._settings.refresh_token_days)
+                new_token = f"{session.id}.{secret}"
+        else:
             # An old token came back: somebody has a copy. End the session for both sides.
             session.revoked_at = now
             session.revoke_reason = "token_reuse"
