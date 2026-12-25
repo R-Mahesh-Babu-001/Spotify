@@ -99,6 +99,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** give every version its own file name and switch in the database. **Effort:** medium. **Confirmed** (failure simulated)
 
 ### A-09 "Try again" cannot work after a duplicate or damaged file
+- **Fixed** in `ce60164`: for a duplicate or damaged file the page shows only "Choose another file", and keeps the details that were typed.
 - **Where:** `frontend/src/features/admin/upload/send.ts:184-192`; `backend/app/services/uploads.py:192-193`
 - **Wrong:** the upload was deleted, so the server refuses every retry, but the page still offers the button.
 - **Reproduce:** upload the same file twice, then press "Try again" on the second.
