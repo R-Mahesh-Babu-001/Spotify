@@ -108,7 +108,7 @@ class CatalogService:
     async def update(self, actor: User, entry_id: UUID, body: CatalogUpdate) -> CatalogItem:
         entry = await self._get(entry_id)
         sent = body.model_dump(exclude_unset=True)
-        # First: this also saves what has changed so far, and only both changes together may be allowed.
+        # First, because this saves what has changed so far. A new name may only be free there.
         artist = (
             await find_or_create_artist(self._session, sent["artist"])
             if isinstance(entry, Album) and "artist" in sent
