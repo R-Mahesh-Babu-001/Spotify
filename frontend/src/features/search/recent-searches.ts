@@ -22,9 +22,17 @@ function change(items: RecentSearch[]): void {
   }
 }
 
+/** Hides the list, without deleting it. */
+export function closeRecentSearches(): void {
+  useRecentSearches.setState({ userId: null, items: [] });
+}
+
+/** Shows the list of this person. Lists of anybody else on this device are deleted. */
 export function loadRecentSearches(userId: string): void {
   let items: RecentSearch[] = [];
   try {
+    const others = Object.keys(localStorage).filter((key) => key.startsWith(PREFIX) && key !== PREFIX + userId);
+    for (const key of others) localStorage.removeItem(key);
     items = JSON.parse(localStorage.getItem(PREFIX + userId) ?? '[]') as RecentSearch[];
   } catch {
     // Nothing usable was saved.

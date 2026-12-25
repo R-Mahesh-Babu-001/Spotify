@@ -40,6 +40,16 @@ export function endSession(): void {
   useSession.setState({ status: 'out', user: null });
 }
 
+/**
+ * Runs when the person who was logged in is gone: logged out, blocked, expired, or replaced by somebody
+ * else in another tab. Whatever is kept in memory for a person must be cleared here.
+ */
+export function onUserChange(run: () => void): void {
+  useSession.subscribe(({ user }, before) => {
+    if (before.user && before.user.id !== user?.id) run();
+  });
+}
+
 const GIVE_UP_AFTER_MS = 20_000;
 const WAIT_FOR_OTHER_TAB_MS = 5_000;
 

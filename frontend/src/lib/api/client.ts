@@ -1,6 +1,6 @@
 import createClient from 'openapi-fetch';
 import type { components, paths } from './schema';
-import { getAccessToken, refreshSession } from './session';
+import { getAccessToken, refreshSession, useSession } from './session';
 
 export type Problem = components['schemas']['Problem'];
 
@@ -15,9 +15,12 @@ async function authorizedFetch(request: Request): Promise<Response> {
   const isAuth = new URL(request.url).pathname.startsWith('/api/v1/auth/');
   if (isAuth) return globalThis.fetch(request);
   const second = request.clone();
+  const userId = useSession.getState().user?.id;
   const response = await globalThis.fetch(withToken(request));
   if (response.status !== 401) return response;
-  return (await refreshSession()) ? globalThis.fetch(withToken(second)) : response;
+  // Somebody else can be logged in by now, in another tab. This request is not theirs.
+  const again = (await refreshSession()) && useSession.getState().user?.id === userId;
+  return again ? globalThis.fetch(withToken(second)) : response;
 }
 
 // Same origin: Vite proxies the API in development. In production the API serves the app itself.

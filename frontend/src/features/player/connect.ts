@@ -1,7 +1,8 @@
+import { clearToasts } from '@/components/ui/toast-store';
 import { tracker } from '@/features/tracking';
 import { api, ApiError, unwrap } from '@/lib/api/client';
 import { toTrack } from '@/lib/api/mappers';
-import { loadRecentSearches } from '@/features/search/recent-searches';
+import { closeRecentSearches, loadRecentSearches } from '@/features/search/recent-searches';
 import { downloads } from '@/features/downloads';
 import { useDownloads } from '@/features/downloads/manager';
 import { lastUserId, useSession } from '@/lib/api/session';
@@ -48,9 +49,17 @@ export function connectPlayer(): void {
       if (status === 'in') void downloads.check();
       return;
     }
+    const someoneLeft = userId !== null;
     userId = id;
     forget?.();
     forget = null;
+    if (someoneLeft) {
+      // The login ended without logging out. The queue is still there if the same person comes back.
+      void tracker.stop({ forget: false });
+      player.clear();
+      closeRecentSearches();
+      clearToasts();
+    }
     if (id) {
       tracker.start(id);
       loadRecentSearches(id);
@@ -62,9 +71,6 @@ export function connectPlayer(): void {
       });
     } else {
       downloads.close();
-      // The login ended without logging out. The queue is still there for the next login.
-      void tracker.stop({ forget: false });
-      player.clear();
     }
   });
   usePlayerStore.subscribe(({ status }) => {

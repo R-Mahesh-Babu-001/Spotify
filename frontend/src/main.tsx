@@ -8,7 +8,7 @@ import { watchInstall } from '@/features/pwa/install';
 import { startServiceWorker } from '@/features/pwa/update';
 import { AppTitle } from '@/features/shell/app-config';
 import { clearOldData } from '@/lib/old-data';
-import { refreshSession } from '@/lib/api/session';
+import { onUserChange, refreshSession } from '@/lib/api/session';
 import { createQueryClient } from '@/lib/query-client';
 import { routes } from './routes';
 import './styles/index.css';
@@ -18,9 +18,12 @@ if (!root) throw new Error('Missing #root element');
 
 watchInstall();
 await clearOldData();
+const queryClient = createQueryClient();
+onUserChange(() => {
+  queryClient.clear();
+});
 connectPlayer();
 void refreshSession(); // Now, so that it doesn't wait for the code of the page.
-const queryClient = createQueryClient();
 const router = createBrowserRouter(routes);
 
 createRoot(root).render(
