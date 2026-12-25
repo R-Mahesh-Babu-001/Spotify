@@ -9,10 +9,10 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 
 from app.core.config import Settings
-from app.models import AuditEntry, Genre, Role, Song, StorageDeletion
+from app.models import Album, AuditEntry, Genre, Role, Song, StorageDeletion
 from tests.conftest import Headers, LoginAs
 
 pytestmark = pytest.mark.integration
@@ -563,3 +563,77 @@ async def test_giving_up_a_replacement_removes_what_was_made(
     ready = await replace(song["id"], samples["flac"])
     assert ready["processing_status"] == "ready"
     assert _files(bucket) == {(await _audio(live_app, bucket))[0]}
+
+
+async def _storage_is_exact(
+    live_app: FastAPI, http: AsyncClient, editor: Headers, bucket: Any
+) -> None:
+    report = (await http.get("/api/v1/admin/storage", headers=editor)).json()
+    assert report["used_bytes"] == sum(item.size for item in bucket.objects.all())
+    async with live_app.state.sessions() as session:
+        assert await session.scalar(select(StorageDeletion)) is None
+
+
+async def test_no_file_is_forgotten_or_miscounted(
+    live_app: FastAPI, http: AsyncClient, bucket: Any, samples: dict[str, Path], editor: Headers,
+    upload: Upload, replace: Upload,
+) -> None:  # fmt: skip
+    song = await upload(samples["mp3"], samples["art"])
+    await _storage_is_exact(live_app, http, editor, bucket)
+    await replace(song["id"], samples["wav"])
+    await _storage_is_exact(live_app, http, editor, bucket)
+
+    # A replacement whose file arrived, but that was never finished.
+    files = _files(bucket)
+    url = f"{ADMIN}/{song['id']}"
+    data = samples["flac"].read_bytes()
+    body = {"file_name": "a.mp3", "content_type": "audio/mpeg", "size_bytes": len(data)}
+    link = (await http.post(f"{url}/audio", json=body, headers=editor)).json()["audio"]
+    async with httpx.AsyncClient() as browser:
+        await browser.put(link["url"], content=data, headers=link["headers"])
+    assert _files(bucket) != files
+    async with live_app.state.sessions.begin() as session:
+        await session.execute(update(Song).values(updated_at=datetime.now(UTC) - timedelta(days=2)))
+    await live_app.state.processor.clean_up()
+    assert _files(bucket) == files
+    assert (await http.get(url, headers=editor)).json()["processing_status"] == "ready"
+    await _storage_is_exact(live_app, http, editor, bucket)
+
+
+async def test_deleting_an_artist_deletes_the_album_covers(
+    live_app: FastAPI, http: AsyncClient, bucket: Any, samples: dict[str, Path], editor: Headers
+) -> None:
+    data = samples["art"].read_bytes()
+    body = {"content_type": "image/png", "size_bytes": len(data)}
+    image = (await http.post("/api/v1/admin/images", json=body, headers=editor)).json()
+    async with httpx.AsyncClient() as browser:
+        await browser.put(image["upload"]["url"], content=data, headers=image["upload"]["headers"])
+    catalog = "/api/v1/admin/catalog"
+    album = {"name": "Shore", "artist": "One", "image_id": image["id"]}
+    assert (await http.post(f"{catalog}/albums", json=album, headers=editor)).status_code == 201
+    artist = (await http.get(f"{catalog}/artists", headers=editor)).json()["items"][0]
+    gone = await http.delete(f"{catalog}/artists/{artist['id']}", headers=editor)
+    assert gone.status_code == 204
+    await live_app.state.processor.wait()
+    await live_app.state.processor.run_deletions()
+    assert _files(bucket) == set()
+    await _storage_is_exact(live_app, http, editor, bucket)
+
+
+async def test_an_album_deleted_meanwhile_leaves_no_covers(
+    live_app: FastAPI, bucket: Any, samples: dict[str, Path], upload: Upload,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # fmt: skip
+    processor = live_app.state.processor
+    convert = processor._convert
+
+    async def slowly(job: Any) -> Any:
+        result = await convert(job)
+        async with live_app.state.sessions.begin() as session:
+            await session.execute(delete(Album))
+        return result
+
+    monkeypatch.setattr(processor, "_convert", slowly)
+    song = await upload(samples["tagged"], album="Tides")
+    assert song["processing_status"] == "ready"
+    assert _files(bucket) == {f"tracks/{song['id']}/128.m4a"}

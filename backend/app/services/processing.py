@@ -48,8 +48,8 @@ class _Job:
     source_key: str
     artwork_source_key: str | None
     source_bytes: int
-    # The song already plays: only its audio changes.
-    is_replacement: bool
+    # Not None: the song already plays, and only its audio changes.
+    audio_key: str | None
 
     @property
     def version(self) -> str | None:
@@ -62,7 +62,10 @@ class _Result:
     duration_ms: int
     high_quality: bool
     cover_prefix: str | None
-    stored_bytes: int
+    audio_bytes: int
+    cover_bytes: int
+    # The size of the audio that this one replaces.
+    replaced_bytes: int
 
 
 def _sha256(path: Path) -> str:
@@ -201,7 +204,7 @@ class SongProcessor:
             code, keep = "internal_error", True
             detail = "Something went wrong on our side. Try again."
         else:
-            log.info("song_ready", duration_ms=result.duration_ms, bytes=result.stored_bytes)
+            log.info("song_ready", duration_ms=result.duration_ms, bytes=result.audio_bytes)
             return
         log.warning("song_failed", code=code)
         await self._steadily(lambda: self._fail(song_id, code, detail, keep_source=keep))
@@ -233,7 +236,7 @@ class SongProcessor:
                 song.source_key,
                 song.artwork_source_key,
                 song.source_bytes or 0,
-                song.audio_key is not None,
+                song.audio_key,
             )
 
     async def _requeue(self, song_id: UUID) -> None:
@@ -262,10 +265,10 @@ class SongProcessor:
             tracks = {bitrate: work / f"{bitrate}.m4a" for bitrate in bitrates}
             duration_ms = await run(self._ffmpeg.convert_audio, source, info.demuxer, tracks)
 
-            stored = 0
+            audio_bytes = cover_bytes = 0
             for bitrate, path in tracks.items():
                 key = keys.track(job.song_id, bitrate, job.version)
-                stored += await self._storage.upload(path, key, "audio/mp4")
+                audio_bytes += await self._storage.upload(path, key, "audio/mp4")
             prefix = None
             if covers:
                 # Explicit artwork belongs to the song, unless its album still has none.
@@ -273,18 +276,27 @@ class SongProcessor:
                 owner = job.album_id if shared and job.album_id else job.song_id
                 prefix = keys.cover_prefix(owner)
                 for size, path in covers.items():
-                    stored += await self._storage.upload(
+                    cover_bytes += await self._storage.upload(
                         path, keys.cover(prefix, size), "image/webp"
                     )
             if self._settings.audio_keep_originals:
                 original = keys.original_audio(job.song_id, job.version)
-                stored += await self._storage.upload(source, original, "application/octet-stream")
-            return _Result(sha256, duration_ms, 256 in tracks, prefix, stored)
+                audio_bytes += await self._storage.upload(
+                    source, original, "application/octet-stream"
+                )
+            replaced = await self._size_of_audio(job) if job.audio_key else 0
+            high = 256 in tracks
+            return _Result(sha256, duration_ms, high, prefix, audio_bytes, cover_bytes, replaced)
+
+    async def _size_of_audio(self, job: _Job) -> int:
+        files = keys.audio_files(job.song_id, keys.version_of_track(job.audio_key or ""))
+        found = [await self._storage.head(key) for key in files]
+        return sum(file.size for file in found if file)
 
     async def _make_covers(
         self, job: _Job, work: Path, source: Path, demuxer: str, embedded: bool
     ) -> dict[int, Path]:
-        if job.is_replacement:
+        if job.audio_key:
             return {}
         picture = work / "picture"
         if job.artwork_source_key:
@@ -329,17 +341,22 @@ class SongProcessor:
                 song.processing_status = ProcessingStatus.ready
                 song.source_sha256 = result.sha256
                 song.duration_ms = result.duration_ms
-                song.stored_bytes = result.stored_bytes
+                # The cover of the song stays when its audio is replaced, and still needs its space.
+                song.stored_bytes = max(0, song.stored_bytes - result.replaced_bytes)
+                song.stored_bytes += result.audio_bytes
                 high = keys.track(job.song_id, 256, job.version)
                 song.audio_key = keys.track(job.song_id, 128, job.version)
                 song.audio_high_key = high if result.high_quality else None
                 song.failure_code = song.failure_detail = None
-                if result.cover_prefix and result.cover_prefix == keys.cover_prefix(job.song_id):
-                    song.artwork_key = result.cover_prefix
-                elif result.cover_prefix and job.album_id:
-                    album = await session.get(Album, job.album_id)
-                    if album:
-                        album.artwork_key = result.cover_prefix
+                if prefix := result.cover_prefix:
+                    is_own = prefix == keys.cover_prefix(job.song_id)
+                    owner = song if is_own else await session.get(Album, job.album_id)
+                    # Not if the album was deleted or got another picture in the meantime.
+                    if owner and owner.artwork_key in {None, prefix}:
+                        owner.artwork_key = prefix
+                        song.stored_bytes += result.cover_bytes
+                    else:
+                        await queue_deletions(session, keys.covers(prefix))
                 # The upload is deleted only now, after everything made from it is saved.
                 sources = [job.source_key, job.artwork_source_key]
                 await queue_deletions(session, [key for key in sources if key])
@@ -349,8 +366,10 @@ class SongProcessor:
 
     async def _discard(self, session: AsyncSession, job: _Job, result: _Result) -> None:
         made = [*keys.audio_files(job.song_id, job.version), job.source_key]
-        if result.cover_prefix and result.cover_prefix == keys.cover_prefix(job.song_id):
-            made += keys.covers(result.cover_prefix)
+        if result.cover_prefix:
+            album = await session.get(Album, job.album_id) if job.album_id else None
+            if album is None or album.artwork_key != result.cover_prefix:
+                made += keys.covers(result.cover_prefix)
         await queue_deletions(session, made)
 
     async def _fail(self, song_id: UUID, code: str, detail: str, *, keep_source: bool) -> None:
@@ -395,8 +414,9 @@ class SongProcessor:
             for song in abandoned:
                 if song.audio_key:
                     # Only a replacement never arrived. The song keeps the audio it has.
+                    await queue_deletions(session, upload_keys(song))
                     song.processing_status = ProcessingStatus.ready
-                    song.source_key = None
+                    song.source_key = song.artwork_source_key = None
                     continue
                 await queue_deletions(session, file_keys(song))
                 await session.delete(song)

@@ -149,7 +149,11 @@ class CatalogService:
                 raise InUseError(
                     f"This artist still has {songs} {noun}. Delete or move them first."
                 )
-            await self._session.execute(delete(Album).where(Album.artist_id == entry.id))
+            albums = await self._session.scalars(
+                delete(Album).where(Album.artist_id == entry.id).returning(Album.artwork_key)
+            )
+            for artwork_key in albums.all():
+                await self._images.drop(artwork_key)
         touched = await self._song_ids([entry.id])
         self._record(actor, entry, "deleted")
         await self._images.drop(entry.artwork_key)
