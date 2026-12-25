@@ -53,3 +53,15 @@ it('recovers with retry after the server could not be reached', async () => {
   await userEvent.click(retry);
   expect(await screen.findByText('Everything is running.')).toBeInTheDocument();
 });
+
+it('asks once, and again only when told to', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  fetchMock.mockImplementation(() => reply(200, { ready: true, checks: [] }));
+  renderPage();
+  expect(await screen.findByText('Everything is running.')).toBeInTheDocument();
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  vi.useRealTimers();
+  await userEvent.click(screen.getByRole('button', { name: 'Check again' }));
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
