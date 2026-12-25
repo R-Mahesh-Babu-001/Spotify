@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#003357",
+            "background": "#131313",
+            "secondary-container": "#7b3409",
+            "on-primary-fixed": "#351000",
+            "on-secondary-fixed-variant": "#783207",
+            "on-tertiary-fixed-variant": "#00497b",
+            "tertiary-fixed": "#d0e4ff",
+            "surface": "#131313",
+            "primary-fixed-dim": "#ffb693",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "surface-bright": "#3a3939",
+            "surface-container-low": "#1c1b1b",
+            "on-surface": "#e5e2e1",
+            "on-primary-container": "#572000",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#059eff",
+            "on-primary": "#561f00",
+            "secondary-fixed-dim": "#ffb693",
+            "surface-tint": "#ffb693",
+            "inverse-on-surface": "#313030",
+            "outline": "#a98a7d",
+            "on-surface-variant": "#e2bfb0",
+            "primary-container": "#ff6b00",
+            "primary-fixed": "#ffdbcc",
+            "surface-container-lowest": "#0e0e0e",
+            "error-container": "#93000a",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#351000",
+            "on-secondary-container": "#ffa173",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#001d35",
+            "secondary-fixed": "#ffdbcc",
+            "secondary": "#ffb693",
+            "primary": "#ffb693",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary": "#003257",
+            "tertiary": "#9ccaff",
+            "on-primary-fixed-variant": "#7a3000",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#a04100",
+            "outline-variant": "#5a4136",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-secondary": "#561f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-surface-container-lowest relative flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 flex justify-between items-center w-full px-4 h-14 z-40 bg-surface-container dark:bg-surface-container">
+<div class="flex items-center gap-2">
+<button aria-label="Go back" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-title-lg font-title-lg font-bold text-on-surface dark:text-on-surface tracking-tight">Settings</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container/15 text-primary-container font-label-sm text-label-sm">Admin</span>
+</div>
+<button aria-label="Notifications" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+<!-- App Identity Card -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-xl p-4 space-y-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">tune</span>
+<h2 class="font-title-md text-title-md text-on-surface">App Identity</h2>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="app-name">App Name</label>
+<input class="w-full bg-surface-container border border-surface-container-high rounded-xl px-3.5 py-2.5 font-body-lg text-body-lg text-on-surface placeholder-on-surface-variant focus:outline-none focus:border-on-surface transition-colors" id="app-name" type="text" value="Music"/>
+</div>
+<div class="space-y-2">
+<span class="block font-label-md text-label-md text-on-surface-variant">App Logo</span>
+<div class="flex items-center gap-4">
+<div class="w-14 h-14 rounded-xl bg-surface-container border border-surface-container-high flex items-center justify-center shrink-0">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-surface-container-lowest">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">music_note</span>
+</div>
+</div>
+<div class="flex-1">
+<button class="rounded-full bg-surface-container border border-surface-container-high px-4 py-2 font-label-lg text-label-lg text-on-surface hover:bg-surface-container-high active:scale-95 transition-all duration-150 inline-flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">upload</span>
+<span>Upload Logo</span>
+</button>
+<p class="mt-1 font-label-sm text-label-sm text-on-surface-variant">SVG or PNG, max 2 MB</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Storage Card -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">database</span>
+<h2 class="font-title-md text-title-md text-on-surface">Storage</h2>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">64.2 GB / 100 GB</span>
+</div>
+<div class="space-y-2">
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 64.2%;"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>64.2% used</span>
+<span>35.8 GB free</span>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="upload-limit">Upload Size Limit</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container border border-surface-container-high rounded-xl px-3.5 py-2.5 pr-10 font-body-md text-body-md text-on-surface focus:outline-none focus:border-on-surface transition-colors" id="upload-limit">
+<option value="50">50 MB</option>
+<option value="100">100 MB</option>
+<option selected="" value="200">200 MB</option>
+<option value="500">500 MB</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">expand_more</span>
+</div>
+</div>
+</section>
+<!-- Access & System Card -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-xl p-4 space-y-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">shield_person</span>
+<h2 class="font-title-md text-title-md text-on-surface">Access &amp; System</h2>
+</div>
+<!-- Allow new signups -->
+<div class="flex items-center justify-between gap-3 py-1">
+<div class="space-y-0.5">
+<p class="font-body-lg text-body-lg text-on-surface">Allow new signups</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Enable public user registration</p>
+</div>
+<button aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary-container transition-colors duration-200 ease-in-out focus:outline-none" data-toggle="signup" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-surface-container-lowest transition duration-200 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="h-px bg-surface-container-high"></div>
+<!-- Maintenance mode -->
+<div class="flex items-center justify-between gap-3 py-1">
+<div class="space-y-0.5">
+<p class="font-body-lg text-body-lg text-on-surface">Maintenance mode</p>
+<p class="font-body-sm text-body-sm text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+<span>Warning: Locks out all non-admin users</span>
+</p>
+</div>
+<button aria-checked="false" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-high transition-colors duration-200 ease-in-out focus:outline-none" data-toggle="maintenance" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-surface-variant transition duration-200 ease-in-out translate-x-0"></span>
+</button>
+</div>
+</section>
+<!-- Save Changes CTA -->
+<div class="pt-2">
+<button class="w-full rounded-full bg-primary-container text-surface-container-lowest font-label-lg text-label-lg py-3.5 px-6 hover:opacity-95 active:scale-95 transition-all duration-150 flex items-center justify-center gap-2" id="save-btn" type="button">
+<span>Save Changes</span>
+</button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 h-16 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-label-sm font-label-sm mt-0.5">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined">music_note</span>
+<span class="text-label-sm font-label-sm mt-0.5">Songs</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined">add</span>
+<span class="text-label-sm font-label-sm mt-0.5">Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-label-sm font-label-sm mt-0.5">Users</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container font-semibold active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">more_horiz</span>
+<span class="text-label-sm font-label-sm mt-0.5">More</span>
+</a>
+</nav>
+</div>
+<script>
+    document.querySelectorAll('.toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isChecked = btn.getAttribute('aria-checked') === 'true';
+        const nextState = !isChecked;
+        btn.setAttribute('aria-checked', String(nextState));
+        const knob = btn.querySelector('span');
+        const isMaintenance = btn.dataset.toggle === 'maintenance';
+
+        if (nextState) {
+          btn.classList.remove('bg-surface-container-high');
+          btn.classList.add(isMaintenance ? 'bg-error' : 'bg-primary-container');
+          knob.classList.remove('translate-x-0', 'bg-on-surface-variant');
+          knob.classList.add('translate-x-5', 'bg-surface-container-lowest');
+        } else {
+          btn.classList.remove('bg-primary-container', 'bg-error');
+          btn.classList.add('bg-surface-container-high');
+          knob.classList.remove('translate-x-5', 'bg-surface-container-lowest');
+          knob.classList.add('translate-x-0', 'bg-on-surface-variant');
+        }
+      });
+    });
+
+    const saveBtn = document.getElementById('save-btn');
+    saveBtn.addEventListener('click', () => {
+      const originalText = saveBtn.innerHTML;
+      saveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span><span>Saved</span>';
+      setTimeout(() => {
+        saveBtn.innerHTML = originalText;
+      }, 1500);
+    });
+  </script>
+</body></html>

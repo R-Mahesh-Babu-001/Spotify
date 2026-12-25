@@ -7,8 +7,9 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOW
 COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock ./
 
-# Used by CI: adds the test, lint and type-check tools.
+# Used by CI: adds FFmpeg and the test, lint and type-check tools.
 FROM base AS dev
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 RUN uv sync --locked
 COPY . .
 

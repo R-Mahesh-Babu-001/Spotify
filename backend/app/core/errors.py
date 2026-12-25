@@ -17,9 +17,40 @@ class AppError(Exception):
     status = HTTPStatus.BAD_REQUEST
     code = "bad_request"
 
-    def __init__(self, detail: str) -> None:
+    def __init__(self, detail: str, *, headers: dict[str, str] | None = None) -> None:
         super().__init__(detail)
         self.detail = detail
+        self.headers = headers
+
+
+class NotFoundError(AppError):
+    status = HTTPStatus.NOT_FOUND
+    code = "not_found"
+
+
+class ConflictError(AppError):
+    status = HTTPStatus.CONFLICT
+    code = "conflict"
+
+
+class UnauthorizedError(AppError):
+    status = HTTPStatus.UNAUTHORIZED
+    code = "unauthorized"
+
+
+class ForbiddenError(AppError):
+    status = HTTPStatus.FORBIDDEN
+    code = "forbidden"
+
+
+class RateLimitedError(AppError):
+    status = HTTPStatus.TOO_MANY_REQUESTS
+    code = "rate_limited"
+
+
+class StorageFullError(AppError):
+    status = HTTPStatus.INSUFFICIENT_STORAGE
+    code = "storage_full"
 
 
 def problem_response(
@@ -48,7 +79,7 @@ def problem_response(
 
 async def _handle_app_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)  # noqa: S101 - narrows the type for mypy
-    return problem_response(exc.status, exc.code, exc.detail)
+    return problem_response(exc.status, exc.code, exc.detail, headers=exc.headers)
 
 
 async def _handle_http_error(_: Request, exc: Exception) -> JSONResponse:

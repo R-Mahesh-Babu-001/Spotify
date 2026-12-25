@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admins &amp; Roles</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#003357",
+            "background": "#131313",
+            "secondary-container": "#7b3409",
+            "on-primary-fixed": "#351000",
+            "on-secondary-fixed-variant": "#783207",
+            "on-tertiary-fixed-variant": "#00497b",
+            "tertiary-fixed": "#d0e4ff",
+            "surface": "#131313",
+            "primary-fixed-dim": "#ffb693",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "surface-bright": "#3a3939",
+            "surface-container-low": "#1c1b1b",
+            "on-surface": "#e5e2e1",
+            "on-primary-container": "#572000",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#059eff",
+            "on-primary": "#561f00",
+            "secondary-fixed-dim": "#ffb693",
+            "surface-tint": "#ffb693",
+            "inverse-on-surface": "#313030",
+            "outline": "#a98a7d",
+            "on-surface-variant": "#e2bfb0",
+            "primary-container": "#ff6b00",
+            "primary-fixed": "#ffdbcc",
+            "surface-container-lowest": "#0e0e0e",
+            "error-container": "#93000a",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#351000",
+            "on-secondary-container": "#ffa173",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#001d35",
+            "secondary-fixed": "#ffdbcc",
+            "secondary": "#ffb693",
+            "primary": "#ffb693",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary": "#003257",
+            "tertiary": "#9ccaff",
+            "on-primary-fixed-variant": "#7a3000",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#a04100",
+            "outline-variant": "#5a4136",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-secondary": "#561f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-surface-container-lowest relative flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 flex justify-between items-center w-full px-4 h-14 z-40 bg-surface-container dark:bg-surface-container">
+<div class="flex items-center gap-2">
+<button aria-label="Go back" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="text-title-lg font-title-lg font-bold tracking-tight text-on-surface dark:text-on-surface">Admins &amp; Roles</h1>
+</div>
+<button class="h-9 px-4 rounded-full bg-primary-container text-surface-container-lowest font-label-lg text-label-lg flex items-center gap-1 active:scale-95 transition-all duration-150" id="inviteBtn" type="button">
+<span>+ Invite</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 pb-28 space-y-6">
+<!-- Role Filter & Permissions Section -->
+<section aria-labelledby="roles-heading" class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface" id="roles-heading">Role Permissions</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 active roles</span>
+</div>
+<!-- Role Selector Pills -->
+<div aria-label="Select role" class="grid grid-cols-3 gap-2" role="tablist">
+<button aria-selected="true" class="role-tab min-h-[44px] rounded-xl px-3 py-2.5 bg-surface-container-low border border-primary-container flex flex-col items-start justify-center active:scale-95 transition-all duration-150" data-role="Owner" role="tab" type="button">
+<span class="font-label-lg text-label-lg text-primary-container">Owner</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">1 member</span>
+</button>
+<button aria-selected="false" class="role-tab min-h-[44px] rounded-xl px-3 py-2.5 bg-surface-container-low border border-surface-container-high flex flex-col items-start justify-center active:scale-95 transition-all duration-150" data-role="Editor" role="tab" type="button">
+<span class="font-label-lg text-label-lg text-on-surface">Editor</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2 members</span>
+</button>
+<button aria-selected="false" class="role-tab min-h-[44px] rounded-xl px-3 py-2.5 bg-surface-container-low border border-surface-container-high flex flex-col items-start justify-center active:scale-95 transition-all duration-150" data-role="Viewer" role="tab" type="button">
+<span class="font-label-lg text-label-lg text-on-surface">Viewer</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2 members</span>
+</button>
+</div>
+<!-- Permission Switches Card -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-xl p-4 space-y-1">
+<div class="flex items-center justify-between pb-2 mb-1 border-b border-surface-container-high">
+<span class="font-title-sm text-title-sm text-on-surface" id="selectedRoleLabel">Owner Access</span>
+<span class="font-label-sm text-label-sm text-primary-container">Full control</span>
+</div>
+<div class="flex items-center justify-between min-h-[48px]">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Manage songs</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Upload, edit, and publish tracks</p>
+</div>
+<button aria-checked="true" class="perm-switch w-11 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors duration-150" data-perm="songs" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest block"></span>
+</button>
+</div>
+<div class="flex items-center justify-between min-h-[48px]">
+<div>
+<p class="font-body-md text-body-md text-on-surface">Manage users</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Invite admins and assign roles</p>
+</div>
+<button aria-checked="true" class="perm-switch w-11 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors duration-150" data-perm="users" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest block"></span>
+</button>
+</div>
+<div class="flex items-center justify-between min-h-[48px]">
+<div>
+<p class="font-body-md text-body-md text-on-surface">View analytics</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Streams, revenue, and listener stats</p>
+</div>
+<button aria-checked="true" class="perm-switch w-11 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors duration-150" data-perm="analytics" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest block"></span>
+</button>
+</div>
+<div class="flex items-center justify-between min-h-[48px]">
+<div>
+<p class="font-body-md text-body-md text-on-surface">System settings</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">API keys, billing, and audio CDN</p>
+</div>
+<button aria-checked="true" class="perm-switch w-11 h-6 rounded-full bg-primary-container p-0.5 flex items-center justify-end transition-colors duration-150" data-perm="settings" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest block"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- Admin Team List -->
+<section aria-labelledby="team-heading" class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface" id="team-heading">Admin Team</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">5 members</span>
+</div>
+<div class="bg-surface-container-low border border-surface-container-high rounded-xl divide-y divide-surface-container-high">
+<!-- Member 1 -->
+<div class="flex items-center justify-between p-3 min-h-[64px]">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0 border border-surface-container-high" data-alt="A close-up editorial portrait of a young male music producer in a dimly lit studio, wearing minimal black apparel. Subtle warm orange rim lighting highlights his profile against a deep obsidian #0A0A0A background, reflecting a sleek, high-contrast nocturnal aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDByGTFjQM5lojoNlW0lRC21y4XC0c8-am8MuFTMoe1MvVr8TSAEGqDM9muo365oC1vWnZ7Tbdt0MNEuXAcKtkkAedPW7VJqU2gxBLkFl4N5zqKCMZFZuUGTheYY1kbUWDwLpDwmqqvop8oO4MkvdqMNEez3sFLfdOqPRz2jh1gsiA6nXnXKKwwrtAJenK9J1AgvpLstAPc7zqbvCBjmEt6GDBqZm6HkcNANVHF4eY"/>
+<div class="min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Alex Mercer</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">alex@nocturne.fm</p>
+</div>
+</div>
+<span class="shrink-0 ml-2 px-2.5 py-1 rounded-full bg-primary-container text-surface-container-lowest font-label-sm text-label-sm font-semibold">Owner</span>
+</div>
+<!-- Member 2 -->
+<div class="flex items-center justify-between p-3 min-h-[64px]">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0 border border-surface-container-high" data-alt="A minimalist studio portrait of a female audio curator with sleek dark hair, illuminated by soft, moody lighting against a dark charcoal #161616 backdrop. Her expression is calm and focused, matching a high-craft, nocturnal music streaming brand aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAphLgjfxD44_7s6Yut0vba0P7aXrvWVIV2Gzv8PKa1SW02QK_ECgQ7Vs05huUGB7BgARaT-mpVsrnVXwraObADGEHznYZzOZfdg7VM0H2lq36NFk6mRCyvrOaLPsYPQs3hMNO9AuFBvW8x6Gel3fyKQg44_NXXbv_mhu60UvDip_sBtkiosOMW5DwSS2yqivGFI0IMM-qdB3nUuOLU_K5rgr6xiVsO3nVvLI7uVjE"/>
+<div class="min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Elena Vance</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">elena@nocturne.fm</p>
+</div>
+</div>
+<span class="shrink-0 ml-2 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">Editor</span>
+</div>
+<!-- Member 3 -->
+<div class="flex items-center justify-between p-3 min-h-[64px]">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0 border border-surface-container-high" data-alt="A modern, high-contrast portrait of a male sound engineer wearing studio headphones around his neck, set against a deep obsidian #0A0A0A background with subtle warm orange ambient reflections. Clean, minimalist photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUvuBhbbh981mt6sIhUx2fIqqY4S-8-pRiH1yrx7JWLVpX8kvrC-6NfuP9nGsVHFk_SYk8-eGDGYEvMaZXT3-WbDlJIOGhGSRROqNJnUhz5kj8USjjsgE7ImEzU68mJXzKtYOTEgurnmcotyfejb181f65HzOQy_JWQMcETG_QxFLjLIdJkqtgmvbbMA9DmzAGVKlM3TSB49xZD4Rg8cTfwFfT3R8s5jYK0GnbC3w"/>
+<div class="min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Marcus Chen</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">marcus@nocturne.fm</p>
+</div>
+</div>
+<span class="shrink-0 ml-2 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">Editor</span>
+</div>
+<!-- Member 4 -->
+<div class="flex items-center justify-between p-3 min-h-[64px]">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-10 h-10 rounded-full object-cover shrink-0 border border-surface-container-high" data-alt="A refined, low-key portrait of a female data analyst in dark minimalist attire, photographed against a matte #161616 background with crisp, understated lighting. The mood is precise, calm, and nocturnal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbdo1MTq5QAjAE_yxFvDF8b6S0m6nk9nB_kuYyDvXY-Nnm47uEopW3RdMlgNQZJKDAwiZT_hJz9gs-47oOngEIvrX5DKxD1ypaKp8zHx8iV3O3ru1edQ3y0jxx6kS1lHfmjdkBXAoIe-LHkPKDLMmaBpLaoa5iYDlP5eHIL361C8Sm9gXUlGu5UpIBdZOTPHL10s-t7o1EfAwJ6vDn67bOs2Zz6KE9PWhXnsIRDg0"/>
+<div class="min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Sora Takahashi</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">sora@nocturne.fm</p>
+</div>
+</div>
+<span class="shrink-0 ml-2 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant border border-surface-container-high font-label-sm text-label-sm">Viewer</span>
+</div>
+</div>
+</section>
+<!-- Activity Log Section -->
+<section aria-labelledby="activity-heading" class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface" id="activity-heading">Activity Log</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Recent</span>
+</div>
+<div class="bg-surface-container-low border border-surface-container-high rounded-xl p-4 space-y-4">
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full bg-primary-container mt-1.5 shrink-0"></span>
+<div class="min-w-0">
+<p class="font-body-md text-body-md text-on-surface">Alex M. published <span class="text-primary-container font-medium">Midnight Pulse</span></p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">12m ago • Catalog</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full bg-on-surface-variant mt-1.5 shrink-0"></span>
+<div class="min-w-0">
+<p class="font-body-md text-body-md text-on-surface">Elena V. updated <span class="font-medium">Editor</span> permissions</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">1h ago • Roles</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full bg-on-surface-variant mt-1.5 shrink-0"></span>
+<div class="min-w-0">
+<p class="font-body-md text-body-md text-on-surface">Alex M. invited <span class="font-medium">Sora Takahashi</span> as Viewer</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">3h ago • Team</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-2 h-16 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#dashboard">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label-sm font-label-sm mt-0.5">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#songs">
+<span class="material-symbols-outlined" data-icon="music_note">music_note</span>
+<span class="text-label-sm font-label-sm mt-0.5">Songs</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#upload">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span class="text-label-sm font-label-sm mt-0.5">Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#users">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="text-label-sm font-label-sm mt-0.5">Users</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container font-semibold hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#more">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="text-label-sm font-label-sm mt-0.5">More</span>
+</a>
+</nav>
+</div>
+<script>
+    const rolePermissions = {
+      Owner: { songs: true, users: true, analytics: true, settings: true, subtitle: 'Full control' },
+      Editor: { songs: true, users: false, analytics: true, settings: false, subtitle: 'Catalog & stats' },
+      Viewer: { songs: false, users: false, analytics: true, settings: false, subtitle: 'Read-only' }
+    };
+
+    let currentRole = 'Owner';
+    const roleTabs = document.querySelectorAll('.role-tab');
+    const permSwitches = document.querySelectorAll('.perm-switch');
+    const selectedRoleLabel = document.getElementById('selectedRoleLabel');
+
+    function renderSwitches() {
+      const perms = rolePermissions[currentRole];
+      selectedRoleLabel.textContent = `${currentRole} Access`;
+      permSwitches.forEach(btn => {
+        const key = btn.dataset.perm;
+        const active = perms[key];
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        if (active) {
+          btn.classList.remove('bg-surface-container-high', 'justify-start');
+          btn.classList.add('bg-primary-container', 'justify-end');
+        } else {
+          btn.classList.remove('bg-primary-container', 'justify-end');
+          btn.classList.add('bg-surface-container-high', 'justify-start');
+        }
+      });
+    }
+
+    roleTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentRole = tab.dataset.role;
+        roleTabs.forEach(t => {
+          const isSelected = t === tab;
+          t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          const titleSpan = t.querySelector('span:first-child');
+          if (isSelected) {
+            t.classList.remove('border-surface-container-high');
+            t.classList.add('border-primary-container');
+            titleSpan.classList.remove('text-on-surface');
+            titleSpan.classList.add('text-primary-container');
+          } else {
+            t.classList.remove('border-primary-container');
+            t.classList.add('border-surface-container-high');
+            titleSpan.classList.remove('text-primary-container');
+            titleSpan.classList.add('text-on-surface');
+          }
+        });
+        renderSwitches();
+      });
+    });
+
+    permSwitches.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.perm;
+        rolePermissions[currentRole][key] = !rolePermissions[currentRole][key];
+        renderSwitches();
+      });
+    });
+  </script>
+</body></html>

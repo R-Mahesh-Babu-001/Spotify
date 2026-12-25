@@ -1,7 +1,11 @@
 """S3-compatible object storage. Only standard S3 calls, so any provider works."""
 
-from contextlib import AbstractAsyncContextManager
-from typing import Any, cast
+import asyncio
+import time
+from contextlib import AsyncExitStack
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Self
 
 import aioboto3
 from botocore.config import Config
@@ -9,59 +13,165 @@ from botocore.exceptions import ClientError
 
 from app.core.config import Settings
 
+IMAGE_URL_SECONDS = 7200
+_IMAGE_URL_REUSE_SECONDS = 3600
+_MAX_CACHED_URLS = 5000
+
+
+class ObjectTooLargeError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class StoredObject:
+    size: int
+    content_type: str
+
 
 class ObjectStorage:
+    """Open it once with `async with` and share it: clients are costly to create."""
+
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._session = aioboto3.Session()
+        self._bucket = settings.s3_bucket
+        self._stack = AsyncExitStack()
+        self._s3: Any = None
+        self._signer: Any = None
+        self._image_urls: dict[str, tuple[float, str]] = {}
 
-    def _client(self) -> AbstractAsyncContextManager[Any]:
-        client = self._session.client(
+    def _client(self, endpoint: str) -> Any:  # noqa: ANN401 - the SDK has no types
+        return aioboto3.Session().client(
             "s3",
-            endpoint_url=self._settings.s3_endpoint_url,
+            endpoint_url=endpoint,
             region_name=self._settings.s3_region,
             aws_access_key_id=self._settings.s3_access_key,
             aws_secret_access_key=self._settings.s3_secret_key.get_secret_value(),
             config=Config(
                 signature_version="s3v4",
                 s3={"addressing_style": "path"},
-                connect_timeout=3,
-                read_timeout=30,
-                retries={"max_attempts": 2},
+                connect_timeout=5,
+                read_timeout=60,
+                retries={"max_attempts": 3, "mode": "standard"},
+                # R2 supports only some of the checksums that newer SDKs add by default.
+                request_checksum_calculation="when_required",
+                response_checksum_validation="when_required",
             ),
         )
-        return cast("AbstractAsyncContextManager[Any]", client)
+
+    async def __aenter__(self) -> Self:
+        endpoint = self._settings.s3_endpoint_url
+        public = self._settings.s3_public_endpoint_url or endpoint
+        self._s3 = await self._stack.enter_async_context(self._client(endpoint))
+        self._signer = (
+            self._s3
+            if public == endpoint
+            else await self._stack.enter_async_context(self._client(public))
+        )
+        return self
+
+    async def __aexit__(self, *_: object) -> None:
+        await self._stack.aclose()
 
     async def ping(self) -> None:
-        async with self._client() as s3:
-            await s3.head_bucket(Bucket=self._settings.s3_bucket)
+        # Works with a token limited to objects; reading bucket settings would not.
+        await self._s3.list_objects_v2(Bucket=self._bucket, MaxKeys=1)
 
-    async def prepare_bucket(self) -> None:
-        """Create the private media bucket and its CORS rules. Safe to run repeatedly."""
-        bucket = self._settings.s3_bucket
-        async with self._client() as s3:
-            try:
-                await s3.head_bucket(Bucket=bucket)
-            except ClientError as error:
-                if error.response["ResponseMetadata"]["HTTPStatusCode"] != 404:
-                    raise
-                await s3.create_bucket(Bucket=bucket)
-            await s3.put_bucket_cors(
-                Bucket=bucket,
-                CORSConfiguration={
-                    "CORSRules": [
-                        {
-                            "AllowedMethods": ["GET", "HEAD"],
-                            "AllowedOrigins": self._settings.s3_cors_origins,
-                            "AllowedHeaders": ["Range"],
-                            "ExposeHeaders": [
-                                "Accept-Ranges",
-                                "Content-Length",
-                                "Content-Range",
-                                "ETag",
-                            ],
-                            "MaxAgeSeconds": 3600,
-                        }
-                    ]
-                },
-            )
+    async def signed_get(self, key: str, seconds: int) -> str:
+        url: str = await self._signer.generate_presigned_url(
+            "get_object", Params={"Bucket": self._bucket, "Key": key}, ExpiresIn=seconds
+        )
+        return url
+
+    async def signed_image(self, key: str) -> str:
+        """The same link for an hour, so browsers can cache the picture."""
+        now = time.monotonic()
+        cached = self._image_urls.get(key)
+        if cached and now - cached[0] < _IMAGE_URL_REUSE_SECONDS:
+            return cached[1]
+        if len(self._image_urls) >= _MAX_CACHED_URLS:
+            self._image_urls.clear()
+        url = await self.signed_get(key, IMAGE_URL_SECONDS)
+        self._image_urls[key] = (now, url)
+        return url
+
+    async def signed_put(self, key: str, content_type: str, size: int, seconds: int) -> str:
+        # Type and size are part of the signature: storage refuses anything else.
+        url: str = await self._signer.generate_presigned_url(
+            "put_object",
+            Params={
+                "Bucket": self._bucket,
+                "Key": key,
+                "ContentType": content_type,
+                "ContentLength": size,
+            },
+            ExpiresIn=seconds,
+        )
+        return url
+
+    async def head(self, key: str) -> StoredObject | None:
+        try:
+            response = await self._s3.head_object(Bucket=self._bucket, Key=key)
+        except ClientError as error:
+            if error.response["ResponseMetadata"]["HTTPStatusCode"] == 404:
+                return None
+            raise
+        return StoredObject(response["ContentLength"], response.get("ContentType", ""))
+
+    async def download(self, key: str, target: Path, max_bytes: int) -> None:
+        """Write to disk in pieces. The file is never held in memory."""
+        response = await self._s3.get_object(Bucket=self._bucket, Key=key)
+        body = response["Body"]
+        received = 0
+        try:
+            with target.open("wb") as file:
+                async for chunk in body.iter_chunks(1024 * 256):
+                    received += len(chunk)
+                    if received > max_bytes:
+                        raise ObjectTooLargeError(key)
+                    file.write(chunk)
+        finally:
+            body.close()
+
+    async def upload(self, source: Path, key: str, content_type: str) -> int:
+        """Upload a file in pieces, confirm that it arrived whole, and return its size."""
+        size = (await asyncio.to_thread(source.stat)).st_size
+        await self._s3.upload_file(
+            str(source),
+            self._bucket,
+            key,
+            ExtraArgs={"ContentType": content_type, "CacheControl": "private, max-age=86400"},
+        )
+        stored = await self.head(key)
+        if stored is None or stored.size != size:
+            msg = f"Upload of {key} could not be confirmed"
+            raise OSError(msg)
+        self._image_urls.pop(key, None)
+        return size
+
+    async def delete(self, key: str) -> None:
+        """Deleting a file that does not exist is not an error."""
+        await self._s3.delete_object(Bucket=self._bucket, Key=key)
+
+    async def prepare_bucket(self, origins: list[str]) -> None:
+        """Create a bucket and its CORS rules on local storage. R2 is set up in its dashboard."""
+        try:
+            await self._s3.head_bucket(Bucket=self._bucket)
+        except ClientError as error:
+            if error.response["ResponseMetadata"]["HTTPStatusCode"] != 404:
+                raise
+            await self._s3.create_bucket(Bucket=self._bucket)
+        await self._s3.put_bucket_cors(
+            Bucket=self._bucket, CORSConfiguration={"CORSRules": cors_rules(origins)}
+        )
+
+
+def cors_rules(origins: list[str]) -> list[dict[str, Any]]:
+    return [
+        {
+            "AllowedOrigins": origins,
+            "AllowedMethods": ["GET", "HEAD", "PUT"],
+            "AllowedHeaders": ["Range", "Content-Type"],
+            "ExposeHeaders": ["Accept-Ranges", "Content-Length", "Content-Range", "ETag"],
+            "MaxAgeSeconds": 3600,
+        }
+    ]

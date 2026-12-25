@@ -1,39 +1,69 @@
 # Lowtide
 
-Music streaming PWA. Read `docs/PLAN.md` for scope and `docs/DECISIONS.md` for choices already made.
-Build one phase at a time; at the end run every check, commit, summarize, and wait for "continue".
+Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIGN.md` for the design, and
+`docs/DECISIONS.md` for choices already made. The name is always "Lowtide", whatever Stitch shows.
+
+## Design
+- The Stitch design is the source of truth. Do not redesign, simplify or "improve" it.
+- Compare each screen with `frontend/design/stitch/NAME-mobile.html` and its image before calling it done.
+- Accessibility: make the smallest possible fix and list it in `DESIGN.md` with the original and new value.
+- Build clean reusable components with values from the Tailwind theme. No hard-coded values in screens.
+- One responsive app, not separate mobile and desktop apps.
+- `DESIGN.md` values are measured. Never guess one; measure the HTML.
+
+## Frontend (`frontend/`)
+- React with Vite, strict TypeScript, Tailwind, PWA. No `any`.
+- TanStack Query for server data, Zustand for player state.
+- API types come from `lib/api/schema.d.ts`, generated from FastAPI's OpenAPI schema. Never edit it.
+- `src/features/<name>`, shared `components/ui`, `components/music`, `hooks`, `lib`; routes in `routes.tsx`.
+- Playback goes through `player` in `features/player/player-engine.ts`; only it writes to the player store.
+  Read the store with selectors, and read `positionMs` only in small components.
+- Screens get data from the real API: `unwrap(api.GET(...))` inside TanStack Query hooks, mapped in `lib/api/mappers.ts`.
+  `lib/api/session.ts` holds the login. The access token stays in memory; never put it in storage.
+- Pages inside `RequireLogin` in `routes.tsx` need a login. Below 1024px the shell has bottom navigation and a mini
+  player, from 1024px (`desk:`) a sidebar and a player bar.
+- Icons come from `components/ui/icons.tsx`. Never edit it: add a line to `scripts/icons.mjs` and run `npm run icons`.
+- Shared components take props and never fetch. Show every state of a new one on `/dev/ui` (development only).
+- Do not pass position or display classes to a shared component. Wrap it instead.
+- Use the `over:`, `row-over:` and `dense:` variants from `styles/index.css`. New colors need a test in `tokens.test.ts`.
+- Every screen has loading, empty and error states. Controls are labelled and have a 44px hit area.
+
+## Backend (`backend/`)
+- FastAPI, Pydantic, async SQLAlchemy, Alembic migrations, PostgreSQL on Neon.
+- Cloudflare R2 for audio and images. Never store files in the database, only object keys.
+- Layers: routers, services, models, schemas. No business logic in routers.
+- Services raise `AppError` subclasses. All errors use the `Problem` schema; never echo input or internal reasons.
+- Endpoints get services, the database and the user from `api/deps.py`. Admin endpoints take `Viewer`, `Editor` or `Owner`.
+- Listener queries use `is_listenable()`, so drafts and unprocessed songs never leak. Lists use `fetch_page`.
+- Files are uploaded with signed links and processed by `SongProcessor` inside the API. There is no Redis and no worker.
+- To stop using a file, queue it with `queue_deletions` in the same transaction.
+- FFmpeg runs only through `media/ffmpeg.py`, which forces the input format. Call it with `asyncio.to_thread`.
+- The app uses the pooled Neon URL, Alembic the direct one. `/health` never queries the database. No polling.
+- Every new setting goes in `backend/.env.example` with a comment; a test enforces it.
+
+## Safety
+- Never print, commit or read real secrets. Do not open `.env` files. Provide `.env.example`; the owner fills in `.env`.
+- Never use the production bucket or database for development or tests. Use the R2 test bucket and a Neon branch.
+- Every admin endpoint checks the role on the server, with a test.
+- Only audio we own the rights to. Never fetch music from other services. Demo artists are fictional.
+
+## Working
+- One phase at a time. A phase is finished only when it runs, tests pass, and proof has been shown.
+  Then commit, summarize, and wait for "continue".
+- Docker does not work on this PC. Run the backend with Python; images are built and tested in GitHub Actions.
 
 ## Commands
 Backend (in `backend/`):
-- `uv run ruff check . && uv run ruff format --check . && uv run mypy`
-- `uv run pytest -m "not integration"`; `uv run --env-file .env.example pytest -m integration` needs services
+- `uv run ruff check . && uv run ruff format --check . && uv run mypy` (Smart App Control blocks mypy on this PC)
+- `uv run pytest` (needs `TEST_DATABASE_URL` and FFmpeg), or `uv run pytest -m "not integration"`
+- `uv run python -m uvicorn app.main:create_app --factory --port 8000` (reads `.env`)
+- `uv run alembic upgrade head`; new migration: `uv run alembic revision --autogenerate --rev-id 0003 -m "..."`
+- `uv run python -m app.cli check | cors | create-owner | seed` (setup: `docs/SETUP.md`)
 - `uv run python -m app.export_openapi` after any API change, then `npm run api:types` in `frontend/`
-- `uv run --env-file .env.example alembic revision --autogenerate -m "..."`
+- Avoid `uv run --env-file`: it strips quotes from list settings and the app fails to start.
 
 Frontend (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run dev`
-- `npm run screenshots -- dev/ui` captures 360, 768, 1280 and 1600px in both themes and checks accessibility.
-  Needs `npm run dev`. Look at the images in `frontend/screenshots/` too.
-
-Everything: `docker compose up --build`. The app is on :8080.
-
-## Structure
-- `backend/app`: `api/v1` routers → `services` → `repositories` → `models`; Pydantic bodies in `schemas`;
-  `core` (config, logging, errors, middleware), `storage` (S3), `worker` (ARQ)
-- `frontend/src`: `features/<name>`, shared `components/ui`, `hooks`, `lib`; routes in `routes.tsx`
-
-## Conventions
-- No business logic in routers. Services raise `AppError` subclasses; never build error responses by hand.
-- All errors use the `Problem` schema. Never echo input or internal reasons to the client.
-- Every new setting goes in `backend/.env.example` with a comment; a test enforces it.
-- Playback goes through `player` in `features/player/player-engine.ts`; only it writes to the player store.
-  Read the store with selectors, and read `positionMs` only in small components such as `PlayerWaveform`.
-- Screens get music from `useCatalog()`. In development that is the demo catalog in `src/dev`.
-- No `any`. API types come from `lib/api/schema.d.ts`, which is generated: never edit it.
-- Style only with tokens from `styles/index.css`. New colors need a contrast test in `tokens.test.ts`.
-- Marigold (`accent`) only for the main action, playback progress and the current track; never as text.
-- Shared controls are in `components/ui`, music components in `components/music`. They take props and never
-  fetch. Show every state of a new one in `src/dev/dev-ui-page.tsx` (`/dev/ui`, development only).
-- Use the `over:` (hover), `row-over:` and `dense:` (mouse on desktop) variants from `styles/index.css`.
-- Do not pass position or display classes to a shared component. Wrap it instead.
-- Every screen has loading, empty and error states. Controls are at least `min-h-touch` and labelled.
-- Only audio we own the rights to. Never fetch music from other services.
+- `npm run compare` compares Home with the Stitch file and checks six widths. It needs `npm run dev`, the seeded API, and
+  `COMPARE_EMAIL` and `COMPARE_PASSWORD` of a listener (`seed --history-for EMAIL` gives it recent songs).
+- `npm run screenshots -- dev/ui` captures 360, 768, 1280 and 1600px and checks accessibility. Needs `npm run dev`.
+  Look at the images in `frontend/screenshots/` too.

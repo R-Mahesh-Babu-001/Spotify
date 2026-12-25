@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin — Users</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#003357",
+            "background": "#131313",
+            "secondary-container": "#7b3409",
+            "on-primary-fixed": "#351000",
+            "on-secondary-fixed-variant": "#783207",
+            "on-tertiary-fixed-variant": "#00497b",
+            "tertiary-fixed": "#d0e4ff",
+            "surface": "#131313",
+            "primary-fixed-dim": "#ffb693",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "surface-bright": "#3a3939",
+            "surface-container-low": "#1c1b1b",
+            "on-surface": "#e5e2e1",
+            "on-primary-container": "#572000",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#059eff",
+            "on-primary": "#561f00",
+            "secondary-fixed-dim": "#ffb693",
+            "surface-tint": "#ffb693",
+            "inverse-on-surface": "#313030",
+            "outline": "#a98a7d",
+            "on-surface-variant": "#e2bfb0",
+            "primary-container": "#ff6b00",
+            "primary-fixed": "#ffdbcc",
+            "surface-container-lowest": "#0e0e0e",
+            "error-container": "#93000a",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#351000",
+            "on-secondary-container": "#ffa173",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#001d35",
+            "secondary-fixed": "#ffdbcc",
+            "secondary": "#ffb693",
+            "primary": "#ffb693",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary": "#003257",
+            "tertiary": "#9ccaff",
+            "on-primary-fixed-variant": "#7a3000",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#a04100",
+            "outline-variant": "#5a4136",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-secondary": "#561f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Mobile Frame Container (390px max-width centered for preview, full width on mobile) -->
+<div class="min-h-screen max-w-[390px] mx-auto bg-surface-container-lowest relative flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 flex justify-between items-center w-full px-4 h-14 z-40 bg-surface-container dark:bg-surface-container">
+<div class="flex items-center gap-2">
+<button aria-label="Back to app" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" data-icon="arrow_back" type="button">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="text-title-lg font-title-lg font-bold tracking-tight text-on-surface dark:text-on-surface">Admin</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary-container font-label-sm text-label-sm">Users</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Search" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" data-icon="search" type="button">
+<span class="material-symbols-outlined text-[24px]">search</span>
+</button>
+<button aria-label="Notifications" class="relative w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" data-icon="notifications" type="button">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+<!-- Search Bar -->
+<div class="relative">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full h-12 pl-11 pr-4 rounded-xl bg-surface-container-low border border-surface-container-high text-body-lg font-body-lg text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-on-surface transition-colors" placeholder="Search users by name or email..." type="search"/>
+</div>
+<!-- Filter Chips -->
+<div aria-label="User status filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 py-1" role="tablist">
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold active:scale-95 transition-all duration-150" data-filter="all" type="button">
+          All
+        </button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="active-today" type="button">
+          Active today
+        </button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="new" type="button">
+          New
+        </button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="inactive" type="button">
+          Inactive
+        </button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="blocked" type="button">
+          Blocked
+        </button>
+</div>
+<!-- User List -->
+<section aria-label="Registered users" class="space-y-3">
+<!-- User 1: Ananya Sharma -->
+<article class="user-card p-3 rounded-xl bg-surface-container-low border border-surface-container-high flex items-center gap-3 active:scale-[0.99] transition-transform duration-150" data-status="active-today">
+<img class="w-12 h-12 rounded-full object-cover shrink-0 bg-surface-container-high" data-alt="Close-up studio portrait of a young South Asian woman with warm brown skin and dark hair, wearing minimalist matte black headphones, lit by subtle warm amber rim lighting against a deep obsidian dark background, high-contrast nocturnal music streaming aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOS7IHVBflJxgng3BAWMBm_GHXGtEjfGqwSr946PUnnyRV4eETIxFG80VcREr36tTYwgYoq_B3wwHu-sHgBFm8VzxP7uotn-9ejrWsAB8WFRSmEKhgkIsr0cjq67TdlZjTkIfi1HP5z9JiNMt4uj9xMv-ytpzRglPovXh45p8NRFUMYI0UmgHNHa229P4z74Gkl42msw01KLgRkTKDMpsDDNsx5Kwq0N144W4wZ0g"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Ananya Sharma</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/15 text-primary-container font-label-sm text-label-sm shrink-0">Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Active today</p>
+<div class="flex items-center gap-3 mt-1.5 font-label-sm text-label-sm text-on-surface-variant/80">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary-container">music_note</span>
+                342 songs
+              </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">schedule</span>
+                24h 15m
+              </span>
+</div>
+</div>
+</article>
+<!-- User 2: Marcus Vance -->
+<article class="user-card p-3 rounded-xl bg-surface-container-low border border-surface-container-high flex items-center gap-3 active:scale-[0.99] transition-transform duration-150" data-status="active">
+<img class="w-12 h-12 rounded-full object-cover shrink-0 bg-surface-container-high" data-alt="Editorial portrait of a Black man in his late twenties wearing a dark minimalist crewneck, soft directional key light with subtle orange studio accent on a deep charcoal background, clean high-contrast nocturnal music platform aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLzWEc1-8JcSX_3WgBjmov6VQmA2RG7KGHYaLrAiBRCGBFHpw5TWrZRKW4oU2ZvQJ5y1kqmDQegENAyR1zqmpQnZxYcsDP3f2Jol8iVHBuN58LW8ejh8y96MSqTmeYbu5aYvi0NqpZZjOXSFTJVKuEhDuoJwk8_dOJqueeAJp7NG073JeM9-c1M5D8hNBer-hePHCJxSCg3cn3GrEcjzkgaiPPg-g5vWoKR40lZb0"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Marcus Vance</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/15 text-primary-container font-label-sm text-label-sm shrink-0">Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">2h ago</p>
+<div class="flex items-center gap-3 mt-1.5 font-label-sm text-label-sm text-on-surface-variant/80">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary-container">music_note</span>
+                189 songs
+              </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">schedule</span>
+                14h 40m
+              </span>
+</div>
+</div>
+</article>
+<!-- User 3: Elena Rostova -->
+<article class="user-card p-3 rounded-xl bg-surface-container-low border border-surface-container-high flex items-center gap-3 active:scale-[0.99] transition-transform duration-150" data-status="new">
+<img class="w-12 h-12 rounded-full object-cover shrink-0 bg-surface-container-high" data-alt="Minimalist portrait of a young Eastern European woman with sleek blonde hair in a dark turtleneck, dramatic low-key lighting with subtle warm highlights against a deep obsidian background, modern luxury audio app aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv-CP8nbeKi6qyuXfFeZlmXmAsUKNGFclTc2J1-Enhhkp9tJ0Dv9aIl_gS2ClwF1C01AArmp0bAjfyR29uXSVbHqU2tKnDT7ElL44SJJY1lzXZiqiZ9c8mlR_adCBSjroEjP5AZ5huwJolcgpJSU7LAHVwG3PSs0op7sy4-jFih25SxDkdQGwYbCs9PuBsG6MfoJf-zVOvYVxuFwX60a2IQ2_J4lczr7tbeBA2xQw"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Elena Rostova</h2>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-container/20 text-tertiary font-label-sm text-label-sm shrink-0">New</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Just now</p>
+<div class="flex items-center gap-3 mt-1.5 font-label-sm text-label-sm text-on-surface-variant/80">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary-container">music_note</span>
+                12 songs
+              </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">schedule</span>
+                48m
+              </span>
+</div>
+</div>
+</article>
+<!-- User 4: Devon Brooks -->
+<article class="user-card p-3 rounded-xl bg-surface-container-low border border-surface-container-high flex items-center gap-3 active:scale-[0.99] transition-transform duration-150" data-status="inactive">
+<img class="w-12 h-12 rounded-full object-cover shrink-0 bg-surface-container-high" data-alt="Moody studio portrait of a young man with short curly hair and glasses wearing a dark jacket, soft cool-toned rim light against a deep matte black background, refined minimalist music streaming aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBl8OZGlOV15XywJXzGDKMYpLganfSzPUtRYHmwUD2sCDRuZSGJNb3D7oK4rQoMoEN6X_1e-3oRuVaGVPtLwsrXu5OId03SvmNBWxBIp7SRIuNzFJruVAPXDrAJQSOYZbxadJQcgSUfr8dY5YU6BuXFwG0fPYFNfO2s2ld0Z_T_CZRIP8UmSe9GmHuS__0S_bACo7_6okidLNMZjti9ELyAad21a9FtTez6l7p7Ec0"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Devon Brooks</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shrink-0">Inactive</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">14d ago</p>
+<div class="flex items-center gap-3 mt-1.5 font-label-sm text-label-sm text-on-surface-variant/80">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">music_note</span>
+                64 songs
+              </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">schedule</span>
+                4h 10m
+              </span>
+</div>
+</div>
+</article>
+<!-- User 5: Kaelen Thorne -->
+<article class="user-card p-3 rounded-xl bg-surface-container-low border border-surface-container-high flex items-center gap-3 active:scale-[0.99] transition-transform duration-150" data-status="blocked">
+<img class="w-12 h-12 rounded-full object-cover shrink-0 bg-surface-container-high opacity-80" data-alt="High-contrast monochrome-inspired portrait of a person with sharp features in a dark hoodie, subtle crimson and charcoal rim lighting against an obsidian background, sleek nocturnal music platform aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7VlnrLbLLQ7gtMXt11Y-7iiSF6eZXrfj-vsIFWFS0SiRZterwmBPKZo9NF3GAY_ZUN8KeNztwUw0p1CLmzhiHePGZBOe3keCq08J1udE5sMVdiX7EME5d5qGEJRJkofpfOz0XHWRYHXYb0yyN76NCs-re3RWKwNgebKUrTEYUAtIAXtabebIVBtMvfc4R90hvC4Wrza4hh5qlzo0ysGK4eheyacD5hQXVJXPqssQ"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Kaelen Thorne</h2>
+<span class="px-2 py-0.5 rounded-full bg-error-container/40 text-error font-label-sm text-label-sm shrink-0">Blocked</span>
+</div>
+<p class="font-body-sm text-body-sm text-error mt-0.5">Blocked</p>
+<div class="flex items-center gap-3 mt-1.5 font-label-sm text-label-sm text-on-surface-variant/80">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">music_note</span>
+                91 songs
+              </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">schedule</span>
+                6h 20m
+              </span>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Admin navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-2 h-16 bg-surface-container dark:bg-surface-container">
+<!-- Dashboard -->
+<a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" data-icon="dashboard" href="#">
+<span class="material-symbols-outlined text-[24px]">dashboard</span>
+<span class="text-label-sm font-label-sm mt-0.5">Dashboard</span>
+</a>
+<!-- Songs -->
+<a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" data-icon="music_note" href="#">
+<span class="material-symbols-outlined text-[24px]">music_note</span>
+<span class="text-label-sm font-label-sm mt-0.5">Songs</span>
+</a>
+<!-- Upload (Raised Center Round Orange + Button) -->
+<a aria-label="Upload" class="flex flex-col items-center justify-center -mt-6 active:scale-95 transition-all duration-150" data-icon="add" href="#">
+<span class="w-12 h-12 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center ring-4 ring-surface-container-lowest">
+<span class="material-symbols-outlined text-[26px]">add</span>
+</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-1">Upload</span>
+</a>
+<!-- Users (Active) -->
+<a aria-current="page" class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-primary-container dark:text-primary-container font-semibold active:scale-95 transition-all duration-150" data-icon="group" data-weight="fill" href="#">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="text-label-sm font-label-sm mt-0.5">Users</span>
+</a>
+<!-- More -->
+<a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150" data-icon="more_horiz" href="#">
+<span class="material-symbols-outlined text-[24px]">more_horiz</span>
+<span class="text-label-sm font-label-sm mt-0.5">More</span>
+</a>
+</nav>
+</div>
+<script>
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const userCards = document.querySelectorAll('.user-card');
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const filter = chip.dataset.filter;
+
+        filterChips.forEach(c => {
+          c.className = 'filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150';
+        });
+
+        chip.className = 'filter-chip shrink-0 px-4 py-2 rounded-full bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold active:scale-95 transition-all duration-150';
+
+        userCards.forEach(card => {
+          const status = card.dataset.status;
+          if (filter === 'all' || status === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

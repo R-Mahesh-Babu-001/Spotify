@@ -25,19 +25,19 @@ async def test_health(client: AsyncClient) -> None:
 
 
 async def test_ready_when_all_dependencies_respond(app: FastAPI, client: AsyncClient) -> None:
-    app.state.readiness = ReadinessService({"database": _up, "redis": _up, "storage": _up})
+    app.state.readiness = ReadinessService({"database": _up, "storage": _up})
     response = await client.get("/ready")
     assert response.status_code == 200
     assert response.json()["ready"] is True
 
 
 async def test_not_ready_hides_the_reason(app: FastAPI, client: AsyncClient) -> None:
-    app.state.readiness = ReadinessService({"database": _down, "redis": _up})
+    app.state.readiness = ReadinessService({"database": _down, "storage": _up})
     response = await client.get("/ready")
     assert response.status_code == 503
     assert response.json() == {
         "ready": False,
-        "checks": [{"name": "database", "ok": False}, {"name": "redis", "ok": True}],
+        "checks": [{"name": "database", "ok": False}, {"name": "storage", "ok": True}],
     }
     assert "hunter2" not in response.text
 

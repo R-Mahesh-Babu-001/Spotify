@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Upload Song - Admin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#003357",
+            "background": "#131313",
+            "secondary-container": "#7b3409",
+            "on-primary-fixed": "#351000",
+            "on-secondary-fixed-variant": "#783207",
+            "on-tertiary-fixed-variant": "#00497b",
+            "tertiary-fixed": "#d0e4ff",
+            "surface": "#131313",
+            "primary-fixed-dim": "#ffb693",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "surface-bright": "#3a3939",
+            "surface-container-low": "#1c1b1b",
+            "on-surface": "#e5e2e1",
+            "on-primary-container": "#572000",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#059eff",
+            "on-primary": "#561f00",
+            "secondary-fixed-dim": "#ffb693",
+            "surface-tint": "#ffb693",
+            "inverse-on-surface": "#313030",
+            "outline": "#a98a7d",
+            "on-surface-variant": "#e2bfb0",
+            "primary-container": "#ff6b00",
+            "primary-fixed": "#ffdbcc",
+            "surface-container-lowest": "#0e0e0e",
+            "error-container": "#93000a",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#351000",
+            "on-secondary-container": "#ffa173",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#001d35",
+            "secondary-fixed": "#ffdbcc",
+            "secondary": "#ffb693",
+            "primary": "#ffb693",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary": "#003257",
+            "tertiary": "#9ccaff",
+            "on-primary-fixed-variant": "#7a3000",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#a04100",
+            "outline-variant": "#5a4136",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-secondary": "#561f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0e0e0e;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a2a;
+      border-radius: 9999px;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-surface-container-lowest relative flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 bg-surface-container dark:bg-surface-container flex justify-between items-center w-full px-4 h-14 z-40">
+<div class="flex items-center gap-2">
+<button aria-label="Back" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-title-lg text-title-lg font-bold tracking-tight text-on-surface">Upload Song</h1>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-primary-container font-label-sm text-label-sm font-semibold tracking-wide">Admin</span>
+</header>
+<!-- Main Scrollable Content -->
+<main class="flex-1 px-4 pt-4 pb-32 space-y-6">
+<!-- Tabs: Single song / Bulk upload -->
+<div class="grid grid-cols-2 p-1 rounded-xl bg-surface-container-low border border-surface-container-high">
+<button class="py-2.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg transition-all duration-150" id="tab-single" type="button">
+          Single song
+        </button>
+<button class="py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150" id="tab-bulk" type="button">
+          Bulk upload
+        </button>
+</div>
+<!-- Single Song Form -->
+<div class="space-y-6" id="panel-single">
+<!-- Audio Upload Area -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-sm text-title-sm text-on-surface">Audio File <span class="text-primary-container">*</span></h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Max 200 MB</span>
+</div>
+<!-- Dropzone -->
+<label class="flex flex-col items-center justify-center p-6 rounded-xl bg-surface-container-low border border-dashed border-surface-container-high hover:border-primary-container cursor-pointer transition-colors group">
+<input accept=".mp3,.wav,.flac,.m4a" class="sr-only" type="file"/>
+<div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center mb-3 group-hover:bg-primary-container/20 transition-colors">
+<span class="material-symbols-outlined text-primary-container text-2xl" data-icon="add">add</span>
+</div>
+<p class="font-title-sm text-title-sm text-on-surface">Tap to add audio</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">MP3, WAV, FLAC or M4A</p>
+</label>
+<!-- Compact Uploaded State Preview Card -->
+<div class="p-3.5 rounded-xl bg-surface-container-low border border-surface-container-high space-y-3">
+<div class="flex items-center gap-3">
+<button aria-label="Play preview" class="w-11 h-11 shrink-0 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center active:scale-95 transition-transform" id="audio-play-btn" type="button">
+<span class="material-symbols-outlined" data-icon="play_arrow" id="audio-play-icon" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<div class="min-w-0 flex-1">
+<p class="font-title-sm text-title-sm text-on-surface truncate">midnight_pulse_master.flac</p>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+<span>42.8 MB</span>
+<span>•</span>
+<span>3:58</span>
+</div>
+</div>
+<button aria-label="Remove audio" class="w-11 h-11 -mr-2 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-full" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="close">close</span>
+</button>
+</div>
+<!-- Orange Waveform -->
+<div class="flex items-center gap-1 h-8 px-1" id="waveform-bars">
+<span class="w-1 flex-1 bg-primary-container rounded-full h-3"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-6"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-4"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-7"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-5"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-8"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-4"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-6"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-7"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-3"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-5"></span>
+<span class="w-1 flex-1 bg-primary-container rounded-full h-6"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-4"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-7"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-5"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-3"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-6"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-4"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-5"></span>
+<span class="w-1 flex-1 bg-surface-container-high rounded-full h-3"></span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-3/5 rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- Square Album Art Upload -->
+<section class="space-y-3">
+<h2 class="font-title-sm text-title-sm text-on-surface">Album Artwork</h2>
+<div class="flex items-start gap-4">
+<!-- Square Preview / Upload -->
+<div class="relative w-28 h-28 shrink-0 rounded-xl bg-surface-container-low border border-surface-container-high overflow-hidden group">
+<img class="w-full h-full object-cover" data-alt="Minimalist nocturnal electronic music album cover artwork featuring deep obsidian black background with a glowing warm orange geometric light ring in the center, sleek high-contrast aesthetic, subtle film grain, studio quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeBBxLnLUUAnalu0wr7cVvE6Vh8EiV0F7CLFSAEH-V61-TfbgppDWAj5PiS5quNjRvdvmUxcy-Ha7ui4g2V54qnzw0s0qvH9rEt-UNS9lf5TqCRpITX2CPbs_ZWb2ZBnsSdq4u44yfZaJOe_CFwgj6C8cECoDgr7Rd4EtuWPeLytGjKFU-rbxFAt8dlj7AdFuT-xccru8ohUyFkhA-m9w-El46RKkjJhhVW9E-cLs"/>
+<label class="absolute inset-0 bg-surface-container-lowest/50 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+<input accept="image/*" class="sr-only" type="file"/>
+<span class="material-symbols-outlined text-on-surface text-2xl" data-icon="add">add</span>
+</label>
+</div>
+<div class="flex-1 space-y-2.5">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Square 1:1 ratio recommended, at least 1400×1400px.</p>
+<div class="flex items-center gap-2">
+<button class="px-3.5 py-2 rounded-full bg-surface-container border border-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-1.5 hover:bg-surface-container-high active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-base" data-icon="crop">crop</span>
+                  Crop
+                </button>
+<label class="px-3.5 py-2 rounded-full bg-surface-container border border-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-1.5 hover:bg-surface-container-high active:scale-95 transition-all cursor-pointer">
+<input accept="image/*" class="sr-only" type="file"/>
+<span class="material-symbols-outlined text-base" data-icon="sync">sync</span>
+                  Replace
+                </label>
+</div>
+</div>
+</div>
+</section>
+<!-- Required Fields -->
+<section class="space-y-4">
+<h2 class="font-title-sm text-title-sm text-on-surface">Required Details</h2>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="song-title">Song title <span class="text-primary-container">*</span></label>
+<input class="w-full px-3.5 py-3 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder-on-surface-variant/50 font-body-lg text-body-lg focus:outline-none focus:border-on-surface transition-colors" id="song-title" placeholder="e.g. Midnight Pulse" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="artist-name">Artist <span class="text-primary-container">*</span></label>
+<input class="w-full px-3.5 py-3 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder-on-surface-variant/50 font-body-lg text-body-lg focus:outline-none focus:border-on-surface transition-colors" id="artist-name" placeholder="e.g. Kaelen Vance" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="genre-select">Genre <span class="text-primary-container">*</span></label>
+<select class="w-full px-3.5 py-3 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface font-body-lg text-body-lg focus:outline-none focus:border-on-surface transition-colors" id="genre-select">
+<option disabled="" selected="" value="">Select primary genre</option>
+<option value="electronic">Electronic</option>
+<option value="synthwave">Synthwave</option>
+<option value="ambient">Ambient</option>
+<option value="hip-hop">Hip-Hop</option>
+<option value="indie">Indie</option>
+<option value="jazz">Jazz</option>
+</select>
+</div>
+</section>
+<!-- Optional Fields -->
+<section class="space-y-4 pt-2 border-t border-surface-container-high">
+<h2 class="font-title-sm text-title-sm text-on-surface">Optional Metadata</h2>
+<div class="grid grid-cols-2 gap-3">
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="album-name">Album</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-on-surface transition-colors" id="album-name" placeholder="Album title" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="language">Language</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-on-surface transition-colors" id="language" placeholder="English" type="text"/>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="featured-artists">Featured artists</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-on-surface transition-colors" id="featured-artists" placeholder="Separate multiple artists with commas" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="block font-label-md text-label-md text-on-surface-variant">Mood tags</label>
+<div class="flex flex-wrap gap-2" id="mood-tags">
+<button class="mood-chip px-3.5 py-1.5 rounded-full bg-on-surface text-surface-container-lowest font-label-md text-label-md transition-colors" type="button">Nocturnal</button>
+<button class="mood-chip px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md transition-colors" type="button">Energetic</button>
+<button class="mood-chip px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md transition-colors" type="button">Chill</button>
+<button class="mood-chip px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md transition-colors" type="button">Focus</button>
+<button class="mood-chip px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md transition-colors" type="button">Atmospheric</button>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="release-date">Release date</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-body-md focus:outline-none focus:border-on-surface transition-colors" id="release-date" type="date"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="lyrics">Lyrics</label>
+<textarea class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-on-surface transition-colors resize-none" id="lyrics" placeholder="Paste synchronized or plain lyrics..." rows="3"></textarea>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="credits">Credits</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder-on-surface-variant/50 font-body-md text-body-md focus:outline-none focus:border-on-surface transition-colors" id="credits" placeholder="Producer, mixing, mastering..." type="text"/>
+</div>
+</section>
+<!-- Switches -->
+<section class="p-4 rounded-xl bg-surface-container-low border border-surface-container-high space-y-4">
+<div class="flex items-center justify-between min-h-[44px]">
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Explicit content</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Mark track with E badge</p>
+</div>
+<button aria-checked="false" class="toggle-switch w-12 h-7 rounded-full bg-surface-container-high p-1 transition-colors flex items-center" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-on-surface transition-transform"></span>
+</button>
+</div>
+<div class="h-px bg-surface-container-high"></div>
+<div class="flex items-center justify-between min-h-[44px]">
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Feature on Home</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Highlight in New Releases</p>
+</div>
+<button aria-checked="true" class="toggle-switch w-12 h-7 rounded-full bg-primary-container p-1 transition-colors flex items-center justify-end" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-on-primary-fixed transition-transform"></span>
+</button>
+</div>
+<div class="h-px bg-surface-container-high"></div>
+<div class="flex items-center justify-between min-h-[44px]">
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Allow downloads</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Enable offline listening</p>
+</div>
+<button aria-checked="true" class="toggle-switch w-12 h-7 rounded-full bg-primary-container p-1 transition-colors flex items-center justify-end" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-on-primary-fixed transition-transform"></span>
+</button>
+</div>
+</section>
+<!-- Publishing Options -->
+<section class="space-y-3">
+<h2 class="font-title-sm text-title-sm text-on-surface">Publishing Options</h2>
+<div class="space-y-2" id="publish-options">
+<label class="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-primary-container cursor-pointer">
+<div class="flex items-center gap-3">
+<input checked="" class="sr-only" name="publish_mode" type="radio" value="now"/>
+<span class="w-5 h-5 rounded-full border-2 border-primary-container flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+</span>
+<span class="font-title-sm text-title-sm text-on-surface">Publish now</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container">Immediate</span>
+</label>
+<label class="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-surface-container-high cursor-pointer">
+<div class="flex items-center gap-3">
+<input class="sr-only" name="publish_mode" type="radio" value="schedule"/>
+<span class="w-5 h-5 rounded-full border-2 border-on-surface-variant flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+</span>
+<span class="font-title-sm text-title-sm text-on-surface">Schedule</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Set date &amp; time</span>
+</label>
+<label class="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-surface-container-high cursor-pointer">
+<div class="flex items-center gap-3">
+<input class="sr-only" name="publish_mode" type="radio" value="draft"/>
+<span class="w-5 h-5 rounded-full border-2 border-on-surface-variant flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+</span>
+<span class="font-title-sm text-title-sm text-on-surface">Save as draft</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Private</span>
+</label>
+</div>
+</section>
+</div>
+<!-- Bulk Upload Panel (Hidden by default) -->
+<div class="hidden space-y-4" id="panel-bulk">
+<label class="flex flex-col items-center justify-center p-10 rounded-xl bg-surface-container-low border border-dashed border-surface-container-high hover:border-primary-container cursor-pointer transition-colors">
+<input accept=".mp3,.wav,.flac,.m4a" class="sr-only" multiple="" type="file"/>
+<div class="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-primary-container text-3xl" data-icon="add">add</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface">Select multiple audio files</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 text-center">Upload up to 25 tracks at once with CSV metadata</p>
+</label>
+</div>
+</main>
+<!-- Fixed Bottom Bar -->
+<footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container border-t border-surface-container-high px-4 py-3.5 z-50 flex items-center gap-3">
+<button class="flex-1 h-12 rounded-full bg-surface-container-high border border-surface-container-highest text-on-surface font-label-lg text-label-lg hover:bg-surface-bright active:scale-95 transition-all" type="button">
+        Save draft
+      </button>
+<button class="flex-1 h-12 rounded-full bg-primary-container text-on-primary-fixed font-label-lg text-label-lg font-bold active:scale-95 transition-all" type="button">
+        Publish song
+      </button>
+</footer>
+</div>
+<script>
+    // Tabs switching
+    const tabSingle = document.getElementById('tab-single');
+    const tabBulk = document.getElementById('tab-bulk');
+    const panelSingle = document.getElementById('panel-single');
+    const panelBulk = document.getElementById('panel-bulk');
+
+    tabSingle.addEventListener('click', () => {
+      tabSingle.className = 'py-2.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg transition-all duration-150';
+      tabBulk.className = 'py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150';
+      panelSingle.classList.remove('hidden');
+      panelBulk.classList.add('hidden');
+    });
+
+    tabBulk.addEventListener('click', () => {
+      tabBulk.className = 'py-2.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg transition-all duration-150';
+      tabSingle.className = 'py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all duration-150';
+      panelBulk.classList.remove('hidden');
+      panelSingle.classList.add('hidden');
+    });
+
+    // Audio preview play toggle
+    const playBtn = document.getElementById('audio-play-btn');
+    const playIcon = document.getElementById('audio-play-icon');
+    let isPlaying = false;
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    });
+
+    // Mood chips toggle
+    document.querySelectorAll('.mood-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const isSelected = chip.classList.contains('bg-on-surface');
+        if (isSelected) {
+          chip.className = 'mood-chip px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md transition-colors';
+        } else {
+          chip.className = 'mood-chip px-3.5 py-1.5 rounded-full bg-on-surface text-surface-container-lowest font-label-md text-label-md transition-colors';
+        }
+      });
+    });
+
+    // Switches toggle
+    document.querySelectorAll('.toggle-switch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        const checked = sw.getAttribute('aria-checked') === 'true';
+        sw.setAttribute('aria-checked', String(!checked));
+        const knob = sw.querySelector('span');
+        if (!checked) {
+          sw.classList.remove('bg-surface-container-high');
+          sw.classList.add('bg-primary-container', 'justify-end');
+          knob.classList.remove('bg-on-surface');
+          knob.classList.add('bg-on-primary-fixed');
+        } else {
+          sw.classList.remove('bg-primary-container', 'justify-end');
+          sw.classList.add('bg-surface-container-high');
+          knob.classList.remove('bg-on-primary-fixed');
+          knob.classList.add('bg-on-surface');
+        }
+      });
+    });
+
+    // Publishing options radio styling
+    const publishLabels = document.querySelectorAll('#publish-options label');
+    publishLabels.forEach(label => {
+      label.addEventListener('click', () => {
+        publishLabels.forEach(l => {
+          l.classList.remove('border-primary-container');
+          l.classList.add('border-surface-container-high');
+          const ring = l.querySelector('span.w-5');
+          const dot = ring.querySelector('span');
+          ring.classList.remove('border-primary-container');
+          ring.classList.add('border-on-surface-variant');
+          dot.classList.remove('bg-primary-container');
+          dot.classList.add('bg-transparent');
+        });
+        label.classList.remove('border-surface-container-high');
+        label.classList.add('border-primary-container');
+        const ring = label.querySelector('span.w-5');
+        const dot = ring.querySelector('span');
+        ring.classList.remove('border-on-surface-variant');
+        ring.classList.add('border-primary-container');
+        dot.classList.remove('bg-transparent');
+        dot.classList.add('bg-primary-container');
+      });
+    });
+  </script>
+</body></html>

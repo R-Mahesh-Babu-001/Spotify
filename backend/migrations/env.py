@@ -3,6 +3,7 @@ import asyncio
 from alembic import context
 from sqlalchemy import Connection
 
+import app.models  # noqa: F401 - registers the tables
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import create_engine
@@ -28,7 +29,9 @@ def _run(connection: Connection) -> None:
 
 
 async def run_online() -> None:
-    engine = create_engine(get_settings())
+    # Tests pass their own database. Everything else uses the direct, unpooled connection.
+    url = context.config.attributes.get("database_url")
+    engine = create_engine(url or get_settings().database_direct_url.get_secret_value())
     async with engine.connect() as connection:
         await connection.run_sync(_run)
     await engine.dispose()

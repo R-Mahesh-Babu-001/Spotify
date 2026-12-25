@@ -1,0 +1,325 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Nocturne Sessions — Pulse</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#1c1b1b",
+            "on-secondary-container": "#ffa173",
+            "surface-variant": "#353534",
+            "on-surface-variant": "#e2bfb0",
+            "on-tertiary-fixed": "#001d35",
+            "surface": "#131313",
+            "surface-container-lowest": "#0e0e0e",
+            "tertiary-container": "#059eff",
+            "inverse-on-surface": "#313030",
+            "on-tertiary-fixed-variant": "#00497b",
+            "outline-variant": "#5a4136",
+            "surface-bright": "#3a3939",
+            "surface-tint": "#ffb693",
+            "secondary-fixed": "#ffdbcc",
+            "outline": "#a98a7d",
+            "on-secondary-fixed-variant": "#783207",
+            "surface-container": "#201f1f",
+            "on-background": "#e5e2e1",
+            "primary-fixed-dim": "#ffb693",
+            "on-surface": "#e5e2e1",
+            "error-container": "#93000a",
+            "on-secondary": "#561f00",
+            "surface-container-highest": "#353534",
+            "on-primary-fixed": "#351000",
+            "primary-fixed": "#ffdbcc",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#d0e4ff",
+            "primary": "#ffb693",
+            "on-primary": "#561f00",
+            "tertiary": "#9ccaff",
+            "on-secondary-fixed": "#351000",
+            "on-primary-fixed-variant": "#7a3000",
+            "surface-dim": "#131313",
+            "error": "#ffb4ab",
+            "on-error": "#690005",
+            "on-primary-container": "#572000",
+            "primary-container": "#ff6b00",
+            "surface-container-high": "#2a2a2a",
+            "secondary-fixed-dim": "#ffb693",
+            "tertiary-fixed-dim": "#9ccaff",
+            "secondary-container": "#7b3409",
+            "secondary": "#ffb693",
+            "on-tertiary-container": "#003357",
+            "inverse-surface": "#e5e2e1",
+            "inverse-primary": "#a04100",
+            "background": "#131313",
+            "on-tertiary": "#003257"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "0.5rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "title-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex justify-center" style="background-color: rgb(10, 10, 10);">
+<div class="w-full max-w-[390px] min-h-screen bg-surface relative flex flex-col" style="background-color: rgb(10, 10, 10);">
+<!-- Top Navigation -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm px-4 py-2 flex items-center justify-between">
+<button aria-label="Go back" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<button aria-label="Playlist options" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pb-40">
+<!-- Playlist Hero -->
+<section class="flex flex-col items-center pt-2 pb-6">
+<div class="w-56 h-56 rounded-lg overflow-hidden bg-surface-container-low mb-5">
+<img class="w-full h-full object-cover" data-alt="An abstract minimalist album cover featuring deep obsidian black and charcoal geometric waves intersecting with a single warm burnt orange light beam. The composition evokes nocturnal calm, precision audio engineering, and analog warmth in a high-contrast dark-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC07NuQEK70bD5pFTFD6CoccH-Xugn0X0clCKKNa2urFanS7y5zERqQA9Do9FFAJ6y-rX7a-ApYHbNB9V89d0_L0mIfJINGBdPy_FTwdAAy9Gb-fbaBJ246pZaj9d4LzTck0NED-VsLbIz5tXS-JHOgS4rOw4URMzL6hIxUXZKDn-wi94rUeXuos3k2B1Xa-Asx7jswNUcMO3F2-dsyK_fFDOekJyb5kxDz0HogU3g">
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface text-center tracking-tight">Nocturne Sessions</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 text-center">18 songs • 1 hr 4 min</p>
+</section>
+<!-- Action Bar -->
+<section class="flex items-center justify-between py-2 mb-4">
+<div class="flex items-center gap-2">
+<button aria-label="Shuffle playlist" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-150" id="shuffle-btn" type="button">
+<span class="material-symbols-outlined">shuffle</span>
+</button>
+<button aria-label="Download playlist" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-150" id="download-btn" type="button">
+<span class="material-symbols-outlined">download</span>
+</button>
+</div>
+<button aria-label="Play playlist" class="w-14 h-14 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center active:scale-95 transition-transform duration-150" id="hero-play-btn" type="button">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1; font-size: 28px;">play_arrow</span>
+</button>
+</section>
+<!-- Song List -->
+<section aria-label="Songs" class="flex flex-col gap-1">
+<!-- Active / Currently Playing Song -->
+<div class="song-row flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg bg-surface-container-low min-h-[56px] cursor-pointer">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0" data-alt="Minimalist nocturnal album artwork showing a blurred silhouette of pine trees under a dark midnight sky with a subtle warm orange horizon glow. High-contrast obsidian and warm amber palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDud-rSRzvXR1oO-GHXRdHqSR5Svtuu0JTgJOtFX2HqSxAIJjOguxR-PSaZ-PxfcCaCwaQWZr2onulKmEb177N1idCHX3GK0YxN_K_uZA3k8nHxXevf8wDV2jb6KSMjcQPtV8eQH2JC6a39x_FP3AzCdZUxX1Y91baN7VFKGThF_Sf5RyNX7950GAZWQZXvUBAAVaYwWVGCksKnhPkyPQ36askmEXVsIvVsLv-Um10">
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container shrink-0" style="font-size: 16px;">equalizer</span>
+<p class="font-title-md text-title-md text-primary-container truncate">Paper Satellites</p>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Juno &amp; The Pines • 3:42</p>
+</div>
+<button aria-label="Like Paper Satellites" class="heart-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-primary-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<button aria-label="More options for Paper Satellites" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<!-- Song 2 -->
+<div class="song-row flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-surface-container-low min-h-[56px] cursor-pointer transition-colors">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0" data-alt="Moody minimalist photography of dark ocean water reflecting distant harbor lights in deep charcoal and muted warm amber tones. Clean modern album cover aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBb5KKx3dwcNIEalZYmxv2TGw-arH7fMR7qiP-9hyI3d4ZTvXiHIicGt8JshRfQd8s82UUZknvS9JWabSO9nAZEqQY3ej6PaUruXXxyT8a-JQKSb5cIUiyFsbDV2vpqd0467E6H6mQltGowZbmUHePjYsS83z-ybGO7hIRB1ZFTE_oxCahsj-xZ7zYcqkHkmJo1e6xIdUyZeb0ovyB4QCPU7Dhb2m8ZoHS0lMMGtt4">
+<div class="flex-1 min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate">Glass Harbor</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kieran Vale • 4:15</p>
+</div>
+<button aria-label="Like Glass Harbor" class="heart-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<button aria-label="More options for Glass Harbor" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<!-- Song 3 -->
+<div class="song-row flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-surface-container-low min-h-[56px] cursor-pointer transition-colors">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0" data-alt="Abstract macro photograph of dark volcanic glass textures with subtle warm copper light reflections. Minimalist nocturnal music cover art." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfDoFx_Dsbf0Q53WrngIs22YFrcWOJi9KnJgyYh5vV2H41acqoX_RAdC5jMzvA51IogOIzKB2knDVvNmsecQMGQPcvB4gtISzYlD7bNzIA2JK3Z8yLv5dZtpHiyudlZGoLEqcDKZocLy1G3ItkDthkvQWWuW6_LpfthRt-_ACQRpFWRoqB6gqJCqHU2XYm88HkyhdpaXC4v0IYJteFx5lEefGVZGBxn_TneFKp_28">
+<div class="flex-1 min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate">Static Bloom</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Sora &amp; Mireille • 3:28</p>
+</div>
+<button aria-label="Like Static Bloom" class="heart-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<button aria-label="More options for Static Bloom" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<!-- Song 4 -->
+<div class="song-row flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-surface-container-low min-h-[56px] cursor-pointer transition-colors">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0" data-alt="Minimalist geometric art featuring concentric matte black circles with a single thin warm orange arc. Sleek modern electronic music album cover." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkuKbkgTHhPtktaDIhgSutuxLAbIKJ8tofO4Mxq0ELfWqUAozD9SEliG910oE9BdTc_ZYgNJNeFtyCSbq5gHE-PyCQxVKesPg4NhZ0eZtXbkJeVe7uhlBh58Ur02n1eudh5iy5tcif5Sb7Z8hqSJojUWUyx0ZzcPNmBKGKEeTh0jhuZA88U1LgksMHXPXe8UTDZzu3vF-dRkC6BU_Re6EFThf3MDVcO_EM1lnLkaY">
+<div class="flex-1 min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate">Ambergris</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Dusk Analog • 5:04</p>
+</div>
+<button aria-label="Like Ambergris" class="heart-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<button aria-label="More options for Ambergris" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<!-- Song 5 -->
+<div class="song-row flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-surface-container-low min-h-[56px] cursor-pointer transition-colors">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0" data-alt="Atmospheric night landscape of a quiet coastal fog bank over dark basalt rocks, illuminated by a faint warm amber moonrise. Minimalist dark-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5f0PnmLkCB9jeDJdW8hAvcL71ht5jWh-1fakQg5Wkc414ZC0Q3e8x_t4fkwziUv73GXVMfV8IbuclPEE8eYolOotrycDDEbBkh48RPKZsu1a294rPgFy7vpFEUut-Tzwi8PajsM1CVoFh2C5QsXWc9hrVaD9akVjNYUfmhG9acfFr7AGhbVnp_8ScqIsnRQH3_3SPxuBA0wt59EsKmSxy5TrwPXCdkYEeJubPcOI">
+<div class="flex-1 min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate">Low Tide</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Nadia Vance • 3:51</p>
+</div>
+<button aria-label="Like Low Tide" class="heart-btn min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">favorite</span>
+</button>
+<button aria-label="More options for Low Tide" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Mini Player (Docked above BottomNavBar) -->
+<div class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-[390px] px-4 z-40">
+<div class="bg-surface-container-high rounded-xl p-2 flex items-center gap-3 relative overflow-hidden">
+<img class="w-10 h-10 rounded-lg object-cover shrink-0" data-alt="Minimalist nocturnal album artwork showing a blurred silhouette of pine trees under a dark midnight sky with a subtle warm orange horizon glow." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4MMAEZIdZ-9eL_XnD0X3wZWpMyVVAW3Pyn9ElgueqM41dX3MkMGj8DSGahM9V685FnbhO690DyPvZzPtr4wFjmztGHdKXuPNNF3qnHA5GC3vn0ysuMAXMpLHnBbKzAskZh4kPsNWG-4MnRYYq_ABaSVH9oZaAAis0gBBsGEXYHlUH6rrgLjcA1oy0JuJV8hHkrftT0Jp6_HAR27m6iKK5yDo4-S8Q4KX1ncq3IZU">
+<div class="flex-1 min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate" style="color: rgb(255, 255, 255);">Paper Satellites</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate" style="color: rgb(163, 163, 163);">Juno &amp; The Pines</p>
+</div>
+<div class="flex items-center"><button aria-label="Pause Paper Satellites" class="min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform duration-150" id="mini-play-btn" style="color: #FFFFFF;" type="button"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">pause</span></button><button aria-label="Next song" class="min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 transition-transform duration-150" style="color: #FFFFFF;" type="button"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">skip_next</span></button></div>
+<!-- Progress Bar -->
+<div class="absolute bottom-0 left-0 right-0 h-[2px] bg-surface-variant">
+<div class="h-full w-2/5 bg-primary-container"></div>
+</div>
+</div>
+</div>
+<!-- BottomNavBar (Shared Component) -->
+<nav aria-label="Primary" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface-container dark:bg-surface-container flex justify-around items-center px-4 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm mt-0.5">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-sm text-label-sm mt-0.5">Search</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">library_music</span>
+<span class="font-label-sm text-label-sm mt-0.5">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Profile</span>
+</a>
+</nav>
+</div>
+<script>
+    // Toggle play/pause on hero and mini-player buttons
+    const heroPlayBtn = document.getElementById('hero-play-btn');
+    const miniPlayBtn = document.getElementById('mini-play-btn');
+    let isPlaying = true;
+
+    function syncPlayState() {
+      const iconName = isPlaying ? 'pause' : 'play_arrow';
+      heroPlayBtn.querySelector('.material-symbols-outlined').textContent = iconName;
+      miniPlayBtn.querySelector('.material-symbols-outlined').textContent = iconName;
+    }
+
+    heroPlayBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      syncPlayState();
+    });
+
+    miniPlayBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      syncPlayState();
+    });
+
+    // Toggle heart buttons
+    document.querySelectorAll('.heart-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isLiked = btn.classList.contains('text-primary-container');
+        if (isLiked) {
+          btn.classList.remove('text-primary-container');
+          btn.classList.add('text-on-surface-variant');
+          icon.style.fontVariationSettings = "'FILL' 0";
+        } else {
+          btn.classList.remove('text-on-surface-variant');
+          btn.classList.add('text-primary-container');
+          icon.style.fontVariationSettings = "'FILL' 1";
+        }
+      });
+    });
+
+    // Toggle shuffle state
+    const shuffleBtn = document.getElementById('shuffle-btn');
+    shuffleBtn.addEventListener('click', () => {
+      shuffleBtn.classList.toggle('text-primary-container');
+      shuffleBtn.classList.toggle('text-on-surface');
+    });
+  </script>
+
+
+</body></html>

@@ -35,3 +35,42 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Artist pages** do not exist yet, so "Go to artist" searches for the artist.
 - **Not built yet:** saving the queue across a refresh, preloading, sleep timer, quality, downloads, adding to
   playlists. They are left out of the interface instead of being shown as dead buttons.
+
+## Stitch design (2026-12-24)
+- **Stitch project "1" replaces "the listening desk".** The old look is on the branch `design/listening-desk`.
+- **Accessibility:** smallest possible fix, each listed in `frontend/design/DESIGN.md`.
+- **Development data:** a separate R2 test bucket and Neon branch, never production.
+- **No Docker locally.** The backend runs with Python; images are built and tested in GitHub Actions.
+- **Layers:** `repositories` moves into `services` in the backend phase.
+- **Name:** Lowtide, whatever Stitch shows.
+
+## Backend foundation
+- **No Redis, ARQ or worker:** songs are processed inside the API, one at a time. PostgreSQL holds the state, so a
+  restart continues unfinished songs. Rate limits are in PostgreSQL too.
+- **Table names** follow the latest brief: `songs`, `likes`, `sessions`, `requests`. Three supporting tables were added:
+  `password_reset_tokens`, `rate_limits` and `storage_deletions`.
+- **One artist per song**, plus a text field for featured artists, as on the Stitch upload screen.
+- **Roles build on each other:** user < viewer < editor < owner. The role is read from the database on every request,
+  so changes, blocking and logout work immediately.
+- **Refresh tokens:** an old token ends the whole session. For 10 seconds after a change it is still accepted, without
+  a new cookie, because two open tabs can refresh at the same moment.
+- **Signup says when an email is taken.** Login and password reset do not reveal it.
+- **Artwork links stay the same for an hour**, so browsers can cache pictures. Audio links are always new.
+- **Artwork uploaded with a song** becomes the album cover if the album has none.
+- **Search is not rate limited.** The brief asks for login, signup and upload.
+- **Demo data:** Stitch credits some songs to real musicians. Their titles and artwork are used, with fictional artists.
+- **Tests** use PostgreSQL and an S3 server in memory, never the R2 bucket.
+- **Not built yet:** bulk upload, folder import and the orphaned files command (phase 4).
+
+## Frontend foundation
+- **Dark only.** Stitch has no light theme, so the theme switch and the light colors are gone.
+- **The demo catalog is gone.** The app always uses the API; `seed` fills a development database.
+- **Icons are SVG paths** from Google's Material Symbols, not the icon font: no 3 MB font and no flash of icon names.
+- **No desktop design exists in Stitch.** From 1024px the app uses Stitch's colors, type and cards with a 240px sidebar,
+  a 104px player bar, three shortcuts per row and 176px cards. This layout is a proposal until the owner approves it.
+- **The full player** is restyled only. It is matched to the Now Playing design in the listening phase.
+- **Waveform, the Desk and cover tints** belonged to the old design and are removed. They are on `design/listening-desk`.
+- **"See all"** opens a page for the section. **Settings** opens Profile, until there are settings.
+- **Search and Library** say that they are being built. They are the next screens.
+- **Not reachable is not logged out:** if the server does not answer, the app offers to try again and keeps the login.
+- **Signed audio links** are renewed at the same position when they have expired.

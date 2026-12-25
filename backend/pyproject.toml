@@ -1,15 +1,18 @@
 [project]
 name = "lowtide-api"
 version = "0.1.0"
-description = "Lowtide music streaming API and background worker"
+description = "Lowtide music streaming API"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "aioboto3>=15.5.0",
     "alembic>=1.20.1",
-    "arq>=0.28.0",
+    "argon2-cffi>=25.1.0",
     "asyncpg>=0.32.0",
+    "certifi>=2026.11.20",
+    "email-validator>=2.4.0",
     "fastapi>=0.168.4",
     "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
     "sqlalchemy[asyncio]>=2.1.10",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.58.0",
@@ -24,9 +27,11 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "A", "C4", "SIM", "RET", "PTH", "ASYNC", "S", "T20", "RUF", "ARG", "ANN"]
+ignore = ["RUF005"] # Joining argument lists with + keeps FFmpeg commands readable.
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "S603", "ANN401", "ARG001", "ASYNC240"]
+"app/cli.py" = ["T20", "ASYNC250"]
 
 [tool.mypy]
 strict = true
@@ -42,11 +47,12 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-markers = ["integration: needs PostgreSQL, Redis and S3 storage from docker compose"]
+markers = ["integration: needs the test database, and FFmpeg for uploads"]
 
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "moto[server]>=5.2.7",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",

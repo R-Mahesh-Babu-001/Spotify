@@ -8,14 +8,14 @@ import structlog
 
 from app.schemas.health import DependencyStatus, ReadinessReport
 
-type DependencyName = Literal["database", "redis", "storage"]
+type DependencyName = Literal["database", "storage"]
 type Probe = Callable[[], Awaitable[object]]
 
 log = structlog.stdlib.get_logger("app.readiness")
 
 
 class ReadinessService:
-    def __init__(self, probes: Mapping[DependencyName, Probe], timeout: float = 3.0) -> None:
+    def __init__(self, probes: Mapping[DependencyName, Probe], timeout: float = 20.0) -> None:
         self._probes = probes
         self._timeout = timeout
 

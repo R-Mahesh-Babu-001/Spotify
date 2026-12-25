@@ -1,0 +1,343 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Pulse — Home</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#1c1b1b",
+            "on-secondary-container": "#ffa173",
+            "surface-variant": "#353534",
+            "on-surface-variant": "#e2bfb0",
+            "on-tertiary-fixed": "#001d35",
+            "surface": "#131313",
+            "surface-container-lowest": "#0e0e0e",
+            "tertiary-container": "#059eff",
+            "inverse-on-surface": "#313030",
+            "on-tertiary-fixed-variant": "#00497b",
+            "outline-variant": "#5a4136",
+            "surface-bright": "#3a3939",
+            "surface-tint": "#ffb693",
+            "secondary-fixed": "#ffdbcc",
+            "outline": "#a98a7d",
+            "on-secondary-fixed-variant": "#783207",
+            "surface-container": "#201f1f",
+            "on-background": "#e5e2e1",
+            "primary-fixed-dim": "#ffb693",
+            "on-surface": "#e5e2e1",
+            "error-container": "#93000a",
+            "on-secondary": "#561f00",
+            "surface-container-highest": "#353534",
+            "on-primary-fixed": "#351000",
+            "primary-fixed": "#ffdbcc",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#d0e4ff",
+            "primary": "#ffb693",
+            "on-primary": "#561f00",
+            "tertiary": "#9ccaff",
+            "on-secondary-fixed": "#351000",
+            "on-primary-fixed-variant": "#7a3000",
+            "surface-dim": "#131313",
+            "error": "#ffb4ab",
+            "on-error": "#690005",
+            "on-primary-container": "#572000",
+            "primary-container": "#ff6b00",
+            "surface-container-high": "#2a2a2a",
+            "secondary-fixed-dim": "#ffb693",
+            "tertiary-fixed-dim": "#9ccaff",
+            "secondary-container": "#7b3409",
+            "secondary": "#ffb693",
+            "on-tertiary-container": "#003357",
+            "inverse-surface": "#e5e2e1",
+            "inverse-primary": "#a04100",
+            "background": "#131313",
+            "on-tertiary": "#003257"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "0.5rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "title-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container" style="background-color: rgb(10, 10, 10);">
+<div class="max-w-[390px] mx-auto min-h-screen bg-surface-container-lowest relative flex flex-col" style="background-color: rgb(10, 10, 10);">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-surface flex justify-between items-center w-full px-4 py-2">
+<div class="flex items-center gap-2">
+<button aria-label="Pulse Audio" class="flex items-center justify-center min-h-[44px] min-w-[44px] text-primary-container dark:text-primary-container active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">graphic_eq</span>
+</button>
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface dark:text-on-surface">Music</span>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Notifications" class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Scrollable Content -->
+<main class="flex-1 px-4 pt-2 pb-40 space-y-6 overflow-x-hidden">
+<!-- 1) Greeting Header -->
+<section class="flex items-center justify-between pt-2">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Good evening</h1>
+<button aria-label="Settings" class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</section>
+<!-- 2) 2-Column Grid of 6 Recently Played Items -->
+<section aria-label="Recently played" class="grid grid-cols-2 gap-2">
+<!-- Item 1 -->
+<button class="flex items-center gap-2.5 bg-surface-container-low rounded-xl p-1.5 text-left hover:bg-surface-container-high active:scale-95 transition-transform duration-150 min-h-[56px]">
+<img class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Minimalist abstract album cover art featuring concentric obsidian rings and a single glowing burnt orange crescent on a deep matte black background. Precision geometric minimalism with nocturnal calm mood, soft studio lighting, and subtle grain texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBmw2PvujUilwRsZ9rF_skmeYF906AEXUACbAjQSJyCYIQZI9UUhUmLv7ZhqJXKZ0WEudcfVQ5lFzLQuYb36zLN0xi8_MPFJmFZgBVZoOUYnh2zXymh0NAOrV0jH1Ta7H51ILBAyi96OxLg619XSEMVPYTc97ZJW3kbvTxpgtLV3iBMt1ZZ12WMm79d_cx63kxGeJKkFWmQHQwH9_qkmqh5EZ1oWnhkzSkbXnmQSo">
+<span class="font-title-sm text-title-sm text-on-surface line-clamp-2">Midnight Echoes</span>
+</button>
+<!-- Item 2 -->
+<button class="flex items-center gap-2.5 bg-surface-container-low rounded-xl p-1.5 text-left hover:bg-surface-container-high active:scale-95 transition-transform duration-150 min-h-[56px]">
+<img class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="High-contrast abstract vinyl artwork with brushed charcoal waves and a sharp diagonal slice of vibrant amber orange. Modernist electronic music aesthetic, deep shadows, tactile matte paper finish, and warm nocturnal atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmLsz8-lRw-6VysUfv-U0gzRX6zrsO4zJty-CiXDD2qqbgDon4ASF-FlL57fAoHmgpj1Njc6IE27KSZv44P5jpFwejo3yIheEWnxPffG7mLKXAQr3bNiCz9wiBkZhnQPLM54hwhOP8FfgDVm7MwLIw8RXGpq4QHOp9prjLwKCG_Lca8fx-zfE1lDk7JW-kS_Nh-BQmrKJm6aVn4lgvWbz3l4D1ftWCb1lOiIRqQAE">
+<span class="font-title-sm text-title-sm text-on-surface line-clamp-2">Velvet Static</span>
+</button>
+<!-- Item 3 -->
+<button class="flex items-center gap-2.5 bg-surface-container-low rounded-xl p-1.5 text-left hover:bg-surface-container-high active:scale-95 transition-transform duration-150 min-h-[56px]">
+<img class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Abstract minimal sphere floating over a dark obsidian horizon with a warm orange rim light. Sleek 3D render with fine architectural lines, nocturnal calm mood, monochrome charcoal palette punctuated by energetic orange." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBx_r86VHPNXNCUEcWbSdfiwnDz4AtvHE8anvhbrkd0zTVXTByztxKVCoEr2Qjf97BebqbFpCSEuwvEShggUo4A_j-CobFDIf_Xw-Fa6vwzj1E9DEGgmiiVt15g8M3wvLhu5gyZ1o4CAHHIACzdV9FTLbDgQnv-9s0s9MbrQh7nVK-z1-wKhfIRiPCkHimrzNZOYKcNmI7PxykYb8rigf1RIxFlM_GM_dzDBUdsAs0">
+<span class="font-title-sm text-title-sm text-on-surface line-clamp-2">Solaris Drift</span>
+</button>
+<!-- Item 4 -->
+<button class="flex items-center gap-2.5 bg-surface-container-low rounded-xl p-1.5 text-left hover:bg-surface-container-high active:scale-95 transition-transform duration-150 min-h-[56px]">
+<img class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Geometric soundwave sculpture rendered in matte black metal with subtle warm orange reflections on the edges. Minimalist contemporary album cover, dramatic low-key lighting, crisp precision, and deep nocturnal ambiance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5IO56gDBZm-74fz850Nxp04GVo-trKpocovZcyb9iqkuuqaJiT1IvkyOBlzDcWLTLWoaFJcSn6Xx3QTAEqGXfSVUlFsFurQiiSFnim0eCPra5wrXKwsWKuSOwhig1fde1riEdKy8VZ6gSKiYuAo7Umkbhxe3iPX8XmOtRnY-YXHzn16hNYp4GMHR1Pd7ZlthfjW8SOOQxFO1OUkhBpK8q98eybPnqcoS71Doie8M">
+<span class="font-title-sm text-title-sm text-on-surface line-clamp-2">Obsidian Pulse</span>
+</button>
+<!-- Item 5 -->
+<button class="flex items-center gap-2.5 bg-surface-container-low rounded-xl p-1.5 text-left hover:bg-surface-container-high active:scale-95 transition-transform duration-150 min-h-[56px]">
+<img class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Minimalist architectural shadow study in deep charcoal and black with a thin vertical beam of warm orange light. High-craft editorial photography aesthetic, clean lines, serene nocturnal mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBk2-kbyKB-1ouibOrLIcYATsiqSj4Ao4mXVCM8y6SAhkUPWQ4wXmC5kvZXU88CD-3Bl89vxQvwx9V-Qyahng7L_3wHZGZhOb_1ebe1LoDz7jERl508tginjdu7ciA3WUfIJhZJiJk_Z30kYDy73sdEI9rhiDIBapBnC9BIChlgBlqMXW88Hd3PME1n7-3wUrtCAbLuKC3ixQ3KQ8wWUGn1xUZmT6bSFL1U9qA7NOE">
+<span class="font-title-sm text-title-sm text-on-surface line-clamp-2">Amber Horizon</span>
+</button>
+<!-- Item 6 -->
+<button class="flex items-center gap-2.5 bg-surface-container-low rounded-xl p-1.5 text-left hover:bg-surface-container-high active:scale-95 transition-transform duration-150 min-h-[56px]">
+<img class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Abstract textured oil and ink composition in deep obsidian black with subtle copper-orange brushstrokes. Moody ambient music cover art, tactile surface, low-key lighting, and refined minimalist restraint." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDkYDzCfxzJsMA8oYCkHxVdyWgIHufIwcx4ItLo8kIlTpq7ZbH_S9F6bFf8teuCIqc7K14nBTxo2g3rnoT8dv98tUPoNZ7eVtmfN3d8gsSITBV9f4UO5mvAv7_WvrB5wVbu1TNR74-6HDUcM0rwbFxqPJGzd6vKHiZJ3c41hDY0rq0DdgdW6Da7Fbz9cFAtv_gcdsGlBWS7Rhy_c9ZVZjC92KOios7IUYEkMpaSnU">
+<span class="font-title-sm text-title-sm text-on-surface line-clamp-2">Nocturne IV</span>
+</button>
+</section>
+<!-- 3) Horizontal Carousel: Made for you -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Made for you</h2>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface min-h-[44px] flex items-center">See all</button>
+</div>
+<div class="flex gap-3 overflow-x-auto no-scrollbar -mr-4 pr-4">
+<!-- Card 1 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Minimalist abstract album art featuring layered translucent charcoal squares and a centered burnt orange dot. Precision Swiss design aesthetic, deep obsidian background, subtle grain, and nocturnal warmth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSlHrDa56fJWM7FJwv_Redzx-QKSwDYTtDsbfjyYyyB5Pps_olCcalgr9gSm8f1CgLI_K88kqERAoIVZQORklGQVfoP0q-MQVyx2EVbglEHlqFx478plX0nhur1eT85EQNEbAhHCpiGOW4eR-PpUl5VcV9gAzNb38qaDAXD6eZk8jey4rX9FrRaYzXcdPltsIAjvKrFTdiGo0Gq2JTYXwR0JSwT1g6V16NFdje3Qw">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Daily Mix 01</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kiasmos, Rival Consoles</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Abstract monochrome sound frequency ripples in matte black and dark grey with a single warm orange crest. High-contrast minimalist aesthetic, studio lighting, tactile and serene nocturnal mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz3oQpVD5Wr1YHF-kfLT5WBJmZKaSakM2RyoBLebTH7Q3ckGiTbe8vYL6gGh6qi_3EQ2dtv5PZRPHHsrxj3wsPX28Kx13_FV6CC1_TKxzj2aF5-uIC4Kmm0SJGpqVvKD9cuHIaq6gPj-HAqONkPGHEqRl2NjQCpUQL3HIm1nIEFjP3rx9ARySm08R_npKCKkl0cn6C77hTUS2JvPiQmGvYDSzxq3WE1RgQc24Ck9I">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Late Night Focus</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Nils Frahm, Olafur Arnalds</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Minimalist dark glass prism refracting a single sharp line of amber orange light against a pitch black void. Sleek modern electronic album cover, crisp geometry, no clutter." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZbsG606RAuzokSQkrTBsjB5spMHPpq4s8mpjOm3ZH--gcpvSs8Qk4caj5a8iQqOluABjUJdxw2HBCj__JIEHrELBu8VRbImTJDFZqc3J1cElVSaNDCYIwdNofGw0qs5g0hO9GWKdLgPRqlCoHAq7HV1lzhC_3Ubfqyc5MW6Y2vnKOttuqKg-FlovAdNPwsl_rklb38UIlcLcLpxpjaD67tP_q3CUBhnNkfET0JBk">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Subtle Frequencies</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Four Tet, Floating Points</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 4) Horizontal Carousel: Trending now -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Trending now</h2>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface min-h-[44px] flex items-center">See all</button>
+</div>
+<div class="flex gap-3 overflow-x-auto no-scrollbar -mr-4 pr-4">
+<!-- Card 1 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Bold abstract typography-inspired geometric blocks in deep charcoal and obsidian with a vivid orange accent bar. High-contrast minimalist album cover, sharp edges, contemporary nocturnal energy." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj0Ilf0cHMQTPQ_cCOipSF0Ew3i9YpFbsPNociQictJRukRCqOFgT2MHwilwZ3FAaS7VUwTv3ep4i5nga4BweJvzG4Sx6j7FEEeIrWWZ_cuNIJZGdYYNfthIBkCKF9jd27ATJsk7hT0nhGFZE_LMrljmPUXvlZrNZyx8joXUUtuazmhc7RM0WCE_Ru9exG2hmFuU-hFsxwFQN5dTizhBmhrUc4BBiflLgUAIrzbO0">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Analog Dreams</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Bicep</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Minimalist kinetic sculpture in brushed dark aluminum with warm orange underlighting on a black background. Precision industrial design aesthetic, moody shadows, high-craft finish." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDR7sSz7Y9AAE2-l2HUVEoPzwEl-W-aNhqz26DO7w1b5UWMCVRK8Nhc7Os9rkqzk22FIVEDpL5sE1Ykxcq0KJ-FOz6q-J9KAPW3JWYISlVBNp3k_xgVaAP7Wg_HnO-zO9aJve8oOADh1hUoKzDBtMAF0G_w4PDEkVgQBQ_RyiJ3BnSry_h0txVEBB3XTKwWnmlSUu5-0fq0TKopGRbK5kG-TS2QdcW-usStGZ9ekDg">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Neon Silence</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Moderat</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Abstract topographical contour lines in subtle dark grey over matte black with a single glowing orange peak. Minimalist electronic music cover, calm precision, nocturnal atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6C8kzKiAQOAAAw8zHBMMDnrz-Nd_2VRGMCNvjoeBPAWT8GonVhXcdkk3jJTkLGrBLYsCt_x9tcH4ebfL4c1Y3BlwbQMD98Q-Q_hbJxoQORgeTJWnUHZHt_C9MJs0qXsqMySpifrZtdScqlxNs-xr4fNDMKiXftuL26wSpz82e9WAa286gNhl1GYVgTqVFVc9awKVqgK8BvsosPyIdHow632KCGTcoIH-CdToKr6o">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Cinder &amp; Ash</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Bonobo</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 5) Horizontal Carousel: New releases -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">New releases</h2>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface min-h-[44px] flex items-center">See all</button>
+</div>
+<div class="flex gap-3 overflow-x-auto no-scrollbar -mr-4 pr-4">
+<!-- Card 1 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Minimalist abstract lunar eclipse in deep obsidian black with a thin, razor-sharp ring of burnt orange light. High-craft nocturnal album art, serene mood, clean geometric restraint." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBh9P8frlpG7Co54E1L9H2Pz_TLF3U9l5g7j6VkkzmQv20JIrq1msdauIY1M2RwYnhw3UPXA_rU0KPOB_RoHM7ppTN1XoWiOPnMo7gcUkl726HpYV-et8QHgarJzu0_HTKMhMcroV1tBC4fiiZuCVBjIWE1mi35n_Hi10QN8O7JkuLXe_PTe2Ps6hLaBOYnFkqieo_tgZoLNaT5y-kgEb5ey9zEaiDf-mPM6SxHI9w">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Eclipse Theory</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Caribou</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Abstract brutalist concrete monolith in shadow with a warm orange geometric reflection on the floor. Minimalist architectural album cover, deep contrast, nocturnal calm." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9Sg1TbXEqzSlryfk_UIm6d8zyP7ChgBVHjpi7aKcXv0VGFDh44slvvRQZrpF5AgqMTS8yAMT-iDQiD_cYmVb-tgbwAB2CJif-qwTNLUU79kkxWIqe6xAoS8XRW90Tw_e_146-xQImdlP7nxtqHh_O0fsYwkqv6z_E0lIPSP0u8OTSCcNWNk3qUOBP9fKuOicgcZkae4zCT6zTK1WCPmQLdN7cr9ZWiwL6TVxFQS0">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Monolith</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Jon Hopkins</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="w-36 shrink-0 bg-surface-container-low rounded-xl p-3 space-y-2.5 active:scale-95 transition-transform duration-150 cursor-pointer">
+<img class="w-full aspect-square rounded-lg object-cover" data-alt="Minimalist digital wave interference pattern in charcoal and black accented by fine orange lines. Precision audio engineering aesthetic, clean dark canvas, moody and focused." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtOUrrdPVudKrN_xv546uj-p4KUxYVVc5UeUEXepR7vBpFpRlcV_bWaXIaIZtY5FvEgea51md513dpBPxcnj4eNCfyYHps27HRdKTldOrylj1OmsHvMXq_uoUfSq5DykkiFypVNiItsVbx-FYM3h1o-T_0ZPwJ0-sQVsDs7OAE7Ue3uxq94hll1rhzhixEfmsAzGhY_Sg9gi-UNyfe_iQ7YI9LtC4S7g08hc2_4hM">
+<div>
+<p class="font-title-md text-title-md text-on-surface truncate">Phase Shift</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Max Cooper</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Mini-Player (Docked above BottomNavBar) -->
+<div class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-[390px] z-40 px-2 pb-1" style="background-color: rgb(10, 10, 10);">
+<div class="bg-surface-container-high rounded-xl overflow-hidden">
+<div class="flex items-center justify-between px-3 py-2 gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<img class="w-10 h-10 rounded-lg object-cover shrink-0" data-alt="Minimalist abstract album cover art featuring concentric obsidian rings and a single glowing burnt orange crescent on a deep matte black background. Precision geometric minimalism with nocturnal calm mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3V63Et1PozQ2lcPhIvoidJKzMCdrOONWR4NnBYVkgFW1HrUPYftKRLPWGdrXmcOMij0x3lYHH3rpNbBc0YPJ0vbAXX9X9A0-LHo-3B1sSaOSmsS-hlURvwH1Fyh3oXkW1X3nhK1aD_V5-95wAUpCQ0cPJJRvUlG4omVFpOU6IVFfoItkYEaVHpZvEGkZES7AUqxcDpnrnxotFmgkRvZoBQbe6TpXRGqWZOpDay4c">
+<div class="min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Midnight Echoes</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kiasmos</p>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Play or Pause" class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-on-surface hover:bg-surface-container-highest active:scale-95 transition-transform duration-150" id="mini-play-btn">
+<span class="material-symbols-outlined" id="mini-play-icon">pause</span>
+</button>
+<button aria-label="Next track" class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-on-surface hover:bg-surface-container-highest active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">skip_next</span>
+</button>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-[3px] bg-surface-container-highest">
+<div class="h-full bg-primary-container w-[42%]"></div>
+</div>
+</div>
+</div>
+<!-- BottomNavBar -->
+<nav aria-label="Main navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-4 py-2 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#home">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#search">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-sm text-label-sm">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#library">
+<span class="material-symbols-outlined">library_music</span>
+<span class="font-label-sm text-label-sm">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#profile">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+</div>
+<script>
+    const playBtn = document.getElementById('mini-play-btn');
+    const playIcon = document.getElementById('mini-play-icon');
+    let isPlaying = true;
+
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    });
+  </script>
+
+
+</body></html>

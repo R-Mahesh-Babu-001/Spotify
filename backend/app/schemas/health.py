@@ -8,7 +8,7 @@ class HealthReport(BaseModel):
 
 
 class DependencyStatus(BaseModel):
-    name: Literal["database", "redis", "storage"]
+    name: Literal["database", "storage"]
     ok: bool
 
 

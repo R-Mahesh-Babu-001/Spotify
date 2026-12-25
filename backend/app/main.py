@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from redis.asyncio import Redis
+from sqlalchemy import text
 
 from app.api import ops
 from app.api.v1.router import router as v1_router
@@ -11,8 +11,9 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
-from app.db.session import create_engine
-from app.repositories.health import HealthRepository
+from app.db.session import create_engine, create_sessions
+from app.services.mail import Mailer
+from app.services.processing import SongProcessor
 from app.services.readiness import ReadinessService
 from app.storage.client import ObjectStorage
 
@@ -23,20 +24,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        engine = create_engine(settings)
-        redis = Redis.from_url(settings.redis_url)
-        app.state.readiness = ReadinessService(
-            {
-                "database": HealthRepository(engine).ping,
-                "redis": redis.ping,
-                "storage": ObjectStorage(settings).ping,
-            }
-        )
-        try:
-            yield
-        finally:
-            await redis.aclose()
-            await engine.dispose()
+        engine = create_engine(settings.database_url.get_secret_value())
+        sessions = create_sessions(engine)
+
+        async def ping_database() -> None:
+            async with engine.connect() as connection:
+                await connection.execute(text("SELECT 1"))
+
+        async with ObjectStorage(settings) as storage:
+            processor = SongProcessor(sessions, storage, settings)
+            app.state.sessions = sessions
+            app.state.storage = storage
+            app.state.processor = processor
+            app.state.mailer = Mailer(settings)
+            app.state.readiness = ReadinessService(
+                {"database": ping_database, "storage": storage.ping}
+            )
+            if settings.environment != "test":
+                processor.start_recovery()
+            try:
+                yield
+            finally:
+                await processor.close()
+                await engine.dispose()
 
     show_docs = settings.environment != "production"
     app = FastAPI(
@@ -47,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json" if show_docs else None,
     )
+    app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

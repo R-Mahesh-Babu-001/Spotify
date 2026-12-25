@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Pulse — Now Playing</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#1c1b1b",
+            "on-secondary-container": "#ffa173",
+            "surface-variant": "#353534",
+            "on-surface-variant": "#e2bfb0",
+            "on-tertiary-fixed": "#001d35",
+            "surface": "#131313",
+            "surface-container-lowest": "#0e0e0e",
+            "tertiary-container": "#059eff",
+            "inverse-on-surface": "#313030",
+            "on-tertiary-fixed-variant": "#00497b",
+            "outline-variant": "#5a4136",
+            "surface-bright": "#3a3939",
+            "surface-tint": "#ffb693",
+            "secondary-fixed": "#ffdbcc",
+            "outline": "#a98a7d",
+            "on-secondary-fixed-variant": "#783207",
+            "surface-container": "#201f1f",
+            "on-background": "#e5e2e1",
+            "primary-fixed-dim": "#ffb693",
+            "on-surface": "#e5e2e1",
+            "error-container": "#93000a",
+            "on-secondary": "#561f00",
+            "surface-container-highest": "#353534",
+            "on-primary-fixed": "#351000",
+            "primary-fixed": "#ffdbcc",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#d0e4ff",
+            "primary": "#ffb693",
+            "on-primary": "#561f00",
+            "tertiary": "#9ccaff",
+            "on-secondary-fixed": "#351000",
+            "on-primary-fixed-variant": "#7a3000",
+            "surface-dim": "#131313",
+            "error": "#ffb4ab",
+            "on-error": "#690005",
+            "on-primary-container": "#572000",
+            "primary-container": "#ff6b00",
+            "surface-container-high": "#2a2a2a",
+            "secondary-fixed-dim": "#ffb693",
+            "tertiary-fixed-dim": "#9ccaff",
+            "secondary-container": "#7b3409",
+            "secondary": "#ffb693",
+            "on-tertiary-container": "#003357",
+            "inverse-surface": "#e5e2e1",
+            "inverse-primary": "#a04100",
+            "background": "#131313",
+            "on-tertiary": "#003257"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "0.5rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "title-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-surface-container-lowest min-h-screen flex justify-center">
+<main class="w-full max-w-[390px] min-h-screen bg-surface-container-lowest flex flex-col justify-between px-margin pt-space-md pb-space-lg">
+<header class="flex items-center justify-between w-full">
+<button aria-label="Collapse player" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</button>
+<div class="flex flex-col items-center text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant tracking-wider">PLAYING FROM PLAYLIST</span>
+<span class="font-title-sm text-title-sm text-on-surface">Late Night Signals</span>
+</div>
+<button aria-label="More options" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</header>
+<section class="w-full my-space-md">
+<div class="w-full aspect-square rounded-lg overflow-hidden border border-surface-container-high bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="An abstract minimalist album cover featuring layered geometric paper planes and concentric orbital rings floating in deep nocturnal obsidian space. The composition uses stark matte charcoal blacks, warm off-white highlights, and a single sharp burnt-orange arc cutting diagonally across the center. Soft diffused studio lighting creates subtle tactile paper shadows, evoking precision, warmth, and calm late-night electronic music." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpm3hSxD97XzjwcpaO06npcg7Vo3buTOgRce78joeFKH0RuVUstBA45zMT1YcUnWT9n_T46orOt8SQ5HTdfZGcNtdgSV0f44Z9wxcY_vWEppHSIP6D0rq7fsHi8PvkodHtfFzzNO4K8Z0IuQpgOvPbVgpX8brQo8I7ct5MpnCSRxXAPGw_BBpqj7IqQmTIPAyRfn4Ms-4JrTvfOlh4MZk9DhrTE-p6q5AyusRbpuM"/>
+</div>
+</section>
+<section class="flex items-center justify-between gap-space-sm w-full">
+<div class="min-w-0 flex-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface truncate">Paper Satellites</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant truncate mt-0.5">Juno &amp; The Pines</p>
+</div>
+<button aria-label="Like song" aria-pressed="false" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-150" id="like-btn" type="button">
+<span class="material-symbols-outlined" data-icon="favorite" id="like-icon">favorite</span>
+</button>
+</section>
+<section class="w-full mt-space-lg">
+<div aria-label="Seek audio position" aria-valuemax="238" aria-valuemin="0" aria-valuenow="102" class="group relative w-full h-6 flex items-center cursor-pointer" id="seek-bar" role="slider" tabindex="0">
+<div class="w-full h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" id="seek-fill" style="width: 42.8%;"></div>
+</div>
+<div class="absolute w-3.5 h-3.5 bg-primary-container rounded-full -translate-x-1/2 transition-transform duration-150 group-hover:scale-110" id="seek-thumb" style="left: 42.8%;"></div>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="elapsed-time">1:42</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">3:58</span>
+</div>
+</section>
+<section class="flex items-center justify-between w-full mt-space-md">
+<button aria-label="Toggle shuffle" aria-pressed="false" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-150" id="shuffle-btn" type="button">
+<span class="material-symbols-outlined" data-icon="shuffle">shuffle</span>
+</button>
+<button aria-label="Previous track" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="skip_previous">skip_previous</span>
+</button>
+<button aria-label="Pause" class="w-16 h-16 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-primary-container text-surface-container-lowest active:scale-95 transition-transform duration-150" id="play-btn" type="button">
+<span class="material-symbols-outlined" data-icon="pause" id="play-icon" style="font-variation-settings: 'FILL' 1;">pause</span>
+</button>
+<button aria-label="Next track" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="skip_next">skip_next</span>
+</button>
+<button aria-label="Toggle repeat" aria-pressed="false" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-150" id="repeat-btn" type="button">
+<span class="material-symbols-outlined" data-icon="repeat">repeat</span>
+</button>
+</section>
+<footer class="flex items-center justify-between w-full mt-space-lg">
+<button class="min-h-[44px] px-space-md flex items-center gap-space-sm rounded-full bg-surface-container border border-surface-container-high text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="lyrics">lyrics</span>
+<span>Lyrics</span>
+</button>
+<button class="min-h-[44px] px-space-md flex items-center gap-space-sm rounded-full bg-surface-container border border-surface-container-high text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="queue_music">queue_music</span>
+<span>Queue</span>
+</button>
+</footer>
+</main>
+<script>
+    const playBtn = document.getElementById('play-btn');
+    const playIcon = document.getElementById('play-icon');
+    let isPlaying = true;
+
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+      playBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+    });
+
+    const likeBtn = document.getElementById('like-btn');
+    const likeIcon = document.getElementById('like-icon');
+    let isLiked = false;
+
+    likeBtn.addEventListener('click', () => {
+      isLiked = !isLiked;
+      likeBtn.setAttribute('aria-pressed', String(isLiked));
+      likeIcon.style.fontVariationSettings = isLiked ? "'FILL' 1" : "'FILL' 0";
+      likeBtn.classList.toggle('text-primary-container', isLiked);
+      likeBtn.classList.toggle('text-on-surface-variant', !isLiked);
+    });
+
+    const toggleControl = (btn) => {
+      const active = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!active));
+      btn.classList.toggle('text-primary-container', !active);
+      btn.classList.toggle('text-on-surface-variant', active);
+    };
+
+    document.getElementById('shuffle-btn').addEventListener('click', function () {
+      toggleControl(this);
+    });
+
+    document.getElementById('repeat-btn').addEventListener('click', function () {
+      toggleControl(this);
+    });
+
+    const seekBar = document.getElementById('seek-bar');
+    const seekFill = document.getElementById('seek-fill');
+    const seekThumb = document.getElementById('seek-thumb');
+    const elapsedTime = document.getElementById('elapsed-time');
+    const totalSeconds = 238;
+
+    const formatTime = (sec) => {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    };
+
+    seekBar.addEventListener('click', (e) => {
+      const rect = seekBar.getBoundingClientRect();
+      const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+      const percent = (ratio * 100).toFixed(1) + '%';
+      seekFill.style.width = percent;
+      seekThumb.style.left = percent;
+      const currentSec = Math.round(ratio * totalSeconds);
+      elapsedTime.textContent = formatTime(currentSec);
+      seekBar.setAttribute('aria-valuenow', String(currentSec));
+    });
+  </script>
+</body></html>

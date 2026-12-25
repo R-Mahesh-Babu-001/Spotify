@@ -1,13 +1,15 @@
 """Application settings, read from environment variables."""
 
 from functools import lru_cache
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import BeforeValidator, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import URL
 
 LOCAL_SECRET_MARKER = "local-only"  # noqa: S105 - a marker, not a credential
+POOLER_MARKER = "-pooler."
+
+type Optional[T] = Annotated[T | None, BeforeValidator(lambda value: value or None)]
 
 
 class Settings(BaseSettings):
@@ -15,45 +17,71 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    app_url: str = "http://localhost:5173"
     cors_origins: list[str] = Field(default_factory=list)
 
-    postgres_host: str
-    postgres_port: int = 5432
-    postgres_user: str
-    postgres_password: SecretStr
-    postgres_db: str
+    database_url: SecretStr
+    database_direct_url: SecretStr
+    test_database_url: Optional[SecretStr] = None
 
-    redis_url: str
+    auth_secret: SecretStr = Field(min_length=32)
+    access_token_minutes: int = Field(default=10, ge=1, le=60)
+    refresh_token_days: int = Field(default=30, ge=1, le=90)
+    cookie_secure: bool = True
+
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = "Lowtide <no-reply@localhost>"
 
     s3_endpoint_url: str
-    s3_public_endpoint_url: str
-    s3_region: str = "us-east-1"
+    s3_public_endpoint_url: str = ""
+    s3_region: str = "auto"
     s3_bucket: str
     s3_access_key: str
     s3_secret_key: SecretStr
-    s3_cors_origins: list[str]
+
+    upload_max_mb: int = Field(default=200, ge=1)
+    upload_url_seconds: int = Field(default=900, ge=60, le=3600)
+    stream_url_seconds: int = Field(default=900, ge=60, le=3600)
+    storage_limit_gb: float = Field(default=9.5, gt=0)
+    audio_enable_256k: bool = False
+    audio_keep_originals: bool = False
+    ffmpeg_path: str = "ffmpeg"
+    ffprobe_path: str = "ffprobe"
 
     @property
-    def database_url(self) -> URL:
-        return URL.create(
-            "postgresql+asyncpg",
-            username=self.postgres_user,
-            password=self.postgres_password.get_secret_value(),
-            host=self.postgres_host,
-            port=self.postgres_port,
-            database=self.postgres_db,
-        )
+    def storage_limit_bytes(self) -> int:
+        return int(self.storage_limit_gb * 1_000_000_000)
+
+    @property
+    def upload_max_bytes(self) -> int:
+        return self.upload_max_mb * 1_000_000
+
+    @model_validator(mode="after")
+    def reject_pooled_migrations(self) -> Self:
+        if POOLER_MARKER in self.database_direct_url.get_secret_value():
+            msg = "DATABASE_DIRECT_URL must be the direct connection, without -pooler in the host"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def reject_unsafe_production_values(self) -> Self:
         if self.environment != "production":
             return self
-        for name in ("postgres_password", "s3_secret_key"):
+        for name in ("auth_secret", "s3_secret_key"):
             if LOCAL_SECRET_MARKER in getattr(self, name).get_secret_value():
                 msg = f"{name.upper()} still has its local development value"
                 raise ValueError(msg)
-        if "*" in self.cors_origins or "*" in self.s3_cors_origins:
+        if "*" in self.cors_origins:
             msg = "Wildcard CORS origins are not allowed in production"
+            raise ValueError(msg)
+        if not self.cookie_secure:
+            msg = "COOKIE_SECURE must stay on in production"
+            raise ValueError(msg)
+        if not self.smtp_host:
+            msg = "SMTP_HOST is required in production, or password reset cannot work"
             raise ValueError(msg)
         return self
 

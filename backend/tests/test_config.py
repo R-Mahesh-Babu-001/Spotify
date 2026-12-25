@@ -12,24 +12,43 @@ def test_example_env_file_is_complete(settings: Settings) -> None:
         if line and not line.startswith("#")
     }
     assert documented == set(Settings.model_fields)
-    assert settings.database_url.drivername == "postgresql+asyncpg"
 
 
-def test_production_rejects_local_secrets() -> None:
-    with pytest.raises(ValidationError, match="local development value"):
-        Settings(_env_file=ENV_EXAMPLE, environment="production")  # type: ignore[call-arg]
+PRODUCTION = {
+    "environment": "production",
+    "auth_secret": "a-real-secret-that-is-long-enough-1234",
+    "s3_secret_key": "another-real-secret",
+    "smtp_host": "smtp.example.com",
+}
 
 
-def test_production_rejects_wildcard_cors(settings: Settings) -> None:
-    values = settings.model_dump() | {
-        "environment": "production",
-        "postgres_password": "a-real-secret",
-        "s3_secret_key": "another-real-secret",
-        "cors_origins": ["*"],
-    }
-    with pytest.raises(ValidationError, match="Wildcard CORS"):
-        Settings.model_validate(values)
+def test_production_accepts_real_values(settings: Settings) -> None:
+    assert Settings.model_validate(settings.model_dump() | PRODUCTION).environment == "production"
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"auth_secret": "local-only-replace-this-with-a-long-random-value"}, "AUTH_SECRET"),
+        ({"s3_secret_key": "local-only"}, "S3_SECRET_KEY"),
+        ({"cors_origins": ["*"]}, "Wildcard CORS"),
+        ({"cookie_secure": False}, "COOKIE_SECURE"),
+        ({"smtp_host": ""}, "SMTP_HOST"),
+    ],
+)
+def test_production_rejects_unsafe_values(
+    settings: Settings, change: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        Settings.model_validate(settings.model_dump() | PRODUCTION | change)
+
+
+def test_migrations_may_not_use_the_pooler(settings: Settings) -> None:
+    pooled = {"database_direct_url": settings.database_url}
+    with pytest.raises(ValidationError, match="DATABASE_DIRECT_URL"):
+        Settings.model_validate(settings.model_dump() | pooled)
 
 
 def test_secrets_are_hidden_when_printed(settings: Settings) -> None:
-    assert "local-only" not in repr(settings)
+    assert "local-only-replace" not in repr(settings)
+    assert "PASSWORD@" not in repr(settings)

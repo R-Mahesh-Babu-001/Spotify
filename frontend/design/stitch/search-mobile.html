@@ -1,0 +1,331 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Pulse — Search</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#1c1b1b",
+            "on-secondary-container": "#ffa173",
+            "surface-variant": "#353534",
+            "on-surface-variant": "#e2bfb0",
+            "on-tertiary-fixed": "#001d35",
+            "surface": "#131313",
+            "surface-container-lowest": "#0e0e0e",
+            "tertiary-container": "#059eff",
+            "inverse-on-surface": "#313030",
+            "on-tertiary-fixed-variant": "#00497b",
+            "outline-variant": "#5a4136",
+            "surface-bright": "#3a3939",
+            "surface-tint": "#ffb693",
+            "secondary-fixed": "#ffdbcc",
+            "outline": "#a98a7d",
+            "on-secondary-fixed-variant": "#783207",
+            "surface-container": "#201f1f",
+            "on-background": "#e5e2e1",
+            "primary-fixed-dim": "#ffb693",
+            "on-surface": "#e5e2e1",
+            "error-container": "#93000a",
+            "on-secondary": "#561f00",
+            "surface-container-highest": "#353534",
+            "on-primary-fixed": "#351000",
+            "primary-fixed": "#ffdbcc",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#d0e4ff",
+            "primary": "#ffb693",
+            "on-primary": "#561f00",
+            "tertiary": "#9ccaff",
+            "on-secondary-fixed": "#351000",
+            "on-primary-fixed-variant": "#7a3000",
+            "surface-dim": "#131313",
+            "error": "#ffb4ab",
+            "on-error": "#690005",
+            "on-primary-container": "#572000",
+            "primary-container": "#ff6b00",
+            "surface-container-high": "#2a2a2a",
+            "secondary-fixed-dim": "#ffb693",
+            "tertiary-fixed-dim": "#9ccaff",
+            "secondary-container": "#7b3409",
+            "secondary": "#ffb693",
+            "on-tertiary-container": "#003357",
+            "inverse-surface": "#e5e2e1",
+            "inverse-primary": "#a04100",
+            "background": "#131313",
+            "on-tertiary": "#003257"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "0.5rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "title-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-fixed" style="background-color: rgb(10, 10, 10);">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-surface">
+<div class="flex justify-between items-center w-full px-4 py-2">
+<div class="flex items-center gap-2">
+<button aria-label="Pulse Audio" class="flex items-center justify-center min-h-[44px] min-w-[44px] text-primary-container dark:text-primary-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="graphic_eq">graphic_eq</span>
+</button>
+<span class="text-headline-sm font-headline-sm font-bold tracking-tight text-on-surface dark:text-on-surface">Music</span>
+</div>
+<button aria-label="Notifications" class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="px-4 pt-2 pb-44 max-w-md mx-auto">
+<!-- Page Title -->
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-4">Search</h1>
+<!-- Search Input -->
+<div class="relative mb-6">
+<div class="flex items-center w-full bg-surface-container-low border border-surface-container-high rounded-xl px-3 min-h-[48px] focus-within:border-on-surface transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant mr-2.5 shrink-0" data-icon="search">search</span>
+<input class="w-full bg-transparent border-0 p-0 font-body-lg text-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none" id="search-input" placeholder="Songs, artists, or albums" type="text">
+<button aria-label="Clear search" class="hidden items-center justify-center min-h-[44px] min-w-[44px] -mr-2 text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150" id="clear-search-btn" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+</div>
+<!-- Recent Searches Section -->
+<section class="mb-8" id="recent-searches-section">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Recent searches</h2>
+<button class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface min-h-[44px] px-2 -mr-2 flex items-center active:scale-95 transition-transform duration-150" id="clear-all-btn" type="button">
+          Clear all
+        </button>
+</div>
+<ul class="space-y-2" id="recent-list">
+<li class="recent-item flex items-center justify-between min-h-[56px] rounded-xl hover:bg-surface-container-low transition-colors">
+<a class="flex items-center gap-3 flex-1 min-w-0 py-1" href="#">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Minimalist nocturnal album cover for artist Kaelen Vance featuring stark geometric monoliths bathed in deep obsidian shadows and a single warm amber rim light, high-contrast monochrome aesthetic with subtle film grain." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBF_2tk2S9r8QnBwhX9UNB4Fir3uOK74vv5wkA8t_PuCSGa7bS8jA0xx0LScg4eQMH9CwD1gaHrgebVNJFH-eACtB6kvc_-DLd3iDz0GOWS_GAn4qI8VyVhgS-J0LXj_euMsNRkQQsow0Yys-1BCJ46EuaTzYu8huBilvgYnraqWZjBDlfv3Y9474HZEAs7eyB37k9F2SlnopraAU52kq6m2PlvVvNpt9h38dlj5AM">
+<div class="min-w-0">
+<p class="font-body-lg text-body-lg text-on-surface truncate">Kaelen Vance</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Artist</p>
+</div>
+</a>
+<button aria-label="Remove Kaelen Vance" class="remove-recent-btn flex items-center justify-center min-h-[44px] min-w-[44px] text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</li>
+<li class="recent-item flex items-center justify-between min-h-[56px] rounded-xl hover:bg-surface-container-low transition-colors">
+<a class="flex items-center gap-3 flex-1 min-w-0 py-1" href="#">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Abstract nocturnal horizon artwork for track Neon Horizon showing dark obsidian ocean waves reflecting a distant, sharp burnt-orange light slit across a pitch-black sky, minimalist high-contrast digital photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL_hHLMLuR3RrC3UYFS9jordPsj1LA-1o4ZapqC39w5CqHSuJ_UwlxKj8MkHcH1jNf_ld5Z-pMYkx102iDWBKkhUeUgXgpEk59TeBML-nLsrH4QuF52nZTd_8pZCx4EraLLLhNHtKUneDh0hKooK9acv5AmHLw8bug1CeoLGAcITeS_qLlAWzoUzCoQ5q0Gx7vf75a-UyHK4aTO8WZm5ipiUwQsS2Nd4x2IGPqEaA">
+<div class="min-w-0">
+<p class="font-body-lg text-body-lg text-on-surface truncate">Neon Horizon</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Song • Soren Lindqvist</p>
+</div>
+</a>
+<button aria-label="Remove Neon Horizon" class="remove-recent-btn flex items-center justify-center min-h-[44px] min-w-[44px] text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</li>
+<li class="recent-item flex items-center justify-between min-h-[56px] rounded-xl hover:bg-surface-container-low transition-colors">
+<a class="flex items-center gap-3 flex-1 min-w-0 py-1" href="#">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Moody, low-key studio portrait of indie electronic artist Mara Thorne in profile against a pure matte black background, illuminated by a crisp warm-orange side light, minimalist editorial music photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIU-rlqA_21flrKEmDIQUDXiq48HSLqPJrvKJFJ1CcQhIXupYvtLpAZ17yXv2OEnT0ozRIfgxhZbojgxVCVtq8cRVQ4Nys3PQYY3Y1UkXsGmTsu8HVgyttPrzfx9JSv3QPz2-IdlEXsHzp5c_yNOCg0MWz5AfAsqjTSXNtuMYCVmY54q1NToJUegV9B-HTsfhb6DRL0pnGcQ0SF1OYcXukNhE4afjCdYyi0R5zG48">
+<div class="min-w-0">
+<p class="font-body-lg text-body-lg text-on-surface truncate">Mara Thorne</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Artist</p>
+</div>
+</a>
+<button aria-label="Remove Mara Thorne" class="remove-recent-btn flex items-center justify-center min-h-[44px] min-w-[44px] text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</li>
+</ul>
+</section>
+<!-- Browse Genres Grid -->
+<section>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-3">Browse genres</h2>
+<div class="grid grid-cols-2 gap-3">
+<a class="group relative bg-surface-container-low border border-surface-container-high rounded-xl p-3 h-24 overflow-hidden flex items-start justify-between hover:bg-surface-container transition-colors active:scale-95 duration-150" href="#">
+<span class="font-title-md text-title-md text-on-surface z-10">Electronic</span>
+<img class="w-14 h-14 rounded-lg object-cover absolute -bottom-1 -right-1 rotate-12 opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Minimalist monochrome abstract 3D soundwave sculpture made of matte charcoal rings with subtle metallic edges against a deep obsidian background, clean architectural lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvL7f0tTh2v9no7g1E4dcK-Ij8kCLcZykQjs9Y53E1XKCCAdXox31NZKLUymx_gxKcddxKl-Dhgts2ZTTDVTONrGbAEXlecDx9lCctk4BVV03NxA1wYS25XDJzGf1fyzo5aq68S5g6gxrRuV-sJ270u29xev1Y77NRy13Oni0XHx4Gc7yEx18wHrwdpleVD7XOISNcFTeZRXHG_IS5BFoVTyDHQj6Lj1NbwacrxE0">
+</a>
+<a class="group relative bg-surface-container-low border border-surface-container-high rounded-xl p-3 h-24 overflow-hidden flex items-start justify-between hover:bg-surface-container transition-colors active:scale-95 duration-150" href="#">
+<span class="font-title-md text-title-md text-on-surface z-10">Ambient</span>
+<img class="w-14 h-14 rounded-lg object-cover absolute -bottom-1 -right-1 rotate-12 opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Serene nocturnal fog drifting over dark basalt stones in high-contrast black and white, soft diffused moonlight creating a calm minimalist texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuANNVQK1BJKPJHPEy2CymaUnF14vgX2x8ytyArLw9XJX34TM8_4BcnBoWAM18jbtK5AizHrkZ6hC8NBujz_KNgwyZ99Qw8_bKrDXvvr2g9MUHENkHRQtfwv5Hic10Xs81W_T8u0BzztdiCd2cfxik08WTtUzl2wrV7kXJPgFpUC-UWEqtWBzcdRjF9kdRP42Ebrcu8VKcBRLHFb84OR5eyfzJIqTIlElH8aH4abOK0">
+</a>
+<a class="group relative bg-surface-container-low border border-surface-container-high rounded-xl p-3 h-24 overflow-hidden flex items-start justify-between hover:bg-surface-container transition-colors active:scale-95 duration-150" href="#">
+<span class="font-title-md text-title-md text-on-surface z-10">Indie</span>
+<img class="w-14 h-14 rounded-lg object-cover absolute -bottom-1 -right-1 rotate-12 opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Close-up monochrome photograph of a matte black electric guitar headstock and tuning pegs in dramatic low-key studio lighting, crisp metallic highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVNnh9K254pbJP4Os4kNAxq9VD8VW3JvGybGoSWOF4mo_p4yKCQF0iLDAohVRpUuh-wEbHZ2VCKy1F45Rm2nZFmey4o6PVg25ja8nH0BpS7rexLGhlsElr1CUnUy5oqbr2Z6PqF9hvrYpzeS2-2h6iY4vE83Fzjko8gCG-4i8Mv-hVqX64yNYZO2fXoug7fZdpRPBAJhE9e7CHBku12JaotrQG5rIM-uari2bbfHg">
+</a>
+<a class="group relative bg-surface-container-low border border-surface-container-high rounded-xl p-3 h-24 overflow-hidden flex items-start justify-between hover:bg-surface-container transition-colors active:scale-95 duration-150" href="#">
+<span class="font-title-md text-title-md text-on-surface z-10">Jazz</span>
+<img class="w-14 h-14 rounded-lg object-cover absolute -bottom-1 -right-1 rotate-12 opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Atmospheric black and white macro photograph of brass saxophone keys glistening in dim smoky club lighting against a deep charcoal background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4oH-aOV6ir1Ssg6mOgtQKqhteE1t9bI6SsA0nI1OaraGamcJ4rV2XqjbPJ1VSe6JWQbMounKrQZIp_f_kJg3DzuPvkx5_tTnAxWB1ho9Rf0PiZ1oh5pAGHJ36BKZNsfUUAAt_ioDBD2RhKgcg97qVzTA4tet3qHalgpFcJcHvJStU-Eh999k7TBY0SdOFT3N9FQOe4tFYS4P88telx1NIrfFb8Mdyf4OULiiWqHY">
+</a>
+<a class="group relative bg-surface-container-low border border-surface-container-high rounded-xl p-3 h-24 overflow-hidden flex items-start justify-between hover:bg-surface-container transition-colors active:scale-95 duration-150" href="#">
+<span class="font-title-md text-title-md text-on-surface z-10">Hip-Hop</span>
+<img class="w-14 h-14 rounded-lg object-cover absolute -bottom-1 -right-1 rotate-12 opacity-85 group-hover:opacity-100 transition-opacity" data-alt="Minimalist monochrome top-down photograph of a matte black analog drum machine pad grid with subtle shadow depth, crisp industrial design aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5QBTdzZIhn4SxwQdA_fwikkOLKPjYEitRPsl_DFaW7p5TxRp32dZx5DyVSdXqQkW0RdDkJiaKxGRmzXKYDfXEDBEG0zjGWgLoBVtmiQBNhzlsq8z3y3QuEq5Owog5vNQDxNYvdeFqynSwE0CbYZi68olqQo6EVI9eidGOhJKVWjOyebIxncXb9_KMLTLI-JH4xinPdfy4LqdelipCbR-74mMVvFtsNhSiK1KvXCU">
+</a>
+<a class="group relative bg-surface-container-low border border-surface-container-high rounded-xl p-3 h-24 overflow-hidden flex items-start justify-between hover:bg-surface-container transition-colors active:scale-95 duration-150" href="#">
+<span class="font-title-md text-title-md text-on-surface z-10">Classical</span>
+<img class="w-14 h-14 rounded-lg object-cover absolute -bottom-1 -right-1 rotate-12 opacity-85 group-hover:opacity-100 transition-opacity" data-alt="High-contrast black and white architectural detail of grand piano strings and dark ebony wood frame, dramatic chiaroscuro lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB45wye8MtIWAwcfFmFP_d1D6LRA-yKLwa7gdRzG1ZA6DLLlEPI7luVMXjMCsiruBre_VDvyVN1qoBtqmvvuD-bwlnEIAqIiFi-ApevfjCA3nYH1ina8UMCmt6zKyPaylLcZCPpiBTKV-JNVK3yGjhnGVtVVKN81Hem37YD9qu3gorXNyF-BpHSWNIoVpz8s7wXCGvDM_er3cLCzpQMwI9Gaw1k3DTjrB7ZEMoYJZ8">
+</a>
+</div>
+</section>
+</main>
+<!-- Mini-Player Docked Above BottomNavBar -->
+<div class="fixed bottom-[64px] left-0 w-full z-40 px-4 pb-2 pointer-events-none">
+<div class="max-w-md mx-auto bg-surface-container border border-surface-container-high rounded-xl overflow-hidden pointer-events-auto">
+<div class="flex items-center justify-between px-3 py-2 gap-3">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<img class="w-10 h-10 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Minimalist nocturnal album cover for track Midnight Telemetry featuring dark obsidian geometric waves and a crisp burnt-orange horizon line." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCX_qYoCfZECp2oz1I1rI5Efuoe-x9mX-ImRJEtQLuQCRIfA8NwAwQVtLR7ucjoVvuJ9yvVTYd34vRAlbFguXnJYEWZl4xm2SUlJF9dQggyHwEMaw9O7hS0f1V3ihY4zkuSyaFX_gqaRA1-L6OOYFEdLANIeGDgmqTMahscv_uI9jm66aXip9aw39N-rDss2GVnLiwv8o4gBvCEUC6zAC658StRN49tfYemRxRl_FM">
+<div class="min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Midnight Telemetry</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kaelen Vance</p>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Play or Pause" class="flex items-center justify-center min-h-[44px] min-w-[44px] text-on-surface hover:text-primary-container active:scale-95 transition-transform duration-150" id="mini-play-btn" type="button">
+<span class="material-symbols-outlined" data-icon="pause" id="mini-play-icon">pause</span>
+</button>
+<button aria-label="Next track" class="flex items-center justify-center min-h-[44px] min-w-[44px] text-on-surface hover:text-primary-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="skip_next">skip_next</span>
+</button>
+</div>
+</div>
+<!-- Thin Progress Line -->
+<div class="w-full h-[2px] bg-surface-container-high">
+<div class="h-full bg-primary-container w-[42%]"></div>
+</div>
+</div>
+</div>
+<!-- BottomNavBar -->
+<nav aria-label="Main Navigation" class="bg-surface-container dark:bg-surface-container fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant min-h-[44px] min-w-[44px] hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Home</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container min-h-[44px] min-w-[44px] active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="search" data-weight="fill" style="font-variation-settings: 'FILL' 1;">search</span>
+<span class="text-label-sm font-label-sm mt-0.5">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant min-h-[44px] min-w-[44px] hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="library_music">library_music</span>
+<span class="text-label-sm font-label-sm mt-0.5">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant min-h-[44px] min-w-[44px] hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Profile</span>
+</a>
+</nav>
+<script>
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const recentList = document.getElementById('recent-list');
+    const recentSection = document.getElementById('recent-searches-section');
+    const clearAllBtn = document.getElementById('clear-all-btn');
+    const miniPlayBtn = document.getElementById('mini-play-btn');
+    const miniPlayIcon = document.getElementById('mini-play-icon');
+
+    searchInput.addEventListener('input', () => {
+      if (searchInput.value.trim().length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+        clearSearchBtn.classList.add('flex');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        clearSearchBtn.classList.remove('flex');
+      }
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      clearSearchBtn.classList.remove('flex');
+      searchInput.focus();
+    });
+
+    recentList.addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('.remove-recent-btn');
+      if (removeBtn) {
+        const item = removeBtn.closest('.recent-item');
+        item.remove();
+        if (recentList.children.length === 0) {
+          recentSection.classList.add('hidden');
+        }
+      }
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      recentList.innerHTML = '';
+      recentSection.classList.add('hidden');
+    });
+
+    let isPlaying = true;
+    miniPlayBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      miniPlayIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    });
+  </script>
+
+
+</body></html>

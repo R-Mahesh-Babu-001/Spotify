@@ -14,18 +14,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Start services
-        run: docker compose up -d --wait postgres redis storage
+      - name: Start PostgreSQL
+        run: |
+          docker compose up -d --wait postgres
+          docker compose exec -T postgres createdb -U lowtide lowtide_test
       - name: Build test image
         run: docker build --target dev -t lowtide-dev backend
       - name: Lint, types and tests
         run: |
-          run() { docker run --rm --network host --env-file backend/.env.example lowtide-dev "$@"; }
+          run() { docker run --rm --network host -e TEST_DATABASE_URL lowtide-dev "$@"; }
           run ruff check .
           run ruff format --check .
           run mypy
-          run pytest -m "not integration"
-          run pytest -m integration
+          run pytest
+        env:
+          TEST_DATABASE_URL: postgresql://lowtide:local-only@localhost:5432/lowtide_test?sslmode=disable
 
   frontend:
     runs-on: ubuntu-latest
@@ -51,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: docker compose up -d --build --wait web worker mailpit
+      - run: docker compose up -d --build --wait web
       - name: Web app and API answer through the proxy
         run: |
           curl -fsS http://localhost:8080/ | grep -q Lowtide

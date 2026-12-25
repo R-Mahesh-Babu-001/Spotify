@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin - Songs Management</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#003357",
+            "background": "#131313",
+            "secondary-container": "#7b3409",
+            "on-primary-fixed": "#351000",
+            "on-secondary-fixed-variant": "#783207",
+            "on-tertiary-fixed-variant": "#00497b",
+            "tertiary-fixed": "#d0e4ff",
+            "surface": "#131313",
+            "primary-fixed-dim": "#ffb693",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "surface-bright": "#3a3939",
+            "surface-container-low": "#1c1b1b",
+            "on-surface": "#e5e2e1",
+            "on-primary-container": "#572000",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#059eff",
+            "on-primary": "#561f00",
+            "secondary-fixed-dim": "#ffb693",
+            "surface-tint": "#ffb693",
+            "inverse-on-surface": "#313030",
+            "outline": "#a98a7d",
+            "on-surface-variant": "#e2bfb0",
+            "primary-container": "#ff6b00",
+            "primary-fixed": "#ffdbcc",
+            "surface-container-lowest": "#0e0e0e",
+            "error-container": "#93000a",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#351000",
+            "on-secondary-container": "#ffa173",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#001d35",
+            "secondary-fixed": "#ffdbcc",
+            "secondary": "#ffb693",
+            "primary": "#ffb693",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary": "#003257",
+            "tertiary": "#9ccaff",
+            "on-primary-fixed-variant": "#7a3000",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#a04100",
+            "outline-variant": "#5a4136",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-secondary": "#561f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-surface relative flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 flex justify-between items-center w-full px-4 h-14 z-40 bg-surface-container dark:bg-surface-container">
+<div class="flex items-center gap-2">
+<a aria-label="Back to app" class="flex items-center justify-center w-11 h-11 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</a>
+<div class="flex items-center gap-2">
+<span class="text-title-lg font-title-lg font-bold tracking-tight text-on-surface dark:text-on-surface">Admin</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-fixed font-label-sm text-label-sm font-semibold">Back to app</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Search" class="flex items-center justify-center w-11 h-11 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" id="toggleSearchBtn" type="button">
+<span class="material-symbols-outlined text-[24px]">search</span>
+</button>
+<button aria-label="Notifications" class="relative flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+<!-- Page Header & Sort -->
+<div class="flex items-center justify-between">
+<div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Songs</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">5 tracks in catalog</p>
+</div>
+<button class="flex items-center gap-1.5 px-3 h-10 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" id="sortBtn" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">swap_vert</span>
+<span id="sortLabel">Most Played</span>
+</button>
+</div>
+<!-- Search Input -->
+<div class="relative" id="searchContainer">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-low border border-surface-container-high text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none focus:border-on-surface transition-colors" id="searchInput" placeholder="Search title or artist..." type="text"/>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 py-0.5">
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold active:scale-95 transition-all duration-150" data-filter="All" type="button">All</button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="Published" type="button">Published</button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="Draft" type="button">Drafts</button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="Scheduled" type="button">Scheduled</button>
+<button class="filter-chip shrink-0 px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-filter="Hidden" type="button">Hidden</button>
+</div>
+<!-- Multi-Select Toggle & Bulk Action Bar -->
+<div class="rounded-xl bg-surface-container-low border border-surface-container-high p-3 space-y-3">
+<div class="flex items-center justify-between">
+<button class="flex items-center gap-2.5 min-h-[44px] pr-2 text-on-surface font-label-lg text-label-lg active:scale-95 transition-all duration-150" id="selectAllBtn" type="button">
+<span class="w-5 h-5 rounded border border-on-surface-variant flex items-center justify-center transition-colors" id="selectAllBox">
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed hidden">check</span>
+</span>
+<span>Select all</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="selectedCountBadge">0 selected</span>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-1 border-t border-surface-container-high">
+<button class="bulk-action-btn flex items-center justify-center gap-1.5 h-10 rounded-lg bg-surface-container border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">publish</span>
+<span>Publish</span>
+</button>
+<button class="bulk-action-btn flex items-center justify-center gap-1.5 h-10 rounded-lg bg-surface-container border border-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">visibility_off</span>
+<span>Hide</span>
+</button>
+<button class="bulk-action-btn flex items-center justify-center gap-1.5 h-10 rounded-lg bg-error-container/30 border border-error/40 text-error font-label-md text-label-md hover:bg-error-container/50 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span>Delete</span>
+</button>
+</div>
+</div>
+<!-- Song List -->
+<div class="space-y-2.5" id="songList">
+<!-- Song 1: Midnight Pulse -->
+<div class="song-row relative flex items-center gap-3 p-3 rounded-xl bg-surface-container-low border border-surface-container-high" data-artist="Soren Vale" data-plays="24180" data-status="Published" data-title="Midnight Pulse">
+<button aria-label="Select Midnight Pulse" class="row-checkbox w-6 h-11 flex items-center justify-center shrink-0" type="button">
+<span class="checkbox-box w-5 h-5 rounded border border-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed hidden">check</span>
+</span>
+</button>
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Minimalist nocturnal album cover art featuring a deep obsidian void illuminated by a single glowing amber-orange soundwave pulse, sleek high-contrast aesthetic, subtle film grain, modern electronic music visual identity" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKAPj7RqhE_w6uhs6aIvVCcAPgUeqTKm8BD10ycvHOepKtz_TJvpYFAtyVjN_DmV1g6Z_d5HtM3nfZaBRcNATgvh3_hrkpYxDUyZSI5jA90SU1r9W_O6s7j5NFGemje_WnTTVPSP3BNktlmhHFUo2uXbaTkMqs9iN1LZc0kYtiaqWZJoLerlOvpF9ToXoS18kf12-xh_sH6ilcP2X59IGiezYp8O1DjM1TMpoPe1I"/>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Midnight Pulse</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Soren Vale • 24,180 plays</p>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container/15 text-primary-container font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                Published
+              </span>
+</div>
+</div>
+<button aria-label="Song actions" class="menu-trigger w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+<!-- Context Menu -->
+<div class="song-menu hidden absolute right-3 top-14 w-48 rounded-xl bg-surface-container-high border border-outline-variant/40 py-1.5 z-30">
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">edit</span>
+<span>Edit</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">audio_file</span>
+<span>Replace audio</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">image</span>
+<span>Change artwork</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">visibility_off</span>
+<span>Hide</span>
+</button>
+<div class="my-1 border-t border-surface-variant"></div>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-error hover:bg-error-container/30" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span>Delete</span>
+</button>
+</div>
+</div>
+<!-- Song 2: Paper Satellites -->
+<div class="song-row relative flex items-center gap-3 p-3 rounded-xl bg-surface-container-low border border-surface-container-high" data-artist="Juno &amp; The Pines" data-plays="19420" data-status="Published" data-title="Paper Satellites">
+<button aria-label="Select Paper Satellites" class="row-checkbox w-6 h-11 flex items-center justify-center shrink-0" type="button">
+<span class="checkbox-box w-5 h-5 rounded border border-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed hidden">check</span>
+</span>
+</button>
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Atmospheric indie-electronic album cover showing origami geometric satellites drifting across a matte charcoal night sky with subtle warm orange rim lighting, clean minimalist composition, nocturnal calm mood" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwYnwMWVAo0bYS56b57fs58PM2EE3mp5emYWzBo9oOoXjO93GX6d0G7q9070s2Kke7l1BqbYJpLlYC466ptPW3zAo8MaSbLFU6dX1BWtvmJekO_XeymNT5q6gWp1SsYtHdVwZoVDEGmuCUzyVyZHTXSys0ln5F9HHpzJx-r3wjpfbW3PutZAngbqYCF--77KXmreZtgtzdweyW2qRlWPDATnR7SKTfVzZu5m4q_z0"/>
+<div class="flex-1 min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Paper Satellites</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Juno &amp; The Pines • 19,420 plays</p>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container/15 text-primary-container font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                Published
+              </span>
+</div>
+</div>
+<button aria-label="Song actions" class="menu-trigger w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+<div class="song-menu hidden absolute right-3 top-14 w-48 rounded-xl bg-surface-container-high border border-outline-variant/40 py-1.5 z-30">
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">edit</span>
+<span>Edit</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">audio_file</span>
+<span>Replace audio</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">image</span>
+<span>Change artwork</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">visibility_off</span>
+<span>Hide</span>
+</button>
+<div class="my-1 border-t border-surface-variant"></div>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-error hover:bg-error-container/30" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span>Delete</span>
+</button>
+</div>
+</div>
+<!-- Song 3: Orbital Planes -->
+<div class="song-row relative flex items-center gap-3 p-3 rounded-xl bg-surface-container-low border border-surface-container-high" data-artist="Aura Echo" data-plays="15890" data-status="Scheduled" data-title="Orbital Planes">
+<button aria-label="Select Orbital Planes" class="row-checkbox w-6 h-11 flex items-center justify-center shrink-0" type="button">
+<span class="checkbox-box w-5 h-5 rounded border border-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed hidden">check</span>
+</span>
+</button>
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Sleek architectural album artwork depicting intersecting dark metallic orbital rings suspended in deep obsidian space with crisp monochrome contrast and a single warm amber horizon line" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvemb9pLPYIHB-Y4GWvytdTXAgOKtqnH1lEtLWknEd85Ayk3jYKmbs5NTUgwOZIy-xal6P5A8NOWTZMeK-T9Ra3zvBQ0-m53i_AYDrDJpT0FKuBv34GamHgMnO9OtQK_24bM95iN7GBq3Ip-6ehOFqzZfw32pHK9Cok5DmT2cS2HCRaZqkDnwM8dFu_V3qA7-61qsHpuwnQHGVoo-dn-gOnN3wvxflpsDujjcf9Gw"/>
+<div class="flex-1 min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Orbital Planes</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Aura Echo • 15,890 plays</p>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                Scheduled
+              </span>
+</div>
+</div>
+<button aria-label="Song actions" class="menu-trigger w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+<div class="song-menu hidden absolute right-3 top-14 w-48 rounded-xl bg-surface-container-high border border-outline-variant/40 py-1.5 z-30">
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">edit</span>
+<span>Edit</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">audio_file</span>
+<span>Replace audio</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">image</span>
+<span>Change artwork</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">visibility_off</span>
+<span>Hide</span>
+</button>
+<div class="my-1 border-t border-surface-variant"></div>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-error hover:bg-error-container/30" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span>Delete</span>
+</button>
+</div>
+</div>
+<!-- Song 4: Subzero Static -->
+<div class="song-row relative flex items-center gap-3 p-3 rounded-xl bg-surface-container-low border border-surface-container-high" data-artist="Kaelen Voss" data-plays="9870" data-status="Draft" data-title="Subzero Static">
+<button aria-label="Select Subzero Static" class="row-checkbox w-6 h-11 flex items-center justify-center shrink-0" type="button">
+<span class="checkbox-box w-5 h-5 rounded border border-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed hidden">check</span>
+</span>
+</button>
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Minimalist monochrome album cover with fine crystalline frost textures and subtle analog static noise over a deep black background, high-contrast ambient electronic aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHYgMPA4YdzdK-Aq35q6aybDLzpeeXffvFkylI3Rt_3IDP3ZIYxXRWHQ5Che3kb2qbmDSRMDvKJv6EzgsMFsIqrcuEHqH1dShJK2HG3cmuxoYFF57LczLm4Dt2FuymmKEErMxxRFHZ3eMiaUouT1Qtq63JUzdJ-W4DQvTt-BuVRsS2OQnO7B3U5nOh1XSWuOQEqWYr0t7r0uaW5hasbka-TSUGdRZVn9m-8ywzQgY"/>
+<div class="flex-1 min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Subzero Static</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kaelen Voss • 9,870 plays</p>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant"></span>
+                Draft
+              </span>
+</div>
+</div>
+<button aria-label="Song actions" class="menu-trigger w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+<div class="song-menu hidden absolute right-3 top-14 w-48 rounded-xl bg-surface-container-high border border-outline-variant/40 py-1.5 z-30">
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">edit</span>
+<span>Edit</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">audio_file</span>
+<span>Replace audio</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">image</span>
+<span>Change artwork</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">visibility_off</span>
+<span>Hide</span>
+</button>
+<div class="my-1 border-t border-surface-variant"></div>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-error hover:bg-error-container/30" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span>Delete</span>
+</button>
+</div>
+</div>
+<!-- Song 5: Concrete Echoes -->
+<div class="song-row relative flex items-center gap-3 p-3 rounded-xl bg-surface-container-low border border-surface-container-high" data-artist="Soren Vale" data-plays="12340" data-status="Hidden" data-title="Concrete Echoes">
+<button aria-label="Select Concrete Echoes" class="row-checkbox w-6 h-11 flex items-center justify-center shrink-0" type="button">
+<span class="checkbox-box w-5 h-5 rounded border border-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed hidden">check</span>
+</span>
+</button>
+<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Brutalist concrete architecture in dramatic low-key chiaroscuro lighting, deep obsidian shadows and stark geometric angles, minimalist dark-mode album cover art" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoJWDEpcxNlHyBXuesrQ40KaHxjpGWwmEF9VWyHZE3s9-T4SqlBjtUeYsV5RaaoB_ZdN2R9lES0LQr3e3AQKiNn9zu3oXlmvAuQyq-MsIO5syEQf3Z6CfjcY6hXjkJ5C1DZyiw9sR-4Couv1mfV6sGHgn7ciwnU8m_qQHH6fJSAULmP3zDlCd-6vUHMhGhHs6FhvX8ts9_-d06TVMI3Lec_cfKxZ64zBV-dNDg50w"/>
+<div class="flex-1 min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Concrete Echoes</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Soren Vale • 12,340 plays</p>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container/25 text-error font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                Hidden
+              </span>
+</div>
+</div>
+<button aria-label="Song actions" class="menu-trigger w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+<div class="song-menu hidden absolute right-3 top-14 w-48 rounded-xl bg-surface-container-high border border-outline-variant/40 py-1.5 z-30">
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">edit</span>
+<span>Edit</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">audio_file</span>
+<span>Replace audio</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">image</span>
+<span>Change artwork</span>
+</button>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-on-surface hover:bg-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">visibility_off</span>
+<span>Hide</span>
+</button>
+<div class="my-1 border-t border-surface-variant"></div>
+<button class="w-full px-3.5 py-2.5 flex items-center gap-2.5 text-left font-body-md text-body-md text-error hover:bg-error-container/30" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span>Delete</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-2 h-16 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[56px] h-12" href="#">
+<span class="material-symbols-outlined text-[24px]">dashboard</span>
+<span class="font-label-sm text-label-sm mt-0.5">Dashboard</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container font-semibold active:scale-95 transition-all duration-150 min-w-[56px] h-12" href="#">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">music_note</span>
+<span class="font-label-sm text-label-sm mt-0.5">Songs</span>
+</a>
+<a aria-label="Upload" class="flex flex-col items-center justify-center -mt-5 active:scale-95 transition-all duration-150" href="#">
+<span class="w-12 h-12 rounded-full bg-primary-container text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">add</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1">Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[56px] h-12" href="#">
+<span class="material-symbols-outlined text-[24px]">group</span>
+<span class="font-label-sm text-label-sm mt-0.5">Users</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[56px] h-12" href="#">
+<span class="material-symbols-outlined text-[24px]">more_horiz</span>
+<span class="font-label-sm text-label-sm mt-0.5">More</span>
+</a>
+</nav>
+</div>
+<script>
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const songRows = document.querySelectorAll('.song-row');
+    const searchInput = document.getElementById('searchInput');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const selectAllBox = document.getElementById('selectAllBox');
+    const selectedCountBadge = document.getElementById('selectedCountBadge');
+    const menuTriggers = document.querySelectorAll('.menu-trigger');
+
+    let activeFilter = 'All';
+
+    function updateSelectedCount() {
+      const checkedRows = document.querySelectorAll('.song-row[data-selected="true"]');
+      const count = checkedRows.length;
+      selectedCountBadge.textContent = `${count} selected`;
+
+      if (count === songRows.length && count > 0) {
+        selectAllBox.classList.add('bg-primary-container', 'border-primary-container');
+        selectAllBox.classList.remove('border-on-surface-variant');
+        selectAllBox.querySelector('span').classList.remove('hidden');
+      } else {
+        selectAllBox.classList.remove('bg-primary-container', 'border-primary-container');
+        selectAllBox.classList.add('border-on-surface-variant');
+        selectAllBox.querySelector('span').classList.add('hidden');
+      }
+    }
+
+    function filterSongs() {
+      const query = searchInput.value.trim().toLowerCase();
+      songRows.forEach(row => {
+        const status = row.dataset.status;
+        const title = row.dataset.title.toLowerCase();
+        const artist = row.dataset.artist.toLowerCase();
+        const matchesFilter = activeFilter === 'All' || status === activeFilter;
+        const matchesSearch = !query || title.includes(query) || artist.includes(query);
+        row.classList.toggle('hidden', !(matchesFilter && matchesSearch));
+      });
+    }
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter;
+        filterChips.forEach(c => {
+          c.classList.remove('bg-primary-container', 'text-on-primary-fixed', 'font-semibold');
+          c.classList.add('bg-surface-container-low', 'border', 'border-surface-container-high', 'text-on-surface');
+        });
+        chip.classList.add('bg-primary-container', 'text-on-primary-fixed', 'font-semibold');
+        chip.classList.remove('bg-surface-container-low', 'border', 'border-surface-container-high', 'text-on-surface');
+        filterSongs();
+      });
+    });
+
+    searchInput.addEventListener('input', filterSongs);
+
+    document.querySelectorAll('.row-checkbox').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = btn.closest('.song-row');
+        const box = btn.querySelector('.checkbox-box');
+        const icon = box.querySelector('span');
+        const isSelected = row.dataset.selected === 'true';
+        row.dataset.selected = isSelected ? 'false' : 'true';
+        if (!isSelected) {
+          box.classList.add('bg-primary-container', 'border-primary-container');
+          box.classList.remove('border-on-surface-variant');
+          icon.classList.remove('hidden');
+        } else {
+          box.classList.remove('bg-primary-container', 'border-primary-container');
+          box.classList.add('border-on-surface-variant');
+          icon.classList.add('hidden');
+        }
+        updateSelectedCount();
+      });
+    });
+
+    selectAllBtn.addEventListener('click', () => {
+      const allSelected = document.querySelectorAll('.song-row[data-selected="true"]').length === songRows.length;
+      songRows.forEach(row => {
+        const box = row.querySelector('.checkbox-box');
+        const icon = box.querySelector('span');
+        row.dataset.selected = allSelected ? 'false' : 'true';
+        if (!allSelected) {
+          box.classList.add('bg-primary-container', 'border-primary-container');
+          box.classList.remove('border-on-surface-variant');
+          icon.classList.remove('hidden');
+        } else {
+          box.classList.remove('bg-primary-container', 'border-primary-container');
+          box.classList.add('border-on-surface-variant');
+          icon.classList.add('hidden');
+        }
+      });
+      updateSelectedCount();
+    });
+
+    menuTriggers.forEach(trigger => {
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = trigger.nextElementSibling;
+        const isHidden = menu.classList.contains('hidden');
+        document.querySelectorAll('.song-menu').forEach(m => m.classList.add('hidden'));
+        if (isHidden) {
+          menu.classList.remove('hidden');
+        }
+      });
+    });
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.song-menu').forEach(m => m.classList.add('hidden'));
+    });
+  </script>
+</body></html>

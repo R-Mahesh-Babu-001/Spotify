@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Home Manager — Admin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#003357",
+            "background": "#131313",
+            "secondary-container": "#7b3409",
+            "on-primary-fixed": "#351000",
+            "on-secondary-fixed-variant": "#783207",
+            "on-tertiary-fixed-variant": "#00497b",
+            "tertiary-fixed": "#d0e4ff",
+            "surface": "#131313",
+            "primary-fixed-dim": "#ffb693",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "surface-bright": "#3a3939",
+            "surface-container-low": "#1c1b1b",
+            "on-surface": "#e5e2e1",
+            "on-primary-container": "#572000",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#059eff",
+            "on-primary": "#561f00",
+            "secondary-fixed-dim": "#ffb693",
+            "surface-tint": "#ffb693",
+            "inverse-on-surface": "#313030",
+            "outline": "#a98a7d",
+            "on-surface-variant": "#e2bfb0",
+            "primary-container": "#ff6b00",
+            "primary-fixed": "#ffdbcc",
+            "surface-container-lowest": "#0e0e0e",
+            "error-container": "#93000a",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#351000",
+            "on-secondary-container": "#ffa173",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#001d35",
+            "secondary-fixed": "#ffdbcc",
+            "secondary": "#ffb693",
+            "primary": "#ffb693",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary": "#003257",
+            "tertiary": "#9ccaff",
+            "on-primary-fixed-variant": "#7a3000",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#a04100",
+            "outline-variant": "#5a4136",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-secondary": "#561f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+      user-select: none;
+    }
+    .dragging {
+      opacity: 0.75;
+      transform: scale(1.02);
+      z-index: 30;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-surface-container-lowest relative flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 docked full-width top-0 bg-surface-container dark:bg-surface-container flex justify-between items-center w-full px-4 h-14 z-40">
+<div class="flex items-center gap-2">
+<button aria-label="Go back" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-icon="arrow_back" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-title-lg font-title-lg font-bold text-on-surface dark:text-on-surface tracking-tight">Home Manager</h1>
+</div>
+<button class="bg-primary-container text-on-primary-fixed font-label-lg text-label-lg px-4 h-9 rounded-full flex items-center gap-1.5 active:scale-95 transition-all duration-150" id="preview-home-btn" type="button">
+<span class="material-symbols-outlined !text-[18px]" data-icon="visibility">visibility</span>
+<span>Preview Home</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 pb-28 space-y-6">
+<!-- Section: Home Layout Order -->
+<section aria-labelledby="sections-heading">
+<div class="flex items-center justify-between mb-3">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface" id="sections-heading">Home Sections</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Drag handles to reorder feed priority</p>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low border border-surface-container-high px-2.5 py-1 rounded-full">4 modules</span>
+</div>
+<div class="space-y-2.5" id="sortable-sections">
+<!-- Item 1: Recently Played -->
+<div class="section-row bg-surface-container-low border border-surface-container-high rounded-xl p-3 flex items-center gap-2 transition-all duration-150" data-section="Recently Played" draggable="true">
+<button aria-label="Drag to reorder Recently Played" class="drag-handle w-11 h-11 -ml-1 flex items-center justify-center text-on-surface-variant cursor-grab active:cursor-grabbing touch-none" data-icon="drag_indicator" type="button">
+<span class="material-symbols-outlined">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Recently Played</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container status-dot"></span>
+</div>
+<button class="edit-featured-btn font-label-sm text-label-sm text-primary-container hover:underline mt-0.5 inline-flex items-center gap-1" type="button">
+<span>Edit featured</span>
+<span class="material-symbols-outlined !text-[14px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<button aria-checked="true" aria-label="Toggle Recently Played" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary-container transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-primary-fixed shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<!-- Item 2: Made for You -->
+<div class="section-row bg-surface-container-low border border-surface-container-high rounded-xl p-3 flex items-center gap-2 transition-all duration-150" data-section="Made for You" draggable="true">
+<button aria-label="Drag to reorder Made for You" class="drag-handle w-11 h-11 -ml-1 flex items-center justify-center text-on-surface-variant cursor-grab active:cursor-grabbing touch-none" data-icon="drag_indicator" type="button">
+<span class="material-symbols-outlined">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Made for You</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container status-dot"></span>
+</div>
+<button class="edit-featured-btn font-label-sm text-label-sm text-primary-container hover:underline mt-0.5 inline-flex items-center gap-1" type="button">
+<span>Edit featured</span>
+<span class="material-symbols-outlined !text-[14px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<button aria-checked="true" aria-label="Toggle Made for You" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary-container transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-primary-fixed shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<!-- Item 3: Trending Now -->
+<div class="section-row bg-surface-container-low border border-surface-container-high rounded-xl p-3 flex items-center gap-2 transition-all duration-150" data-section="Trending Now" draggable="true">
+<button aria-label="Drag to reorder Trending Now" class="drag-handle w-11 h-11 -ml-1 flex items-center justify-center text-on-surface-variant cursor-grab active:cursor-grabbing touch-none" data-icon="drag_indicator" type="button">
+<span class="material-symbols-outlined">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Trending Now</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container status-dot"></span>
+</div>
+<button class="edit-featured-btn font-label-sm text-label-sm text-primary-container hover:underline mt-0.5 inline-flex items-center gap-1" type="button">
+<span>Edit featured</span>
+<span class="material-symbols-outlined !text-[14px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<button aria-checked="true" aria-label="Toggle Trending Now" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary-container transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-primary-fixed shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<!-- Item 4: New Releases -->
+<div class="section-row bg-surface-container-low border border-surface-container-high rounded-xl p-3 flex items-center gap-2 transition-all duration-150" data-section="New Releases" draggable="true">
+<button aria-label="Drag to reorder New Releases" class="drag-handle w-11 h-11 -ml-1 flex items-center justify-center text-on-surface-variant cursor-grab active:cursor-grabbing touch-none" data-icon="drag_indicator" type="button">
+<span class="material-symbols-outlined">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface truncate">New Releases</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container-highest status-dot"></span>
+</div>
+<button class="edit-featured-btn font-label-sm text-label-sm text-primary-container hover:underline mt-0.5 inline-flex items-center gap-1" type="button">
+<span>Edit featured</span>
+<span class="material-symbols-outlined !text-[14px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<button aria-checked="false" aria-label="Toggle New Releases" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-highest transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-surface-variant shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section: Featured Songs & Banners Selector Card -->
+<section aria-labelledby="featured-heading" class="bg-surface-container-low border border-surface-container-high rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface" id="featured-heading">Featured Songs &amp; Banners</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pinned tracks and hero artwork</p>
+</div>
+<button aria-label="Add featured item" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high active:scale-95 transition-all" data-icon="add_circle" type="button">
+<span class="material-symbols-outlined text-primary-container">add_circle</span>
+</button>
+</div>
+<!-- Selected Featured Tracks -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Selected Tracks (2)</span>
+<button class="font-label-sm text-label-sm text-primary-container" type="button">Manage</button>
+</div>
+<!-- Track 1: Midnight Pulse -->
+<div class="flex items-center gap-3 p-2 rounded-lg bg-surface-container border border-surface-container-high min-h-[56px]">
+<img class="w-10 h-10 rounded-lg object-cover shrink-0" data-alt="Minimalist dark electronic album cover art featuring a glowing warm orange pulse wave against a deep obsidian black background, sleek nocturnal aesthetic, high contrast, subtle grain texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMbCSRGKYsaTLw6ixuq_NsyEqHAEnRoM5fbLa1NBAjmX3IHBv30vO29DpkIy-Y_wEMogHL72mX8l0EpUIpb5jTj2iIILXHWTv3h4tu9hm6YEBuQllLeaT5gH1GZUQUZpjWBO7ZQZ7Q8cHyfW7dVLhmWSCvQZ1WK9bpAodO8AuyC41FT0rCNVZNKv4cEkQqThPmYgazm-UF4hllKHgCmeFyhak15fBO1R_YBhx3lCo"/>
+<div class="flex-1 min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Midnight Pulse</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kaelen Vance • 3:42</p>
+</div>
+<button aria-label="Remove Midnight Pulse" class="w-11 h-11 -mr-1 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-icon="close" type="button">
+<span class="material-symbols-outlined !text-[20px]">close</span>
+</button>
+</div>
+<!-- Track 2: Paper Satellites -->
+<div class="flex items-center gap-3 p-2 rounded-lg bg-surface-container border border-surface-container-high min-h-[56px]">
+<img class="w-10 h-10 rounded-lg object-cover shrink-0" data-alt="Abstract indie synthwave album artwork showing geometric folded paper satellites floating in a deep charcoal night sky with subtle warm amber rim lighting, minimalist modern design" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCa759XUwZBiWQ7DCqACRab6HgpS6a4OZ8lLUcMOSvsScYq4l4MdZlOia7V-HFy0fGi5ugh-FyBQzCbcTe2vAeTAoVc4feUf5-AOEAGCLSpIyQ2L9NDy2XvJqTbZ8Rlr_acSr7r7wCQOckMhLv5NFBGyHAltAZwJifVknEU_V_ElVC9XEivrYXW-oFNdqDiGmxkujvtSLDeR3KrV-8jRz7qCx3QpENybdmAomePS08"/>
+<div class="flex-1 min-w-0">
+<p class="font-title-sm text-title-sm text-on-surface truncate">Paper Satellites</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Nora &amp; The Echoes • 4:15</p>
+</div>
+<button aria-label="Remove Paper Satellites" class="w-11 h-11 -mr-1 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-icon="close" type="button">
+<span class="material-symbols-outlined !text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Banner Preview -->
+<div class="space-y-2 pt-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Hero Banner Preview</span>
+<button class="font-label-sm text-label-sm text-primary-container" type="button">Change Banner</button>
+</div>
+<div class="relative rounded-xl overflow-hidden border border-surface-container-high h-32">
+<img class="w-full h-full object-cover" data-alt="Atmospheric wide banner photograph of an analog synthesizer studio bathed in deep obsidian shadows and a single warm orange spotlight, high-craft minimalist music streaming aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVLffvMWUl83MWrGWyxJBXnSNvwR7Gf5xs_jD8avduXN8O2GygkSfTUd3nnq2qBVd3-4z2_9KZaOlx1SZQmEhjPc60j7jI8AsziaFFOvm6R4LQ5ioWR8VOqmXs3-7xdyg5v2io8Oy9bTqbOetzZ1HIbM18FkkwoLITi4qqQp5moRuTi5Hxzxtx9siYBPKIE3keZ6eW8gDMts0l6mLAEZ4VCGSA7mYbbQYKn6TMMVY"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/40 to-transparent flex flex-col justify-end p-3">
+<span class="font-label-sm text-label-sm text-primary-container font-semibold">FEATURED PREMIERE</span>
+<p class="font-title-md text-title-md text-on-surface leading-tight">Nocturnal Sessions Vol. 4</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Admin navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-2 h-16 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#dashboard">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-label-sm mt-0.5">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#songs">
+<span class="material-symbols-outlined" data-icon="music_note">music_note</span>
+<span class="font-label-sm text-label-sm mt-0.5">Songs</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#upload">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span class="font-label-sm text-label-sm mt-0.5">Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#users">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-label-sm text-label-sm mt-0.5">Users</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container font-semibold active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" href="#more">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="font-label-sm text-label-sm mt-0.5">More</span>
+</a>
+</nav>
+</div>
+<script>
+    // Toggle switches interaction
+    document.querySelectorAll('.toggle-switch').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const isChecked = toggle.getAttribute('aria-checked') === 'true';
+        const nextState = !isChecked;
+        toggle.setAttribute('aria-checked', String(nextState));
+
+        const knob = toggle.querySelector('span');
+        const row = toggle.closest('.section-row');
+        const dot = row.querySelector('.status-dot');
+
+        if (nextState) {
+          toggle.classList.remove('bg-surface-container-highest');
+          toggle.classList.add('bg-primary-container');
+          knob.classList.remove('translate-x-0', 'bg-on-surface-variant');
+          knob.classList.add('translate-x-5', 'bg-on-primary-fixed');
+          dot.classList.remove('bg-surface-container-highest');
+          dot.classList.add('bg-primary-container');
+        } else {
+          toggle.classList.remove('bg-primary-container');
+          toggle.classList.add('bg-surface-container-highest');
+          knob.classList.remove('translate-x-5', 'bg-on-primary-fixed');
+          knob.classList.add('translate-x-0', 'bg-on-surface-variant');
+          dot.classList.remove('bg-primary-container');
+          dot.classList.add('bg-surface-container-highest');
+        }
+      });
+    });
+
+    // Drag-to-reorder interaction
+    const container = document.getElementById('sortable-sections');
+    let draggedItem = null;
+
+    container.querySelectorAll('.section-row').forEach((row) => {
+      row.addEventListener('dragstart', () => {
+        draggedItem = row;
+        setTimeout(() => row.classList.add('dragging'), 0);
+      });
+
+      row.addEventListener('dragend', () => {
+        row.classList.remove('dragging');
+        draggedItem = null;
+      });
+
+      row.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!draggedItem || draggedItem === row) return;
+        const rect = row.getBoundingClientRect();
+        const midpoint = rect.top + rect.height / 2;
+        if (e.clientY < midpoint) {
+          container.insertBefore(draggedItem, row);
+        } else {
+          container.insertBefore(draggedItem, row.nextSibling);
+        }
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Analytics - Admin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-tertiary-container": "#003357",
+            "background": "#131313",
+            "secondary-container": "#7b3409",
+            "on-primary-fixed": "#351000",
+            "on-secondary-fixed-variant": "#783207",
+            "on-tertiary-fixed-variant": "#00497b",
+            "tertiary-fixed": "#d0e4ff",
+            "surface": "#131313",
+            "primary-fixed-dim": "#ffb693",
+            "surface-variant": "#353534",
+            "on-error": "#690005",
+            "surface-bright": "#3a3939",
+            "surface-container-low": "#1c1b1b",
+            "on-surface": "#e5e2e1",
+            "on-primary-container": "#572000",
+            "on-background": "#e5e2e1",
+            "tertiary-container": "#059eff",
+            "on-primary": "#561f00",
+            "secondary-fixed-dim": "#ffb693",
+            "surface-tint": "#ffb693",
+            "inverse-on-surface": "#313030",
+            "outline": "#a98a7d",
+            "on-surface-variant": "#e2bfb0",
+            "primary-container": "#ff6b00",
+            "primary-fixed": "#ffdbcc",
+            "surface-container-lowest": "#0e0e0e",
+            "error-container": "#93000a",
+            "surface-container-high": "#2a2a2a",
+            "on-secondary-fixed": "#351000",
+            "on-secondary-container": "#ffa173",
+            "surface-container-highest": "#353534",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#001d35",
+            "secondary-fixed": "#ffdbcc",
+            "secondary": "#ffb693",
+            "primary": "#ffb693",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary": "#003257",
+            "tertiary": "#9ccaff",
+            "on-primary-fixed-variant": "#7a3000",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#a04100",
+            "outline-variant": "#5a4136",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-secondary": "#561f00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "gutter": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<div class="max-w-[390px] mx-auto min-h-screen bg-surface-container-lowest relative flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 flex justify-between items-center w-full px-4 h-14 z-40 bg-surface-container dark:bg-surface-container">
+<div class="flex items-center gap-2">
+<button aria-label="Go back" class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-high active:scale-95 transition-all duration-150" data-icon="arrow_back" type="button">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h1 class="text-title-lg font-title-lg font-bold tracking-tight text-on-surface dark:text-on-surface">Analytics</h1>
+</div>
+<button class="h-9 px-3.5 rounded-full bg-primary-container text-surface-container-lowest font-label-md text-label-md font-semibold flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition-all duration-150" id="exportCsvBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export CSV</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+<!-- Time Range Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+<button class="px-4 py-2 rounded-full bg-on-surface text-surface-container-lowest font-label-md text-label-md font-semibold shrink-0 active:scale-95 transition-all duration-150" type="button">7 Days</button>
+<button class="px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md shrink-0 hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">30 Days</button>
+<button class="px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md shrink-0 hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">90 Days</button>
+<button class="px-4 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-label-md text-label-md shrink-0 hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">All Time</button>
+</div>
+<!-- Bento Grid: Returning Users & Device Split -->
+<section class="grid grid-cols-2 gap-3">
+<!-- Returning Users -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-xl p-3.5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Returning Users</span>
+<span class="text-primary-container" data-icon="repeat">
+<span class="material-symbols-outlined text-[18px]">repeat</span>
+</span>
+</div>
+<div class="mt-3">
+<div class="font-headline-lg text-headline-lg text-on-surface">76.4%</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="font-label-sm text-label-sm text-primary-container">+4.2%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">vs last wk</span>
+</div>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full mt-3 overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 76.4%"></div>
+</div>
+</div>
+<!-- Device Split -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-xl p-3.5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Device Split</span>
+<span class="text-on-surface-variant" data-icon="devices">
+<span class="material-symbols-outlined text-[18px]">devices</span>
+</span>
+</div>
+<!-- Segmented Bar -->
+<div class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 my-3">
+<div class="h-full bg-primary-container" style="width: 54%" title="iOS 54%"></div>
+<div class="h-full bg-on-surface-variant" style="width: 38%" title="Android 38%"></div>
+<div class="h-full bg-surface-container-highest" style="width: 8%" title="Web 8%"></div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>iOS
+              </span>
+<span class="font-semibold text-on-surface">54%</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-on-surface-variant"></span>Android
+              </span>
+<span class="font-semibold text-on-surface">38%</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-surface-container-highest"></span>Web
+              </span>
+<span class="font-semibold text-on-surface">8%</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Plays by Hour Heatmap -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-xl p-4">
+<div class="flex items-center justify-between mb-3">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Plays by Hour</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Peak listening: 20:00 – 23:00</p>
+</div>
+<div class="flex items-center gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant mr-1">Less</span>
+<span class="w-2.5 h-2.5 rounded-sm bg-surface-container-high"></span>
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container/25"></span>
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container/55"></span>
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant ml-1">More</span>
+</div>
+</div>
+<!-- 7 Days x 8 Time Blocks Heatmap -->
+<div class="space-y-1.5">
+<div class="grid grid-cols-[28px_repeat(8,1fr)] gap-1 items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Mon</span>
+<div class="h-5 rounded bg-surface-container-high"></div>
+<div class="h-5 rounded bg-primary-container/25"></div>
+<div class="h-5 rounded bg-primary-container/40"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container/25"></div>
+</div>
+<div class="grid grid-cols-[28px_repeat(8,1fr)] gap-1 items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tue</span>
+<div class="h-5 rounded bg-surface-container-high"></div>
+<div class="h-5 rounded bg-surface-container-high"></div>
+<div class="h-5 rounded bg-primary-container/25"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container/40"></div>
+</div>
+<div class="grid grid-cols-[28px_repeat(8,1fr)] gap-1 items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Wed</span>
+<div class="h-5 rounded bg-primary-container/25"></div>
+<div class="h-5 rounded bg-primary-container/25"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container/25"></div>
+</div>
+<div class="grid grid-cols-[28px_repeat(8,1fr)] gap-1 items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Thu</span>
+<div class="h-5 rounded bg-surface-container-high"></div>
+<div class="h-5 rounded bg-primary-container/25"></div>
+<div class="h-5 rounded bg-primary-container/40"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+</div>
+<div class="grid grid-cols-[28px_repeat(8,1fr)] gap-1 items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Fri</span>
+<div class="h-5 rounded bg-primary-container/25"></div>
+<div class="h-5 rounded bg-primary-container/40"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+</div>
+<div class="grid grid-cols-[28px_repeat(8,1fr)] gap-1 items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sat</span>
+<div class="h-5 rounded bg-primary-container/40"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+</div>
+<div class="grid grid-cols-[28px_repeat(8,1fr)] gap-1 items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sun</span>
+<div class="h-5 rounded bg-primary-container/25"></div>
+<div class="h-5 rounded bg-primary-container/40"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container/75"></div>
+<div class="h-5 rounded bg-primary-container"></div>
+<div class="h-5 rounded bg-primary-container/55"></div>
+<div class="h-5 rounded bg-surface-container-high"></div>
+</div>
+</div>
+<div class="grid grid-cols-[28px_repeat(4,1fr)] gap-1 mt-2 text-on-surface-variant font-label-sm text-label-sm">
+<span></span>
+<span>00:00</span>
+<span>06:00</span>
+<span>12:00</span>
+<span class="text-right">18:00</span>
+</div>
+</section>
+<!-- Top Genres -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-xl p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-title-md text-title-md text-on-surface">Top Genres</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Share of plays</span>
+</div>
+<div class="space-y-3">
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Electronic</span>
+<span class="font-label-md text-label-md text-primary-container font-semibold">42.8%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 42.8%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Ambient</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-semibold">28.5%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container/70 rounded-full" style="width: 28.5%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Indie</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-semibold">19.2%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container/45 rounded-full" style="width: 19.2%"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Top Artists -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-xl p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-title-md text-title-md text-on-surface">Top Artists</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Monthly streams</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md text-primary-container w-4">1</span>
+<img class="w-10 h-10 rounded-full object-cover bg-surface-container-high" data-alt="Minimalist editorial portrait of electronic music producer Soren Vale in a dimly lit nocturnal studio, bathed in deep obsidian shadows with a subtle warm orange rim light, high-contrast dark mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRvLaRUbGYkhxRBUiZRtlHYdWrOo6W0YhatBetBFDdCCzRp3XOJAFVxLga20oL4uKQNRMswD7wPJlkUwp8P7smUBlwb9daExikNb1RGP8HdsHdr7pQf_F0kATNEyrPi-gLKFQGQwZHv8tiIY1FM0crgd8mG6h5GB76Xk1pTaodhlDKGXv6mKnvjCfQ50oga7_Xkyi2jYrpgCq4hYeqGZH00KeZYKr2IAEjbsJ2uE8"/>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Soren Vale</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Electronic • 142.8K plays</div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container">+18%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md text-on-surface-variant w-4">2</span>
+<img class="w-10 h-10 rounded-full object-cover bg-surface-container-high" data-alt="Atmospheric indie duo Juno &amp; The Pines standing among misty pine trees at dusk, moody dark charcoal tones with a single warm amber lantern glow, minimalist nocturnal photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYoHf0I1Jc7WgjcxKNWKytyGTWD3DsJkIZz9yadob_008pfs1C_9loz9rbSe_Yun0-Cc7TOaHyDPvgkH-Z2xJNfMfqdkC0h_UNbJzKEebab0_BrgU6B7GgHOt0ZzaHtEr4KCXNLFuInYXvnYWai4EMq3CY5Q4aYzXltKbmiOA6rfmYk6_-_rfkxAtFjyHGbJRru7Kwj31G8JysHl9iIOgBJxUB51lw6yt6n8a3kgE"/>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Juno &amp; The Pines</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Indie • 98.4K plays</div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container">+11%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md text-on-surface-variant w-4">3</span>
+<img class="w-10 h-10 rounded-full object-cover bg-surface-container-high" data-alt="Abstract silhouette of ambient artist Aura Echo surrounded by soft volumetric fog and warm orange light beams against a deep black background, sleek minimalist dark aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCw4XsLqctVQqU9Rke0_Nrczdr5LsTA5ghECtUerZ-URyQl3bJFn3YHwH7riB3ADok6xUq0ogj-lLo8d2tJS8_1cYXseLka6UykmrwxGhDWh086qXYdBJVAcR5A8MvAw2qfghEfTfgawsPfYPh3rGYUMn711ZZ3IHDt9RHo0PgbAhO-qOT4z6zY_3Po7wsPfw3IOv0vosSMqv68iPTM9dbxCc6kMf8zGz7FU9_kZw0"/>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Aura Echo</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Ambient • 84.1K plays</div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">+6%</span>
+</div>
+</div>
+</section>
+<!-- Top Songs & Most Skipped Songs -->
+<section class="grid grid-cols-1 gap-4">
+<!-- Top Songs -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-xl p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-title-md text-title-md text-on-surface">Top Songs</h2>
+<span class="text-primary-container" data-icon="trending_up">
+<span class="material-symbols-outlined text-[20px]">trending_up</span>
+</span>
+</div>
+<div class="space-y-2.5">
+<div class="flex items-center justify-between min-h-[44px]">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-lg object-cover bg-surface-container-high" data-alt="Minimalist album cover art featuring a glowing orange geometric horizon line over deep obsidian black textured waves, nocturnal electronic music aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjeLhRmWDla1lRP7SlRMpoZiQt6lAoz5PqTfd0kqBbCFG4JPuaX5O0QKRL6fSreMFl04BACZr97_RvCikGiE6VgEhBS7K13cMf94iu8i8Lo058pMKMuV3Ql8rZV64s84Q-8oaXINS71BFp4NNw8pU60uvDq-_PA45LW6-n_PRUDqVEkSQ0MUXxFluSSlY9ffxiLp1Bzt6MHmYweXBPrkwTGT7QxprJ7PPRqv-mlzE"/>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Obsidian Horizon</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Soren Vale</div>
+</div>
+</div>
+<span class="font-label-md text-label-md text-on-surface">48.2K</span>
+</div>
+<div class="flex items-center justify-between min-h-[44px]">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-lg object-cover bg-surface-container-high" data-alt="Moody minimalist album artwork showing a solitary pine tree silhouette in dark charcoal fog with a subtle warm orange moon, indie folk aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpbYkSZcUKfr5e499fFTMIoxX5ydn38FCS2re5iVHNo9MH9AKKMe47Ox9toncGzqt9xexKnrTZuh8dPS9LWiZX7bMBRdafnbxC4qODSGRfTf5Dois8vJqZHP5MWPEW3npCD_-WwAUZMZGF-g3xhwSz9zBHGLIzPjN93sUMbL6rOV3qd6QN08ek9fpLeQIACZQ1MTr-yKHe7X_yTpLPB0kQtJJk5J1W6MLyNClPx1Y"/>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Cedar &amp; Static</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Juno &amp; The Pines</div>
+</div>
+</div>
+<span class="font-label-md text-label-md text-on-surface">39.7K</span>
+</div>
+<div class="flex items-center justify-between min-h-[44px]">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-lg object-cover bg-surface-container-high" data-alt="Abstract dark ambient album cover with soft concentric ripples in deep matte black and muted burnt orange light, serene nocturnal design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZRNnLubcUvAkpk3eNPdGJr40azfPgCDgkgG-u0OLO7M1HH2q7ibnGGDe7KXGiVAYz3uMcH0Kf1llfXS8K3EnbzppSYM6E4uOOLdyrVgam3as6-qOZHGgEm9QSPH8WoCG35aQZvo7a6izZDOZ5YBfEFvHUPwkAn7ZUKbtraDURkfRpk5LfpqMqsBIIZxgKAE0ellmNHtC7Q5Gi9Bks6kN8gzycam4Ty3lBSN0bYD8"/>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Stillwater Drift</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Aura Echo</div>
+</div>
+</div>
+<span class="font-label-md text-label-md text-on-surface">31.5K</span>
+</div>
+</div>
+</div>
+<!-- Most Skipped Songs -->
+<div class="bg-surface-container-low border border-surface-container-high rounded-xl p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-title-md text-title-md text-on-surface">Most Skipped Songs</h2>
+<span class="text-on-surface-variant" data-icon="skip_next">
+<span class="material-symbols-outlined text-[20px]">skip_next</span>
+</span>
+</div>
+<div class="space-y-2.5">
+<div class="flex items-center justify-between min-h-[44px]">
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Neon Overdrive (Intro)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Kaelen • 41.2% skip rate</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">6.8K skips</span>
+</div>
+<div class="flex items-center justify-between min-h-[44px]">
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">White Noise Study</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Aura Echo • 34.8% skip rate</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface-variant">4.3K skips</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Searches with No Results -->
+<section class="bg-surface-container-low border border-surface-container-high rounded-xl p-4">
+<div class="flex items-center justify-between mb-3">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Searches with No Results</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Catalog gaps to prioritize</p>
+</div>
+<span class="text-primary-container" data-icon="search_off">
+<span class="material-symbols-outlined text-[20px]">search_off</span>
+</span>
+</div>
+<div class="flex flex-wrap gap-2">
+<div class="px-3 py-1.5 rounded-full bg-surface-container-high flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-on-surface">'synthwave 1984'</span>
+<span class="font-label-sm text-label-sm text-primary-container font-semibold">412</span>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-surface-container-high flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-on-surface">'acoustic lofi'</span>
+<span class="font-label-sm text-label-sm text-primary-container font-semibold">328</span>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-surface-container-high flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-on-surface">'dark techno 140bpm'</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">195</span>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-surface-container-high flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-on-surface">'binaural rain'</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">147</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Toast Feedback for Export CSV -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-surface-container-high border border-primary-container text-on-surface px-4 py-2.5 rounded-full font-label-md text-label-md flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200 z-50" id="csvToast">
+<span class="material-symbols-outlined text-[18px] text-primary-container">check_circle</span>
+<span>Analytics CSV exported</span>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-[390px] w-full z-50 flex justify-around items-center px-2 h-16 bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" data-icon="dashboard" href="#">
+<span class="material-symbols-outlined text-[24px]">dashboard</span>
+<span class="text-label-sm font-label-sm mt-0.5">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" data-icon="music_note" href="#">
+<span class="material-symbols-outlined text-[24px]">music_note</span>
+<span class="text-label-sm font-label-sm mt-0.5">Songs</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" data-icon="add" href="#">
+<span class="material-symbols-outlined text-[24px]">add</span>
+<span class="text-label-sm font-label-sm mt-0.5">Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" data-icon="group" href="#">
+<span class="material-symbols-outlined text-[24px]">group</span>
+<span class="text-label-sm font-label-sm mt-0.5">Users</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-container dark:text-primary-container font-semibold hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-all duration-150 min-w-[44px] min-h-[44px]" data-icon="more_horiz" href="#">
+<span class="material-symbols-outlined text-[24px]">more_horiz</span>
+<span class="text-label-sm font-label-sm mt-0.5">More</span>
+</a>
+</nav>
+</div>
+<script>
+    const exportBtn = document.getElementById('exportCsvBtn');
+    const csvToast = document.getElementById('csvToast');
+    let toastTimeout;
+
+    exportBtn.addEventListener('click', () => {
+      csvToast.classList.remove('opacity-0');
+      csvToast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        csvToast.classList.remove('opacity-100');
+        csvToast.classList.add('opacity-0');
+      }, 2200);
+    });
+  </script>
+</body></html>

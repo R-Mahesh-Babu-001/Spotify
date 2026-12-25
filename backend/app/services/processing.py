@@ -1,0 +1,324 @@
+"""Turns an uploaded file into a playable song. Safe to run again after any failure."""
+
+import asyncio
+import hashlib
+from collections.abc import Coroutine
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import UUID
+
+import structlog
+from sqlalchemy import ColumnElement, and_, delete, or_, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import Settings
+from app.db.session import Sessions
+from app.media.ffmpeg import Ffmpeg, MediaError
+from app.models import Album, ProcessingStatus, RateLimit, Song, StorageDeletion
+from app.schemas.songs import MAX_ARTWORK_BYTES
+from app.services.songs import file_keys, queue_deletions
+from app.storage import keys
+from app.storage.client import ObjectStorage, ObjectTooLargeError
+
+# A song "processing" for longer than this belongs to a server that stopped.
+TIME_LIMIT = timedelta(minutes=30)
+_ABANDONED_AFTER = timedelta(hours=24)
+_DUPLICATE = "This file is already in the catalog."
+
+log = structlog.stdlib.get_logger("app.processing")
+
+
+class DuplicateSongError(MediaError):
+    pass
+
+
+@dataclass(frozen=True)
+class _Job:
+    song_id: UUID
+    album_id: UUID | None
+    album_has_artwork: bool
+    source_key: str
+    artwork_source_key: str | None
+
+
+@dataclass(frozen=True)
+class _Result:
+    sha256: str
+    duration_ms: int
+    high_quality: bool
+    cover_prefix: str | None
+    stored_bytes: int
+
+
+def _sha256(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+class SongProcessor:
+    def __init__(self, sessions: Sessions, storage: ObjectStorage, settings: Settings) -> None:
+        self._sessions = sessions
+        self._storage = storage
+        self._settings = settings
+        self._ffmpeg = Ffmpeg(settings)
+        self._slot = asyncio.Semaphore(1)  # FFmpeg already uses every processor core.
+        self._tasks: set[asyncio.Task[None]] = set()
+
+    def start(self, song_id: UUID) -> None:
+        self._spawn(self.process(song_id))
+
+    def start_recovery(self) -> None:
+        self._spawn(self._recover())
+
+    def delete_files(self) -> None:
+        self._spawn(self.run_deletions())
+
+    def _spawn(self, work: Coroutine[None, None, None]) -> None:
+        task = asyncio.create_task(work)
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+
+    async def wait(self) -> None:
+        """Wait until all started work is done."""
+        while self._tasks:
+            await asyncio.gather(*self._tasks, return_exceptions=True)
+
+    async def close(self) -> None:
+        for task in self._tasks:
+            task.cancel()
+        await asyncio.gather(*self._tasks, return_exceptions=True)
+
+    async def _recover(self) -> None:
+        """Continue what an earlier server left behind: once now, and once for stuck songs."""
+        for delay in (0, TIME_LIMIT.total_seconds() + 60):
+            await asyncio.sleep(delay)
+            try:
+                await self.clean_up()
+                for song_id in await self._unfinished():
+                    await self.process(song_id)
+            except Exception:
+                log.exception("recovery_failed")
+
+    async def _unfinished(self) -> list[UUID]:
+        stale = datetime.now(UTC) - TIME_LIMIT
+        async with self._sessions() as session:
+            rows = await session.scalars(select(Song.id).where(self._claimable(stale)))
+            return list(rows)
+
+    @staticmethod
+    def _claimable(stale: datetime) -> ColumnElement[bool]:
+        return or_(
+            Song.processing_status == ProcessingStatus.queued,
+            and_(
+                Song.processing_status == ProcessingStatus.processing,
+                Song.processing_started_at < stale,
+            ),
+        )
+
+    async def process(self, song_id: UUID) -> None:
+        async with self._slot:
+            job = await self._claim(song_id)
+            if job is None:
+                return  # Another server has it, or it is already done.
+            structlog.contextvars.bind_contextvars(song_id=str(song_id))
+            try:
+                async with asyncio.timeout(TIME_LIMIT.total_seconds()):
+                    result = await self._convert(job)
+                await self._finish(job, result)
+                log.info("song_ready", duration_ms=result.duration_ms, bytes=result.stored_bytes)
+            except asyncio.CancelledError:
+                await asyncio.shield(self._requeue(song_id))
+                raise
+            except DuplicateSongError as error:
+                await self._fail(song_id, "duplicate", str(error), keep_source=False)
+            except MediaError as error:
+                await self._fail(song_id, "invalid_file", str(error), keep_source=False)
+            except ObjectTooLargeError:
+                await self._fail(
+                    song_id, "file_too_large", "The file is too large.", keep_source=False
+                )
+            except Exception:
+                log.exception("song_processing_failed")
+                detail = "Something went wrong on our side. Try again."
+                await self._fail(song_id, "internal_error", detail, keep_source=True)
+
+    async def _claim(self, song_id: UUID) -> _Job | None:
+        """One statement decides who works on the song, so it is never processed twice at once."""
+        now = datetime.now(UTC)
+        async with self._sessions.begin() as session:
+            song = await session.scalar(
+                update(Song)
+                .where(Song.id == song_id, self._claimable(now - TIME_LIMIT))
+                .values(
+                    processing_status=ProcessingStatus.processing,
+                    processing_started_at=now,
+                    attempts=Song.attempts + 1,
+                )
+                .returning(Song)
+            )
+            if song is None or song.source_key is None:
+                return None
+            album = await session.get(Album, song.album_id) if song.album_id else None
+            return _Job(
+                song.id,
+                song.album_id,
+                bool(album and album.artwork_key),
+                song.source_key,
+                song.artwork_source_key,
+            )
+
+    async def _requeue(self, song_id: UUID) -> None:
+        async with self._sessions.begin() as session:
+            await session.execute(
+                update(Song)
+                .where(Song.id == song_id, Song.processing_status == ProcessingStatus.processing)
+                .values(processing_status=ProcessingStatus.queued)
+            )
+
+    async def _convert(self, job: _Job) -> _Result:
+        run = asyncio.to_thread
+        # No database connection is held in here: this can take minutes.
+        with TemporaryDirectory(prefix="lowtide-", ignore_cleanup_errors=True) as folder:
+            work = Path(folder)
+            source = work / "source"
+            await self._storage.download(job.source_key, source, self._settings.upload_max_bytes)
+            sha256 = await run(_sha256, source)
+            await self._reject_duplicate(job.song_id, sha256)
+            info = await run(self._ffmpeg.inspect_audio, source)
+
+            covers = await self._make_covers(job, work, source, info.demuxer, info.has_artwork)
+            bitrates = [128, 256] if self._settings.audio_enable_256k else [128]
+            tracks = {bitrate: work / f"{bitrate}.m4a" for bitrate in bitrates}
+            duration_ms = await run(self._ffmpeg.convert_audio, source, info.demuxer, tracks)
+
+            stored = 0
+            for bitrate, path in tracks.items():
+                key = keys.track(job.song_id, bitrate)
+                stored += await self._storage.upload(path, key, "audio/mp4")
+            prefix = None
+            if covers:
+                # Explicit artwork belongs to the song, unless its album still has none.
+                shared = job.album_id is not None and not job.album_has_artwork
+                owner = job.album_id if shared and job.album_id else job.song_id
+                prefix = keys.cover_prefix(owner)
+                for size, path in covers.items():
+                    stored += await self._storage.upload(
+                        path, keys.cover(prefix, size), "image/webp"
+                    )
+            if self._settings.audio_keep_originals:
+                stored += await self._storage.upload(
+                    source, keys.original_audio(job.song_id), "application/octet-stream"
+                )
+            return _Result(sha256, duration_ms, 256 in tracks, prefix, stored)
+
+    async def _make_covers(
+        self, job: _Job, work: Path, source: Path, demuxer: str, embedded: bool
+    ) -> dict[int, Path]:
+        picture = work / "picture"
+        if job.artwork_source_key:
+            await self._storage.download(job.artwork_source_key, picture, MAX_ARTWORK_BYTES)
+        elif (
+            not embedded
+            or job.album_has_artwork
+            or not await asyncio.to_thread(self._ffmpeg.extract_artwork, source, demuxer, picture)
+        ):
+            return {}
+        covers = {size: work / f"{size}.webp" for size in keys.COVER_SIZES.values()}
+        try:
+            await asyncio.to_thread(self._ffmpeg.resize_artwork, picture, covers)
+        except MediaError:
+            if job.artwork_source_key:
+                raise
+            return {}  # A damaged picture inside the tags should not stop the song.
+        return covers
+
+    async def _reject_duplicate(self, song_id: UUID, sha256: str) -> None:
+        async with self._sessions() as session:
+            other = await session.scalar(
+                select(Song.id).where(Song.source_sha256 == sha256, Song.id != song_id)
+            )
+        if other:
+            raise DuplicateSongError(_DUPLICATE)
+
+    async def _finish(self, job: _Job, result: _Result) -> None:
+        try:
+            async with self._sessions.begin() as session:
+                song = await session.get(Song, job.song_id, with_for_update=True)
+                if song is None:
+                    # Deleted while it was being processed: remove what was just stored.
+                    await self._discard(session, job, result)
+                    return
+                song.processing_status = ProcessingStatus.ready
+                song.source_sha256 = result.sha256
+                song.duration_ms = result.duration_ms
+                song.stored_bytes = result.stored_bytes
+                song.audio_key = keys.track(job.song_id, 128)
+                song.audio_high_key = keys.track(job.song_id, 256) if result.high_quality else None
+                song.failure_code = song.failure_detail = None
+                if result.cover_prefix == keys.cover_prefix(job.song_id):
+                    song.artwork_key = result.cover_prefix
+                elif result.cover_prefix and job.album_id:
+                    album = await session.get(Album, job.album_id)
+                    if album:
+                        album.artwork_key = result.cover_prefix
+                # The upload is deleted only now, after everything made from it is saved.
+                sources = [job.source_key, job.artwork_source_key]
+                await queue_deletions(session, [key for key in sources if key])
+                song.source_key = song.artwork_source_key = None
+        except IntegrityError as error:
+            raise DuplicateSongError(_DUPLICATE) from error
+        await self.run_deletions()
+
+    async def _discard(self, session: AsyncSession, job: _Job, result: _Result) -> None:
+        made = [keys.track(job.song_id, 128), keys.track(job.song_id, 256)]
+        made += [keys.original_audio(job.song_id), job.source_key]
+        if result.cover_prefix == keys.cover_prefix(job.song_id):
+            made += keys.covers(result.cover_prefix)
+        await queue_deletions(session, made)
+
+    async def _fail(self, song_id: UUID, code: str, detail: str, *, keep_source: bool) -> None:
+        log.warning("song_failed", code=code)
+        async with self._sessions.begin() as session:
+            song = await session.get(Song, song_id, with_for_update=True)
+            if song is None:
+                return
+            song.processing_status = ProcessingStatus.failed
+            song.failure_code, song.failure_detail = code, detail
+            if not keep_source:
+                await queue_deletions(session, file_keys(song))
+                song.source_key = song.artwork_source_key = None
+        await self.run_deletions()
+
+    async def run_deletions(self) -> None:
+        """Delete queued files. What fails stays queued for the next time."""
+        async with self._sessions() as session:
+            waiting = list(await session.scalars(select(StorageDeletion.key).limit(1000)))
+        done = []
+        for key in waiting:
+            try:
+                await self._storage.delete(key)
+                done.append(key)
+            except Exception as error:
+                log.warning("file_deletion_failed", key=key, error=type(error).__name__)
+        if done:
+            async with self._sessions.begin() as session:
+                await session.execute(delete(StorageDeletion).where(StorageDeletion.key.in_(done)))
+
+    async def clean_up(self) -> None:
+        """Remove uploads that never arrived and counters that no longer matter."""
+        now = datetime.now(UTC)
+        async with self._sessions.begin() as session:
+            await session.execute(delete(RateLimit).where(RateLimit.expires_at < now))
+            abandoned = await session.scalars(
+                select(Song).where(
+                    Song.processing_status == ProcessingStatus.awaiting_upload,
+                    Song.created_at < now - _ABANDONED_AFTER,
+                )
+            )
+            for song in abandoned:
+                await queue_deletions(session, file_keys(song))
+                await session.delete(song)
+        await self.run_deletions()
