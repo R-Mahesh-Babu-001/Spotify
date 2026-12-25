@@ -175,3 +175,27 @@ it('stops the songs of a bulk upload that were not sent, and keeps the others', 
   await new Promise((resolve) => setTimeout(resolve, 1500));
   expect(calls.filter((call) => call === 'POST /admin/songs')).toHaveLength(2);
 });
+
+it('offers another file, not another try, when the same file would fail again', async () => {
+  states['song-1'] = { processing_status: 'failed', failure_detail: 'Already in the catalog.', can_retry: false };
+  await sendOne();
+  arrive(0);
+  expect(await screen.findByText('Already in the catalog.', undefined, { timeout: 3000 })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+  expect(screen.getByLabelText('Choose another audio file')).toBeEnabled();
+  expect(screen.getByLabelText(/^Artist/)).toHaveValue('Nadia Vance');
+  await waitFor(() => {
+    expect(deleted()).toEqual(['DELETE /admin/songs/song-1']);
+  });
+});
+
+it('tries again when the server can', async () => {
+  states['song-1'] = { processing_status: 'failed', failure_detail: 'It broke.', can_retry: true };
+  await sendOne();
+  arrive(0);
+  await userEvent.click(await screen.findByRole('button', { name: 'Try again' }, { timeout: 3000 }));
+  await waitFor(() => {
+    expect(calls).toContain('POST /admin/songs/song-1/retry');
+  });
+});

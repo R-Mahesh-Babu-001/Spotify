@@ -8,7 +8,18 @@ export type TransferState =
   | { step: 'idle' }
   | Progress
   /** `unsent`: the server has the song, but not its whole file. */
-  | { step: 'failed'; message: string; unsent: boolean };
+  | { step: 'failed'; message: string; unsent: boolean; canRetry: boolean };
+
+/** What a page shows about a transfer that went wrong. */
+export function failure(error: unknown, transfer: Transfer): TransferState & { step: 'failed' } {
+  const known = error instanceof UploadError;
+  return {
+    step: 'failed',
+    message: known ? error.message : problemText(error),
+    unsent: transfer.unsent,
+    canRetry: !known || error.canRetry,
+  };
+}
 
 /** Leaving the page now would lose the song. What has arrived goes on without the page. */
 export const isAtRisk = ({ step, unsent = false }: { step: string; unsent?: boolean }) =>
@@ -46,9 +57,9 @@ export function useTransfer(onReady: (song: Schemas['AdminSongOut']) => void) {
     } catch (error) {
       if (isCancelled(error)) return;
       own.failed = true;
-      const message = error instanceof UploadError ? error.message : problemText(error);
-      setState({ step: 'failed', message, unsent: transfer.unsent });
-      if (left.current) showToast({ tone: 'error', message });
+      const failed = failure(error, transfer);
+      setState(failed);
+      if (left.current) showToast({ tone: 'error', message: failed.message });
     }
   }
 

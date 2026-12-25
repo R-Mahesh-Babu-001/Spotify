@@ -17,13 +17,12 @@ import { panel } from '../admin-page';
 import { check, type Details, emptyDetails, type Problems, toInput, withTags } from '../songs/details';
 import { GenreField } from '../songs/genre-field';
 import { PublishOptions } from '../songs/song-fields';
-import { problemText } from '../use-admin';
 import { useStorage } from './audio-field';
 import { csvTemplate, fromCsvRow, parseCsv } from './csv';
 import { AUDIO_ACCEPT, audioProblem, readTags, titleFromName } from './files';
 import { Footer, footerButton } from './footer';
-import { isCancelled, Transfer, UploadError } from './send';
-import { isAtRisk } from './use-transfer';
+import { isCancelled, Transfer } from './send';
+import { failure, isAtRisk } from './use-transfer';
 
 export const MAX_FILES = 25;
 const AT_ONCE = 2;
@@ -34,7 +33,7 @@ type Status =
   | { step: 'sending'; percent: number }
   | { step: 'processing'; arrived: boolean }
   | { step: 'done' }
-  | { step: 'failed'; message: string; unsent: boolean };
+  | { step: 'failed'; message: string; unsent: boolean; canRetry: boolean };
 
 type Item = {
   id: number;
@@ -167,9 +166,8 @@ export function BulkUpload({ active, onAtRisk }: { active: boolean; onAtRisk: (a
       update(item.id, { status: { step: 'done' } });
     } catch (error) {
       if (isCancelled(error)) return;
-      const message = error instanceof UploadError ? error.message : problemText(error);
       own.failed = true;
-      update(item.id, { status: { step: 'failed', message, unsent: transfer.unsent } });
+      update(item.id, { status: failure(error, transfer) });
     }
   }
 
@@ -360,7 +358,7 @@ function BulkItem({ item, onChange, onRemove, onRetry }: BulkItemProps) {
             Ready
           </span>
         )}
-        {status.step === 'failed' && (
+        {status.step === 'failed' && status.canRetry && (
           <IconButton icon={RotateCw} label={`Try ${details.title} again`} onClick={onRetry} />
         )}
         {status.step !== 'done' && (

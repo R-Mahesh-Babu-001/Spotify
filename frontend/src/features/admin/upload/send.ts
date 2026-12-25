@@ -11,7 +11,15 @@ export type Progress =
   /** `arrived`: the server knows that it has the whole file. */
   | { step: 'processing'; arrived: boolean };
 
-export class UploadError extends Error {}
+export class UploadError extends Error {
+  /** False when the same file would fail again, for example because it is damaged. */
+  readonly canRetry: boolean;
+
+  constructor(message: string, canRetry = true) {
+    super(message);
+    this.canRetry = canRetry;
+  }
+}
 
 /** Sends a file straight to storage. XMLHttpRequest, because fetch can't report progress. */
 export function putFile(
@@ -90,7 +98,7 @@ async function untilReady(id: string, signal: AbortSignal): Promise<AdminSong> {
     const song = await unwrap(api.GET('/api/v1/admin/songs/{song_id}', { ...songPath(id), signal }));
     if (song.processing_status === 'ready') return song;
     if (song.processing_status === 'failed') {
-      throw new UploadError(song.failure_detail ?? 'The file could not be processed.');
+      throw new UploadError(song.failure_detail ?? 'The file could not be processed.', song.can_retry);
     }
   }
 }
