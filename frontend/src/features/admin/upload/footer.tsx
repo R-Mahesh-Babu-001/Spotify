@@ -35,9 +35,9 @@ export function TransferStatus({ state, name, onRetry, onCancel, cancelLabel = '
         </p>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={onCancel}>
-            {cancelLabel}
+            {state.canRetry ? cancelLabel : 'Choose another file'}
           </Button>
-          <Button onClick={onRetry}>Try again</Button>
+          {state.canRetry && <Button onClick={onRetry}>Try again</Button>}
         </div>
       </div>
     );

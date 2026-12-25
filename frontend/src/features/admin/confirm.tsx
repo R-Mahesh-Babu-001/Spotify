@@ -6,6 +6,7 @@ type ConfirmProps = {
   title: string;
   description: string;
   confirmLabel: string;
+  cancelLabel?: string;
   pending?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -17,6 +18,7 @@ export function Confirm({
   title,
   description,
   confirmLabel,
+  cancelLabel = 'Cancel',
   pending = false,
   onConfirm,
   onClose,
@@ -33,7 +35,7 @@ export function Confirm({
       actions={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button variant="danger" loading={pending} onClick={onConfirm}>
             {confirmLabel}

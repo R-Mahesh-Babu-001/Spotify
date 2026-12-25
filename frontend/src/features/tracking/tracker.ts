@@ -312,11 +312,11 @@ export class Tracker implements ListenObserver {
       if (mine.current && Date.now() - mine.updatedAt > NEW_VISIT_AFTER_MS) this.keep(mine.current);
       else this.interrupted = mine.current;
     }
-    // Tabs that were closed before they could send everything.
+    // Tabs that were closed before they could send everything. Records of other people are deleted.
     for (const key of Object.keys(localStorage).filter((name) => name.startsWith(PREFIX) && name !== own)) {
       const other = this.read(key);
-      if (other && Date.now() - other.updatedAt < ABANDONED_AFTER_MS) continue;
       if (other?.userId === this.userId) {
+        if (Date.now() - other.updatedAt < ABANDONED_AFTER_MS) continue; // That tab is still open.
         for (const listen of [...other.waiting, ...(other.current ? [other.current] : [])]) this.keep(listen);
       }
       this.remove(key);

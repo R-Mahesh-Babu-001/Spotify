@@ -450,11 +450,12 @@ async def test_replacing_audio_never_silences_a_song(
     song = await replace(song_id, samples["mp3"])
     assert song["processing_status"] == "ready"
     assert 2_500 < song["duration_ms"] < 3_500
-    assert {item.key for item in bucket.objects.all()} == {f"tracks/{song_id}/128.m4a"}
+    files = {item.key for item in bucket.objects.all()}
+    assert [key.split("/")[:2] for key in files] == [["tracks", song_id]]
 
     song = await replace(song_id, samples["art"])
     assert (song["processing_status"], song["failure_code"]) == ("failed", "invalid_file")
-    assert {item.key for item in bucket.objects.all()} == {f"tracks/{song_id}/128.m4a"}
+    assert {item.key for item in bucket.objects.all()} == files
     stream = await http.post(f"{API}/songs/{song_id}/stream", headers=listener)
     assert stream.status_code == 200
 
@@ -714,3 +715,39 @@ async def test_settings(
 )
 def test_device_names(user_agent: str | None, name: str) -> None:
     assert device_name(user_agent) == name
+
+
+async def test_moving_an_album_to_an_artist_who_has_that_title(
+    http: AsyncClient, owner: Headers
+) -> None:
+    albums = f"{ADMIN}/catalog/albums"
+    await http.post(albums, json={"name": "Shore", "artist": "One"}, headers=owner)
+    other = (await http.post(albums, json={"name": "shore", "artist": "Two"}, headers=owner)).json()
+    url = f"{albums}/{other['id']}"
+    moved = await http.patch(url, json={"artist": "One"}, headers=owner)
+    assert (moved.status_code, moved.json()["code"]) == (409, "name_taken")
+    # Both changed at once is fine when the pair is free.
+    both = await http.patch(url, json={"artist": "One", "name": "Reef"}, headers=owner)
+    assert (both.status_code, both.json()["artist"]) == (200, "One")
+    await http.post(albums, json={"name": "Kelp", "artist": "One"}, headers=owner)
+    away = await http.patch(url, json={"artist": "Three", "name": "Kelp"}, headers=owner)
+    assert (away.status_code, away.json()["artist"]) == (200, "Three")
+
+
+async def test_a_blocked_owner_does_not_count(
+    live_app: FastAPI, http: AsyncClient, owner: Headers, listener: Headers
+) -> None:
+    me, boss = await user_id(http, listener), await user_id(http, owner)
+    role = f"{ADMIN}/users/{me}/role"
+    status = f"{ADMIN}/users/{me}/status"
+    await http.patch(status, json={"status": "blocked"}, headers=owner)
+    refused = await http.patch(role, json={"role": "owner"}, headers=owner)
+    assert refused.status_code == 409
+
+    # Made by an older version of the app: an owner who is blocked.
+    async with live_app.state.sessions.begin() as session:
+        await session.execute(update(User).where(User.id == UUID(me)).values(role=Role.owner))
+    last = await http.patch(f"{ADMIN}/users/{boss}/role", json={"role": "user"}, headers=owner)
+    assert last.json()["code"] == "last_owner"
+    assert (await http.patch(role, json={"role": "user"}, headers=owner)).is_success
+    assert (await http.patch(status, json={"status": "active"}, headers=owner)).is_success

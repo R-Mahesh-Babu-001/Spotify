@@ -17,12 +17,12 @@ import { panel } from '../admin-page';
 import { check, type Details, emptyDetails, type Problems, toInput, withTags } from '../songs/details';
 import { GenreField } from '../songs/genre-field';
 import { PublishOptions } from '../songs/song-fields';
-import { problemText } from '../use-admin';
 import { useStorage } from './audio-field';
 import { csvTemplate, fromCsvRow, parseCsv } from './csv';
 import { AUDIO_ACCEPT, audioProblem, readTags, titleFromName } from './files';
 import { Footer, footerButton } from './footer';
-import { isCancelled, Transfer, UploadError } from './send';
+import { isCancelled, Transfer } from './send';
+import { failure, isAtRisk } from './use-transfer';
 
 export const MAX_FILES = 25;
 const AT_ONCE = 2;
@@ -31,9 +31,9 @@ type Status =
   | { step: 'review' }
   | { step: 'waiting' }
   | { step: 'sending'; percent: number }
-  | { step: 'processing' }
+  | { step: 'processing'; arrived: boolean }
   | { step: 'done' }
-  | { step: 'failed'; message: string };
+  | { step: 'failed'; message: string; unsent: boolean; canRetry: boolean };
 
 type Item = {
   id: number;
@@ -47,7 +47,7 @@ type Item = {
 let nextId = 1;
 
 /** Many files: read their tags, check the details, then send them two at a time. */
-export function BulkUpload({ active }: { active: boolean }) {
+export function BulkUpload({ active, onAtRisk }: { active: boolean; onAtRisk: (atRisk: boolean) => void }) {
   const client = useQueryClient();
   const genres = useGenres();
   const maxMb = useStorage().data?.upload_max_mb;
@@ -58,7 +58,7 @@ export function BulkUpload({ active }: { active: boolean }) {
   });
   const [publishProblem, setPublishProblem] = useState<string>();
   const [refused, setRefused] = useState<string[]>([]);
-  const running = useRef(new Map<number, { transfer: Transfer; stop: AbortController }>());
+  const running = useRef(new Map<number, { transfer: Transfer; stop: AbortController; failed: boolean }>());
   // The songs that wait for their turn.
   const queue = useRef<Item[]>([]);
 
@@ -78,24 +78,21 @@ export function BulkUpload({ active }: { active: boolean }) {
   useEffect(() => {
     const all = running.current;
     return () => {
-      for (const { transfer, stop } of all.values()) {
+      queue.current = [];
+      for (const { transfer, stop, failed } of all.values()) {
+        // What has arrived goes on without this page.
+        if (failed ? !transfer.unsent : transfer.sent) continue;
         stop.abort();
-        void transfer.discard();
+        void transfer.discard().then(() => client.invalidateQueries({ queryKey: ['admin'] }));
       }
     };
-  }, []);
+  }, [client]);
 
   const busy = items.some(({ status }) => ['waiting', 'sending', 'processing'].includes(status.step));
+  const atRisk = items.some(({ status }) => status.step === 'waiting' || isAtRisk(status));
   useEffect(() => {
-    if (!busy) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => {
-      window.removeEventListener('beforeunload', warn);
-    };
-  }, [busy]);
+    onAtRisk(atRisk);
+  }, [atRisk, onAtRisk]);
 
   function add(files: File[]) {
     const known = new Set(items.map(({ file }) => `${file.name}/${String(file.size)}`));
@@ -159,18 +156,18 @@ export function BulkUpload({ active }: { active: boolean }) {
 
   async function send(item: Item, existing?: Transfer) {
     const transfer = existing ?? Transfer.song(toInput(item.details), item.file, item.artwork);
-    const stop = new AbortController();
-    running.current.set(item.id, { transfer, stop });
+    const own = { transfer, stop: new AbortController(), failed: false };
+    running.current.set(item.id, own);
     try {
       await transfer.run((status) => {
         update(item.id, { status });
-      }, stop.signal);
+      }, own.stop.signal);
       running.current.delete(item.id);
       update(item.id, { status: { step: 'done' } });
     } catch (error) {
       if (isCancelled(error)) return;
-      const message = error instanceof UploadError ? error.message : problemText(error);
-      update(item.id, { status: { step: 'failed', message } });
+      own.failed = true;
+      update(item.id, { status: failure(error, transfer) });
     }
   }
 
@@ -361,7 +358,7 @@ function BulkItem({ item, onChange, onRemove, onRetry }: BulkItemProps) {
             Ready
           </span>
         )}
-        {status.step === 'failed' && (
+        {status.step === 'failed' && status.canRetry && (
           <IconButton icon={RotateCw} label={`Try ${details.title} again`} onClick={onRetry} />
         )}
         {status.step !== 'done' && (

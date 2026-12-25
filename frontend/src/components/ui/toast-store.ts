@@ -43,6 +43,11 @@ export const useToastStore = create<ToastState>()((set) => ({
   },
 }));
 
+/** Messages about the app itself stay. The others belong to whoever caused them, and can have an Undo. */
+export function clearToasts(): void {
+  useToastStore.setState((state) => ({ toasts: state.toasts.filter(({ lasting }) => lasting) }));
+}
+
 /** Shows a short message from anywhere, including outside React. */
 export function showToast(toast: ToastInput): number {
   return useToastStore.getState().show(toast);

@@ -288,13 +288,25 @@ async def update_song(
     return await get_song(session, song_id, include_hidden=True)
 
 
+def upload_keys(song: Song) -> list[str]:
+    """The upload that is not finished, and what was already made from it."""
+    found = [key for key in (song.source_key, song.artwork_source_key) if key]
+    if song.source_key:
+        version = keys.version_of_upload(song.source_key)
+        if version or not song.audio_key:
+            found += keys.audio_files(song.id, version)
+    return found
+
+
 def file_keys(song: Song) -> list[str]:
     """Every file that belongs only to this song. Album covers are shared and stay."""
-    found = [song.source_key, song.artwork_source_key, song.audio_key, song.audio_high_key]
+    found = [*upload_keys(song), song.audio_key, song.audio_high_key]
     if song.artwork_key:
         found += keys.covers(song.artwork_key)
     if song.audio_key or song.processing_status is not ProcessingStatus.awaiting_upload:
-        found += [keys.track(song.id, 128), keys.track(song.id, 256), keys.original_audio(song.id)]
+        found += keys.audio_files(song.id)
+        if song.audio_key:
+            found += keys.audio_files(song.id, keys.version_of_track(song.audio_key))
         found += keys.covers(keys.cover_prefix(song.id))
     return sorted({key for key in found if key})
 

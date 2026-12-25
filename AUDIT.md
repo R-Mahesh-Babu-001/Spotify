@@ -21,6 +21,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 ## High
 
 ### A-01 Leaving the upload page silently deletes the song
+- **Fixed** in `578631d` and `023becb`: the page asks before a song that is still uploading is given up. A song that has arrived is prepared in the background and appears in Songs. The waiting list of a bulk upload is emptied.
 - **Where:** `frontend/src/features/admin/upload/use-transfer.ts:14-22`, `send.ts:204-210`, `bulk-upload.tsx:78-86` and `:177-179`
 - **Wrong:** when the page closes, the transfer is stopped and the new song is deleted from the server. The browser's own
   "leave page?" question covers only closing the tab, not links inside the app. This also happens when the file has already
@@ -34,6 +35,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Effort:** medium. **Confirmed** (browser for a single song; code for the bulk list)
 
 ### A-02 A lost answer on a weak connection logs the listener out and stops the music
+- **Fixed** in `451d7c2`: the previous token is accepted until the new one has been used; older ones still end the session. The app gives up on a refresh after 20 seconds, tabs renew one after the other, and only our own server can end a login.
 - **Where:** `backend/app/services/auth.py:133-162`, `REFRESH_GRACE` at `:26`; `frontend/src/lib/api/session.ts:43-61`
 - **Wrong:** the login token changes about every 10 minutes. If the answer gets lost, the phone still has the old token. Used
   again more than 10 seconds later, it is treated as stolen: the session is ended. The app then empties the player.
@@ -46,6 +48,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 ## Medium
 
 ### A-03 The next person in the same tab sees the earlier person's data
+- **Fixed** in `eb487ca`: loaded data, the queue, recent searches, open dialogs and messages are cleared at every end or change of login. What is saved on the device is deleted when somebody else logs in, and a request is never repeated with another person's login. The same person still gets the queue, searches and downloads back after an expired login.
 - **Where:** `frontend/src/features/account/profile-page.tsx:73` is the only place that clears loaded data; missing in
   `features/player/connect.ts:43-69` and `lib/api/session.ts:31-41`; `features/library/likes.ts:12`
 - **Wrong:** loaded data is cleared only by the Log out button. When a login ends any other way (blocked, password reset,
@@ -55,6 +58,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** clear all loaded data whenever the user changes. **Effort:** small. **Confirmed** (browser)
 
 ### A-04 Liking a song before the likes have loaded empties all other hearts
+- **Fixed** in `22721b7`: without the list, the new like is saved first and the list is loaded again.
 - **Where:** `frontend/src/features/library/likes.ts:32-37`
 - **Wrong:** the tap cancels loading the list and stores a list with only the new song, which is then kept until a reload.
 - **Reproduce:** tap a heart within the first moments on a slow connection, or after the list failed to load.
@@ -62,6 +66,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** load the list again after saving when it was not there. **Effort:** small. **Confirmed** (test)
 
 ### A-05 Without internet, creating a playlist hangs and likes can get lost
+- **Fixed** in `a9905f2`: changes fail at once with a message, and what was shown is put back. Likes made offline are not kept for later; that would be the larger option in the fix above.
 - **Where:** `frontend/src/lib/query-client.ts:6`: `networkMode: 'always'` is set for reading, not for changes
 - **Wrong:** changes wait without end for the connection. No error appears, and what waits exists only while the app is open.
 - **Reproduce:** go offline and create a playlist: after 1.5 seconds neither saved nor failed, only "paused".
@@ -77,6 +82,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** when one tab starts playing, pause the others (`BroadcastChannel`), and let only one count time. **Effort:** medium. **Confirmed** (browser and API)
 
 ### A-07 A short database problem can leave a song on "Preparing" for good
+- **Fixed** in `c6a685a`: every step is tried again for about a minute. After a longer break the server looks for such songs by itself, first after a minute, until none is left. A finished song is no longer marked as failed when only the clean-up after it fails.
 - **Where:** `backend/app/services/processing.py:124-128` and `:291-304`; only tried again at `:97-106`
 - **Wrong:** taking the job and writing down a failure are outside the error handling. Unfinished songs are looked for only at
   start and once 31 minutes later.
@@ -85,6 +91,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** repeat these steps a few times, and look for stuck songs regularly while there is work. **Effort:** small. **Confirmed** (failure simulated)
 
 ### A-08 Replacing audio overwrites the old file too early
+- **Fixed** in `dd5d658`: a replacement has its own file names, and the song switches to them only in the step that saves everything. In the admin area such a song says "New audio failed", because the old audio still plays.
 - **Where:** `backend/app/services/processing.py:204-207`, before the database is updated at `:255-279`
 - **Wrong:** the new audio takes the address of the old one before everything else has worked.
 - **Reproduce:** let the last database step fail. The page says "failed" and shows the old length, but listeners get the new file.
@@ -92,6 +99,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** give every version its own file name and switch in the database. **Effort:** medium. **Confirmed** (failure simulated)
 
 ### A-09 "Try again" cannot work after a duplicate or damaged file
+- **Fixed** in `ce60164`: for a duplicate or damaged file the page shows only "Choose another file", and keeps the details that were typed.
 - **Where:** `frontend/src/features/admin/upload/send.ts:184-192`; `backend/app/services/uploads.py:192-193`
 - **Wrong:** the upload was deleted, so the server refuses every retry, but the page still offers the button.
 - **Reproduce:** upload the same file twice, then press "Try again" on the second.
@@ -99,12 +107,14 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 - **Fix:** use `can_retry` from the server and offer "Choose another file". **Effort:** small. **Confirmed** (code)
 
 ### A-10 Giving an album to another artist can fail with a server error
+- **Fixed** in `cc47f97`: the name is checked before the songs are moved, so the answer is "This name already exists" instead of a server error.
 - **Where:** `backend/app/services/catalog.py:126-132`
 - **Wrong:** if the new artist already has an album with that title, the database refuses it outside the place that explains such errors.
 - **Reproduce:** "Shore" by One and "Shore" by Two, then change the second to One: 500 instead of "name taken" (409).
 - **Effect:** the admin sees "something went wrong". Nothing is damaged. **Fix:** check first. **Effort:** small. **Confirmed** (test)
 
 ### A-11 Files are left behind and the storage number is wrong
+- **Fixed** in `601ecae`: covers of a deleted artist's albums, unfinished replacements and covers of an album deleted meanwhile are removed, and a cover stays counted after its audio is replaced. Files left behind earlier are not found by this; that needs A-17.
 - **Where:** `catalog.py:146`, `processing.py:266`, `processing.py:333-337`
 - **Wrong:** (a) deleting an artist deletes their albums but not the album covers; (b) after replacing audio the song's cover
   is no longer counted; (c) a replacement that is never finished leaves its uploaded file for ever.
@@ -114,12 +124,14 @@ checks under "Could not check", above all real phones, the Docker image and GitH
   size apart. **Effort:** small. **Confirmed** (test)
 
 ### A-12 Cleaning up happens only when the server starts
+- **Fixed** in `6f38ad0`: every upload also cleans up what was abandoned more than a day ago, at most once an hour. An idle server still lets the database sleep.
 - **Where:** `backend/app/services/processing.py:97-106`, `:321-346`
 - **Wrong:** abandoned uploads, unused pictures and old login counters are removed at start and once 31 minutes later.
 - **Effect:** on a server that runs for weeks, uploads that never arrived keep counting towards the limit (`uploads.py:47`) and can block new ones.
 - **Fix:** also clean up after each processed song, which needs no timer. **Effort:** small. **Confirmed** (code)
 
 ### A-13 On Render the storage limit would be 9.5 GB, not 3.5 GB
+- **Fixed** in `f117cb6`: `render.yaml` sets 3.5 GB and DEPLOY.md explains it. What your Neon plan includes is still to be looked up.
 - **Where:** `render.yaml` (no `STORAGE_LIMIT_GB`), `DEPLOY.md` (not mentioned), default in `backend/.env.example:73`
 - **Effect:** uploads would go on past what the Neon plan may include. The limit of your plan itself could not be verified.
 - **Fix:** add the setting and mention it in the guide. **Effort:** small. **Confirmed** (code)
@@ -153,14 +165,14 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 |---|---|---|---|---|---|---|
 | A-18 | `home-manager-page.tsx:71-84` | Move two sections quickly on a slow connection: the answer to the first puts the old order back for a moment | Flicker. The saved order was right | Cancel the running load first | small | Confirmed (browser) |
 | A-19 | `home_manager.py:121` | The API accepts a private playlist for the banner, and unpublishing a linked playlist leaves the link (opens 404) | Dead banner | Allow only public official ones, drop the link otherwise | small | Confirmed (test) |
-| A-20 | `users.py:87-99` | Block somebody, then make them owner: they cannot be unblocked. Blocked owners count as "another owner", so the last working one could step down (API only) | Owners could lock themselves out; `create-owner` helps | Count only active owners, refuse blocked people | small | Confirmed (test) |
+| A-20 | `users.py:87-99` | Block somebody, then make them owner: they cannot be unblocked. Blocked owners count as "another owner", so the last working one could step down (API only) | Owners could lock themselves out; `create-owner` helps | Count only active owners, refuse blocked people | small | Confirmed (test). **Fixed** in `a33f972`: blocked owners no longer count as another owner, and a blocked account can't be made owner. |
 | A-21 | `reports.py:160`, `:417` | The CSV for 90 days or "all" has only 7 lines "Plays per day" (49 of 411 plays) | Misleading export | Export every day, or name the lines "last 7 days" | small | Confirmed (test) |
 | A-22 | `reports.py:186`, `:226`; `users.py:235` | A visit belongs to the day it started in India. Past midnight, Dashboard said 0 active today and the Users filter 1 | Small differences between pages | Use one rule for both | small | Confirmed (test) |
 | A-23 | `users.py:212-219` and `:238-243` | Someone who never listened is marked "Inactive" after 7 days, but the Inactive filter shows them after 30 | Label and filter disagree | Use one rule | small | Confirmed (code) |
 | A-24 | `song-page.tsx:39` | If genres fail to load, Edit Song stays empty | No message, no retry | Show the error | small | Confirmed (code) |
 | A-25 | `add-to-playlist.tsx:100-102` | "Playlist is full" becomes "Try again". A song that is already there says "Added" | Confusing | Show the server's reason | small | Confirmed (code) |
 | A-26 | tables `sessions`, `password_reset_tokens` | Ended logins and used links are never deleted | Slow growth, more personal data than needed | Delete after 30 days | small | Confirmed (code) |
-| A-27 | `use-readiness.ts:17`, `routes.tsx:236` | The public page `/status` asks the database every 15 seconds | One forgotten tab keeps Neon awake and uses the plan | Check once, with a button | small | Confirmed (code) |
+| A-27 | `use-readiness.ts:17`, `routes.tsx:236` | The public page `/status` asks the database every 15 seconds | One forgotten tab keeps Neon awake and uses the plan | Check once, with a button | small | Confirmed (code). **Fixed** in `3d77411`: the page checks once, and again with a button. |
 | A-28 | `auth-form.tsx:65`, `playlist-form.tsx:92`, `collection-page.tsx:305`, `downloads-page.tsx:103`, `privacy-page.tsx:17`, `use-admin.ts:10`, `mail.py:20-32`, `users.py:96`, `banner-card.tsx:7` | "Lowtide" is fixed although Settings can change the name. Every banner says "FEATURED PREMIERE" | Two names after a change | Use the setting | small | Confirmed |
 | A-29 | `README.md:7`, `DEPLOY.md:103,119`, `docker-compose.yml:1`, `cli.py:200`, `tests/conftest.py:95`, `PLAN.md`, `DESIGN.md` | Cloudflare R2 is still named. PLAN.md lists tables, endpoints and push that do not exist. DESIGN.md says Upload Song differs 5.8% (now 7.6%, since "New genre") | Wrong instructions | Update | small | Confirmed |
 | A-30 | `GET /me`, `GET /songs`, `GET /songs/{id}`; `home.py:73`; icons `Compass`, `Equalizer`; empty folder `backend/app/repositories` | Never used by the app | Clutter | Remove | small | Confirmed |
@@ -171,6 +183,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
 | A-35 | `downloads/manager.ts:97-119` | Downloaded songs keep their old title, cover and audio after a change. The comment says they are updated | Old details offline | Save the new details | small | Confirmed (code) |
 | A-36 | `library/playlists.ts:74-95` | Pressing Undo before the removal is saved may do nothing on the server | The song could disappear | Put both in one queue | small | Suspected |
 | A-37 | `uploads.py`, `_sign` | An upload link still works for up to 15 minutes after the upload is finished | A forgotten file at worst; needs an admin | Covered by the orphan command (A-17) | small | Suspected |
+| A-38 | `upload/bulk-upload.tsx:124,142` | Found while fixing. When songs or a CSV are chosen before the list of genres has loaded, their genres stay empty | Only on slow internet. The form asks for them, nothing is lost | Match again when the list arrives | Small | Confirmed |
 
 ## Results of the checks
 

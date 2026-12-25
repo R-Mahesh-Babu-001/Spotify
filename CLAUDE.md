@@ -23,6 +23,7 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
 - Albums, artists, genres, liked songs and history use `CollectionPage`. Changes to a playlist go through `useChangeSongs`.
 - Screens get data from the real API: `unwrap(api.GET(...))` inside TanStack Query hooks, mapped in `lib/api/mappers.ts`.
   `lib/api/session.ts` holds the login. The access token stays in memory; never put it in storage.
+  Whatever is kept in memory for a person must be cleared with its `onUserChange`.
 - Pages inside `RequireLogin` in `routes.tsx` need a login. Below 1024px the shell has bottom navigation and a mini
   player, from 1024px (`desk:`) a sidebar and a player bar.
 - `features/admin`: pages use `SubHeader`, `PageBody`, `Loaded` and `usePages`; changes go through `useAction`. `RequireRole` in

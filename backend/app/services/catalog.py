@@ -108,6 +108,12 @@ class CatalogService:
     async def update(self, actor: User, entry_id: UUID, body: CatalogUpdate) -> CatalogItem:
         entry = await self._get(entry_id)
         sent = body.model_dump(exclude_unset=True)
+        # First, because this saves what has changed so far. A new name may only be free there.
+        artist = (
+            await find_or_create_artist(self._session, sent["artist"])
+            if isinstance(entry, Album) and "artist" in sent
+            else None
+        )
         if "image_id" in sent:
             entry.artwork_key = await self._images.replace(entry.artwork_key, sent["image_id"])
         if "name" in sent:
@@ -123,9 +129,9 @@ class CatalogService:
         if isinstance(entry, Album):
             if "release_date" in sent:
                 entry.release_date = sent["release_date"]
-            if "artist" in sent:
-                artist = await find_or_create_artist(self._session, sent["artist"])
+            if artist:
                 entry.artist_id = artist.id
+                await self._check_name()
                 # The songs of an album have its artist.
                 await self._session.execute(
                     update(Song).where(Song.album_id == entry.id).values(artist_id=artist.id)
@@ -143,7 +149,11 @@ class CatalogService:
                 raise InUseError(
                     f"This artist still has {songs} {noun}. Delete or move them first."
                 )
-            await self._session.execute(delete(Album).where(Album.artist_id == entry.id))
+            albums = await self._session.scalars(
+                delete(Album).where(Album.artist_id == entry.id).returning(Album.artwork_key)
+            )
+            for artwork_key in albums.all():
+                await self._images.drop(artwork_key)
         touched = await self._song_ids([entry.id])
         self._record(actor, entry, "deleted")
         await self._images.drop(entry.artwork_key)
@@ -250,9 +260,7 @@ class CatalogService:
         column = _SONG_COLUMN[self._kind]
         return list(await self._session.scalars(select(Song.id).where(column.in_(entry_ids))))
 
-    async def _save(
-        self, actor: User, entry: Entry, action: str, **details: list[str]
-    ) -> CatalogItem:
+    async def _check_name(self) -> None:
         try:
             await self._session.flush()
         except IntegrityError as error:
@@ -260,6 +268,11 @@ class CatalogService:
             raise NameTakenError(
                 "This name already exists. Use “Merge duplicates” to join two entries."
             ) from error
+
+    async def _save(
+        self, actor: User, entry: Entry, action: str, **details: list[str]
+    ) -> CatalogItem:
+        await self._check_name()
         await refresh_search_text(self._session, await self._song_ids([entry.id]))
         self._record(actor, entry, action, **details)
         await self._session.commit()

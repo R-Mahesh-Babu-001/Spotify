@@ -7,6 +7,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { TextArea, TextField } from '@/components/ui/field';
 import { showToast } from '@/components/ui/toast-store';
 import { api, ApiError, unwrap } from '@/lib/api/client';
+import { onUserChange } from '@/lib/api/session';
 
 type Topic = { kind: 'song'; title: string } | { kind: 'report'; song: TrackSummary } | { kind: 'feedback' };
 
@@ -20,6 +21,8 @@ export function tellTeam(topic: Topic): void {
 const close = () => {
   useStore.setState({ topic: null });
 };
+
+onUserChange(close);
 
 /** Render once, in the shell. */
 export function TellTeam() {

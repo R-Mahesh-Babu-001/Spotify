@@ -14,6 +14,8 @@ export function useReadiness() {
       if (response.status === 503 && typeof error === 'object' && 'checks' in error) return error;
       throw new Error(`Status request failed with ${String(response.status)}`);
     },
-    refetchInterval: 15_000,
+    // Each check asks the database, which could never sleep if a forgotten tab repeated it.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 }

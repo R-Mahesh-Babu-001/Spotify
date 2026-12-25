@@ -1,4 +1,5 @@
 import { CircleCheck, CircleX } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type ReadinessReport, useReadiness } from './use-readiness';
@@ -9,7 +10,7 @@ const labels: Record<ReadinessReport['checks'][number]['name'], string> = {
 };
 
 export function StatusPage() {
-  const { data, isPending, isError, refetch } = useReadiness();
+  const { data, isPending, isError, isFetching, refetch } = useReadiness();
 
   return (
     <main aria-labelledby="status-title" className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
@@ -30,7 +31,14 @@ export function StatusPage() {
           onRetry={() => void refetch()}
         />
       ) : (
-        <Report report={data} />
+        <>
+          <Report report={data} />
+          <div>
+            <Button variant="secondary" loading={isFetching} onClick={() => void refetch()}>
+              Check again
+            </Button>
+          </div>
+        </>
       )}
     </main>
   );

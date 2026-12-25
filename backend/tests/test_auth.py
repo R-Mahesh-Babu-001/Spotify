@@ -83,25 +83,53 @@ async def test_invalid_access_tokens_are_refused(http: AsyncClient, token: str) 
     assert response.headers["content-type"] == "application/problem+json"
 
 
-async def test_refresh_token_changes_and_reuse_ends_the_session(
+async def _time_passes(app: FastAPI) -> None:
+    async with app.state.sessions.begin() as session:
+        past = datetime.now(UTC) - timedelta(minutes=1)
+        await session.execute(update(Session).values(rotated_at=past))
+
+
+async def test_a_lost_answer_does_not_end_the_login(live_app: FastAPI, http: AsyncClient) -> None:
+    await http.post(f"{AUTH}/signup", json=ANA)
+    kept = _cookie(http)
+    for _ in range(3):  # Weak internet: the answers with the new tokens never arrive.
+        assert (await _refresh(live_app, kept)).status_code == 200
+        await _time_passes(live_app)
+    arrived = await _refresh(live_app, kept)
+    assert arrived.status_code == 200
+    token = arrived.cookies["lowtide_refresh"]
+    assert token != kept
+    assert (await _refresh(live_app, token)).status_code == 200
+
+
+async def test_a_used_up_refresh_token_ends_the_session(
     live_app: FastAPI, http: AsyncClient
 ) -> None:
     await http.post(f"{AUTH}/signup", json=ANA)
     stolen = _cookie(http)
-    first = await http.post(f"{AUTH}/refresh")
-    assert first.status_code == 200
+    assert (await http.post(f"{AUTH}/refresh")).status_code == 200
     assert _cookie(http) != stolen
+    latest = await http.post(f"{AUTH}/refresh")  # The new token was used, so it had arrived.
 
-    async with live_app.state.sessions.begin() as session:
-        past = datetime.now(UTC) - timedelta(minutes=1)
-        await session.execute(update(Session).values(rotated_at=past))
     assert (await _refresh(live_app, stolen)).status_code == 401
     # The real owner is logged out as well: we cannot tell who the thief is.
     assert (await http.post(f"{AUTH}/refresh")).status_code == 401
-    headers = {"Authorization": f"Bearer {first.json()['access_token']}"}
+    headers = {"Authorization": f"Bearer {latest.json()['access_token']}"}
     assert (await http.get("/api/v1/me", headers=headers)).status_code == 401
     async with live_app.state.sessions() as session:
         assert await session.scalar(select(Session.revoke_reason)) == "token_reuse"
+
+
+async def test_a_copied_token_is_noticed_when_the_owner_returns(
+    live_app: FastAPI, http: AsyncClient
+) -> None:
+    await http.post(f"{AUTH}/signup", json=ANA)
+    stolen = _cookie(http)
+    assert (await http.post(f"{AUTH}/refresh")).status_code == 200
+    await _time_passes(live_app)
+    thief = await _refresh(live_app, stolen)
+    assert (await http.post(f"{AUTH}/refresh")).status_code == 401
+    assert (await _refresh(live_app, thief.cookies["lowtide_refresh"])).status_code == 401
 
 
 async def test_two_tabs_can_refresh_at_once(live_app: FastAPI, http: AsyncClient) -> None:

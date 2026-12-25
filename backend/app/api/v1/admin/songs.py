@@ -70,11 +70,13 @@ async def start_upload(
     session: Db,
     uploads: Uploads,
     present: Present,
+    processor: Processor,
     limiter: Limiter,
     settings: AppSettings,
 ) -> SongUploadStarted:
     """Create the song and get signed links. Then PUT the files, then call `complete`."""
     await limiter.hit(rate_limit.UPLOAD_PER_USER, str(user.id))
+    processor.tidy()  # First, because abandoned uploads count towards the limit.
     song, audio, artwork = await uploads.start(user, body)
     return SongUploadStarted(
         song=await _show(session, present, song),
@@ -100,11 +102,13 @@ async def replace_audio(
     session: Db,
     uploads: Uploads,
     present: Present,
+    processor: Processor,
     limiter: Limiter,
     settings: AppSettings,
 ) -> SongUploadStarted:
     """PUT the new file, then call `complete`. The old audio plays until the new one is ready."""
     await limiter.hit(rate_limit.UPLOAD_PER_USER, str(user.id))
+    processor.tidy()  # First, because abandoned uploads count towards the limit.
     song, audio = await uploads.replace_audio(user, song_id, body)
     return SongUploadStarted(
         song=await _show(session, present, song),
@@ -119,8 +123,11 @@ async def complete_upload(
     _: Editor, song_id: UUID, session: Db, uploads: Uploads, present: Present, processor: Processor
 ) -> AdminSongOut:
     """Start processing. Read the song again to see when it is ready or failed."""
-    song = await uploads.complete(song_id)
-    processor.start(song.id)
+    try:
+        song = await uploads.complete(song_id)
+    finally:
+        # Also when the answer of the database got lost. It starts only songs that are waiting.
+        processor.start(song_id)
     return await _show(session, present, song)
 
 
@@ -133,8 +140,11 @@ async def retry(
     present: Present,
     processor: Processor,
 ) -> AdminSongOut:
-    song = await uploads.retry(user, song_id)
-    processor.start(song.id)
+    try:
+        song = await uploads.retry(user, song_id)
+    finally:
+        # Also when the answer of the database got lost. It starts only songs that are waiting.
+        processor.start(song_id)
     return await _show(session, present, song)
 
 

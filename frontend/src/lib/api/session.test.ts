@@ -43,10 +43,47 @@ it('logs in again even if the browser cleared the user ID', async () => {
   expect(useSession.getState().status).toBe('in');
 });
 
-it.each([204, 401, 403])('is logged out after answer %i', async (status) => {
+it.each([
+  [204, null],
+  [401, { code: 'session_ended' }],
+  [403, { code: 'account_blocked' }],
+])('is logged out after answer %i', async (status, body) => {
   localStorage.setItem('lowtide-user', 'me');
-  answer(() => Promise.resolve(new Response(null, { status })));
+  answer(() => Promise.resolve(body ? Response.json(body, { status }) : new Response(null, { status })));
   expect(await refreshSession()).toBe(false);
   expect(useSession.getState().status).toBe('out');
   expect(lastUserId()).toBeNull();
+});
+
+it.each([
+  ['a Wi-Fi login page', () => new Response('<html>', { status: 200 })],
+  ['a proxy that refuses', () => new Response('<html>', { status: 403 })],
+  ['a proxy that asks for its own login', () => new Response('<html>', { status: 401 })],
+  ['too many requests', () => Response.json({ code: 'rate_limited' }, { status: 429 })],
+  ['a server that restarts', () => new Response(null, { status: 502 })],
+])('stays logged in after %s', async (_, response) => {
+  startSession(token);
+  answer(() => Promise.resolve(response()));
+  expect(await refreshSession()).toBe(false);
+  expect(useSession.getState().status).toBe('in');
+  expect(lastUserId()).toBe('me');
+});
+
+it('gives up on an answer that never comes, and stays logged in', async () => {
+  vi.useFakeTimers();
+  startSession(token);
+  vi.stubGlobal(
+    'fetch',
+    (_: string, { signal }: RequestInit = {}) =>
+      new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => {
+          reject(new DOMException('Too slow', 'TimeoutError'));
+        });
+      }),
+  );
+  const renewed = refreshSession();
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(await renewed).toBe(false);
+  expect(useSession.getState().status).toBe('in');
+  vi.useRealTimers();
 });

@@ -49,7 +49,8 @@ Lowtide refuses to start in production without `SMTP_HOST`.
 | `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | From `backend/.env.production` |
 | `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | From step 4 |
 
-   `AUTH_SECRET` is made by Render. Everything else has a safe default; `backend/.env.example` explains each one.
+   `AUTH_SECRET` is made by Render. `STORAGE_LIMIT_GB` is 3.5 in `render.yaml`: uploads stop there. Look up what your Neon
+   plan includes before you raise it. Everything else has a safe default; `backend/.env.example` explains each one.
 3. **Selecting Apply deploys the app.** Render builds the image, runs the migrations, then starts it.
 4. In the service's **Settings > Custom Domains**, add your domain and the DNS record that Render shows.
    Without a domain, use the `onrender.com` address in `APP_URL` and in the CORS policy.

@@ -45,6 +45,8 @@ export function rememberPlayer(userId: string): () => void {
       // Saved by an older version of the app.
       localStorage.removeItem(QUEUE_KEY);
     }
+  } else if (saved) {
+    localStorage.removeItem(QUEUE_KEY); // It belongs to somebody else.
   }
 
   let savedAt = 0;

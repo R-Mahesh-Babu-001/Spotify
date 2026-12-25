@@ -20,6 +20,8 @@ services:
       - { key: APP_URL, sync: false }
       - { key: DATABASE_URL, sync: false }
       - { key: DATABASE_DIRECT_URL, sync: false }
+      # Uploads stop here. Neon counts all branches together; raise it only if your plan includes more.
+      - { key: STORAGE_LIMIT_GB, value: "3.5" }
       - { key: S3_ENDPOINT_URL, sync: false }
       - { key: S3_REGION, sync: false }
       - { key: S3_BUCKET, sync: false }

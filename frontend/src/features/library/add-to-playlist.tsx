@@ -9,6 +9,7 @@ import { Add } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { showToast } from '@/components/ui/toast-store';
 import { toArtwork } from '@/lib/api/mappers';
+import { onUserChange } from '@/lib/api/session';
 import { count } from '@/lib/format';
 import { PlaylistForm } from './playlist-form';
 import { useAddToPlaylist, useCreatePlaylist, useLibrary } from './playlists';
@@ -24,6 +25,8 @@ export function choosePlaylistFor(song: TrackSummary): void {
 const close = () => {
   useStore.setState({ song: null });
 };
+
+onUserChange(close);
 
 /** Render once, in the shell. */
 export function AddToPlaylist() {

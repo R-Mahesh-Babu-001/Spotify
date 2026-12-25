@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from pydantic import ValidationError
 
@@ -65,3 +67,11 @@ def test_test_data_never_reaches_a_real_bucket(settings: Settings) -> None:
     for unsafe in ({"s3_bucket": "lowtide-production"}, {"environment": "production"}):
         with pytest.raises(ValidationError, match="ALLOW_TEST_DATA"):
             Settings.model_validate(values | unsafe)
+
+
+def test_the_deployment_sets_a_storage_limit() -> None:
+    """The default suits other storage. Neon includes less."""
+    text = (ENV_EXAMPLE.parent.parent / "render.yaml").read_text(encoding="utf-8")
+    found = re.search(r'key: STORAGE_LIMIT_GB, value: "([\d.]+)"', text)
+    assert found is not None
+    assert float(found[1]) < 5

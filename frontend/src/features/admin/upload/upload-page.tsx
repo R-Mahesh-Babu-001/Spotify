@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Artwork } from '@/components/music/artwork';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,7 @@ import { formatBytes } from '@/lib/format';
 import { PageBody, panel, SubHeader } from '../admin-page';
 import { check, type Details, emptyDetails, type Problems, toInput, withTags } from '../songs/details';
 import { PublishOptions, SongFields, SongSwitches } from '../songs/song-fields';
+import { LeaveWarning } from '../leave-warning';
 import type { Schemas } from '../use-admin';
 import { ArtworkField } from './artwork-field';
 import { AudioField, useStorage } from './audio-field';
@@ -20,7 +21,7 @@ import { BulkUpload } from './bulk-upload';
 import { readTags, titleFromName } from './files';
 import { Footer, footerButton, TransferStatus } from './footer';
 import { Transfer } from './send';
-import { useTransfer } from './use-transfer';
+import { isAtRisk, useTransfer } from './use-transfer';
 
 const views = [
   { value: 'single', label: 'Single song' },
@@ -31,6 +32,8 @@ export function UploadPage() {
   const [view, setView] = useState<'single' | 'bulk'>('single');
   // A new key empties the form for the next song.
   const [round, setRound] = useState(0);
+  const [singleAtRisk, setSingleAtRisk] = useState(false);
+  const [bulkAtRisk, setBulkAtRisk] = useState(false);
   return (
     <>
       <SubHeader title="Upload Song" back="/admin/songs" keepBack>
@@ -38,6 +41,10 @@ export function UploadPage() {
           <span className="text-accent">Admin</span>
         </Badge>
       </SubHeader>
+      <LeaveWarning
+        when={singleAtRisk || bulkAtRisk}
+        description="Songs that are still uploading are not saved. Songs that are being prepared go on without this page."
+      />
       <PageBody gap="lg">
         <Segmented label="How many songs" options={views} value={view} onChange={setView} />
         <StorageNotice />
@@ -46,13 +53,14 @@ export function UploadPage() {
           <SingleUpload
             key={round}
             active={view === 'single'}
+            onAtRisk={setSingleAtRisk}
             onAnother={() => {
               setRound(round + 1);
             }}
           />
         </div>
         <div hidden={view !== 'bulk'}>
-          <BulkUpload active={view === 'bulk'} />
+          <BulkUpload active={view === 'bulk'} onAtRisk={setBulkAtRisk} />
         </div>
       </PageBody>
     </>
@@ -76,7 +84,9 @@ function StorageNotice() {
   );
 }
 
-function SingleUpload({ active, onAnother }: { active: boolean; onAnother: () => void }) {
+type SingleUploadProps = { active: boolean; onAtRisk: (atRisk: boolean) => void; onAnother: () => void };
+
+function SingleUpload({ active, onAtRisk, onAnother }: SingleUploadProps) {
   const genres = useGenres();
   const [audio, setAudio] = useState<File | null>(null);
   const [artwork, setArtwork] = useState<File | null>(null);
@@ -85,6 +95,10 @@ function SingleUpload({ active, onAnother }: { active: boolean; onAnother: () =>
   const [done, setDone] = useState<Schemas['AdminSongOut'] | null>(null);
   const transfer = useTransfer(setDone);
   const locked = transfer.state.step !== 'idle';
+  const atRisk = isAtRisk(transfer.state);
+  useEffect(() => {
+    onAtRisk(atRisk);
+  }, [atRisk, onAtRisk]);
 
   const change = (next: Partial<Details>) => {
     setDetails((current) => ({ ...current, ...next }));

@@ -19,6 +19,7 @@ from app.services.songs import (
     get_song,
     queue_deletions,
     search_text,
+    upload_keys,
 )
 from app.storage import keys
 from app.storage.client import ObjectStorage
@@ -149,7 +150,9 @@ class UploadService:
         if song.processing_status in {ProcessingStatus.queued, ProcessingStatus.processing}:
             raise ConflictError("This song is still being processed. Try again in a moment.")
         if song.source_key:
-            await queue_deletions(self._session, [song.source_key])
+            # Artwork that was sent with the first upload is still wanted.
+            unused = [key for key in upload_keys(song) if key != song.artwork_source_key]
+            await queue_deletions(self._session, unused)
         key = song.source_key = keys.replacement(song.id, uuid7())
         song.source_filename, song.source_bytes = upload.file_name, upload.size_bytes
         song.processing_status = ProcessingStatus.awaiting_upload

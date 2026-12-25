@@ -86,13 +86,19 @@ async def end_sessions(session: AsyncSession, user_id: UUID, reason: str) -> Non
 
 async def change_role(session: AsyncSession, actor: User, user_id: UUID, role: Role) -> User:
     # Locking all owners stops two owners from demoting each other at the same moment.
+    # A blocked owner can't log in, so somebody else must be left.
     owners = (
         await session.scalars(
-            select(User.id).where(User.role == Role.owner).order_by(User.id).with_for_update()
+            select(User.id)
+            .where(User.role == Role.owner, User.status == UserStatus.active)
+            .order_by(User.id)
+            .with_for_update()
         )
     ).all()
     user = await _find(session, user_id)
-    if user.role is Role.owner and role is not Role.owner and len(owners) == 1:
+    if role is Role.owner and user.role is not role and user.status is UserStatus.blocked:
+        raise ConflictError("This account is blocked. Unblock it first.")
+    if role is not Role.owner and list(owners) == [user.id]:
         raise LastOwnerError("Lowtide needs at least one owner. Choose another owner first.")
     if user.role is not role:
         _record(session, actor, "user.role_changed", user, **{"from": user.role, "to": role})
