@@ -3,7 +3,8 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
-import { Clock, Equalizer } from '@/components/ui/icons';
+import { Clock } from '@/components/ui/icons';
+import { Sign } from '@/features/shell/brand';
 import { useDownloads } from '@/features/downloads/manager';
 import { useAppConfig } from '@/features/shell/app-config';
 import { lastUserId, refreshSession, useSession } from '@/lib/api/session';
@@ -64,7 +65,7 @@ function Splash({ waiting = false }: { waiting?: boolean }) {
         )
       ) : (
         <div role="status" aria-label="Loading">
-          <Equalizer className="size-12 animate-pulse text-accent" />
+          <Sign className="size-12 animate-pulse" />
         </div>
       )}
     </main>
