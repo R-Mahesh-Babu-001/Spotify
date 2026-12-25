@@ -123,6 +123,7 @@ checks under "Could not check", above all real phones, the Docker image and GitH
   size apart. **Effort:** small. **Confirmed** (test)
 
 ### A-12 Cleaning up happens only when the server starts
+- **Fixed** in `6f38ad0`: every upload also cleans up what was abandoned more than a day ago, at most once an hour. An idle server still lets the database sleep.
 - **Where:** `backend/app/services/processing.py:97-106`, `:321-346`
 - **Wrong:** abandoned uploads, unused pictures and old login counters are removed at start and once 31 minutes later.
 - **Effect:** on a server that runs for weeks, uploads that never arrived keep counting towards the limit (`uploads.py:47`) and can block new ones.
