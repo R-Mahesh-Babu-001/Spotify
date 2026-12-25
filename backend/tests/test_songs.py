@@ -198,7 +198,9 @@ async def test_a_song_is_processed_once_when_started_twice(
             update(Song).values(processing_status="queued", source_key="uploads/gone")
         )
     processor = live_app.state.processor
-    claims = await asyncio.gather(*(processor._claim(song["id"]) for _ in range(4)))
+    claims = await asyncio.gather(
+        *(processor._claim(song["id"], datetime.now(UTC)) for _ in range(4))
+    )
     assert sum(claim is not None for claim in claims) == 1
 
 
@@ -411,3 +413,74 @@ async def test_text_that_the_database_cannot_store_is_refused(
 ) -> None:
     answer = await http.get("/api/v1/search", params={"q": "a\x00b"}, headers=editor)
     assert answer.status_code == 422
+
+
+class FlakyDatabase:
+    """The processor's database, which refuses the next transactions."""
+
+    def __init__(self, processor: Any) -> None:
+        self._real = processor._sessions
+        self.failures = 0
+        processor._sessions = self
+
+    def __call__(self) -> Any:
+        return self._real()
+
+    def begin(self) -> Any:
+        if self.failures > 0:
+            self.failures -= 1
+            raise OSError("the database is waking up")
+        return self._real.begin()
+
+
+@pytest.fixture
+def flaky(live_app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> FlakyDatabase:
+    waits = "app.services.processing."
+    monkeypatch.setattr(waits + "_SAVE_AGAIN_AFTER", (0.01, 0.01), raising=False)
+    monkeypatch.setattr(waits + "_LOOK_AGAIN_AFTER", (0.01, 0.01), raising=False)
+    return FlakyDatabase(live_app.state.processor)
+
+
+@pytest.mark.parametrize("failures", [1, 6])
+async def test_a_song_does_not_get_stuck_when_the_database_is_away(
+    samples: dict[str, Path], upload: Upload, flaky: FlakyDatabase, failures: int
+) -> None:
+    flaky.failures = failures  # One is a short break. Six outlast the quick attempts.
+    song = await upload(samples["mp3"])
+    assert song["processing_status"] == "ready"
+
+
+def _once(first: Any, app: FastAPI) -> Any:
+    rest = iter([first])
+    real = app.state.storage.upload
+    return lambda *arguments: next(rest, real)(*arguments)
+
+
+@pytest.mark.parametrize("failures", [1, 6])
+async def test_a_failure_is_saved_even_when_the_database_is_away(
+    live_app: FastAPI, samples: dict[str, Path], upload: Upload, flaky: FlakyDatabase,
+    monkeypatch: pytest.MonkeyPatch, failures: int,
+) -> None:  # fmt: skip
+    async def refuse(*_: Any) -> int:
+        flaky.failures = failures
+        raise OSError("storage is down")
+
+    # In the long break, the next attempt works as soon as the database is back.
+    broken = _once(refuse, live_app) if failures > 1 else refuse
+    monkeypatch.setattr(live_app.state.storage, "upload", broken)
+    song = await upload(samples["mp3"])
+    if failures > 1:
+        assert song["processing_status"] == "ready"
+    else:
+        assert (song["processing_status"], song["can_retry"]) == ("failed", True)
+
+
+async def test_a_ready_song_stays_ready_when_cleaning_up_fails(
+    live_app: FastAPI, samples: dict[str, Path], upload: Upload, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def refuse() -> None:
+        raise OSError("the database is away")
+
+    monkeypatch.setattr(live_app.state.processor, "run_deletions", refuse)
+    song = await upload(samples["mp3"])
+    assert song["processing_status"] == "ready"

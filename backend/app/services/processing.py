@@ -2,9 +2,10 @@
 
 import asyncio
 import hashlib
-from collections.abc import Coroutine
+from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from itertools import chain, count, repeat
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID
@@ -26,6 +27,10 @@ from app.storage.client import ObjectStorage, ObjectTooLargeError
 # A song "processing" for longer than this belongs to a server that stopped.
 TIME_LIMIT = timedelta(minutes=30)
 _ABANDONED_AFTER = timedelta(hours=24)
+# Seconds. The database can be away for a moment, for example while Neon wakes up.
+_SAVE_AGAIN_AFTER = (1, 5, 15, 45)
+# Seconds between looks for songs that were left behind. The last one repeats until none is left.
+_LOOK_AGAIN_AFTER = (60, 300, 1860)
 _DUPLICATE = "This file is already in the catalog."
 
 log = structlog.stdlib.get_logger("app.processing")
@@ -69,12 +74,17 @@ class SongProcessor:
         self._ffmpeg = Ffmpeg(settings)
         self._slot = asyncio.Semaphore(1)  # FFmpeg already uses every processor core.
         self._tasks: set[asyncio.Task[None]] = set()
+        self._recovering = False
+        # Songs that this server could not finish, because the database stayed away.
+        self._left_behind: set[UUID] = set()
 
     def start(self, song_id: UUID) -> None:
         self._spawn(self.process(song_id))
 
-    def start_recovery(self) -> None:
-        self._spawn(self._recover())
+    def start_recovery(self, *, at_once: bool = True) -> None:
+        if not self._recovering:
+            self._recovering = True
+            self._spawn(self._recover((0, *_LOOK_AGAIN_AFTER) if at_once else _LOOK_AGAIN_AFTER))
 
     def delete_files(self) -> None:
         self._spawn(self.run_deletions())
@@ -94,22 +104,51 @@ class SongProcessor:
             task.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)
 
-    async def _recover(self) -> None:
-        """Continue what an earlier server left behind: once now, and once for stuck songs."""
-        for delay in (0, TIME_LIMIT.total_seconds() + 60):
-            await asyncio.sleep(delay)
-            try:
-                await self.clean_up()
-                for song_id in await self._unfinished():
-                    await self.process(song_id)
-            except Exception:
-                log.exception("recovery_failed")
+    async def _recover(self, delays: tuple[float, ...]) -> None:
+        """Continue songs that a stopped server or a lost database left behind, until none is left.
+
+        It always looks twice: an old server can still give back a song while this one starts.
+        """
+        try:
+            for look, delay in zip(count(1), chain(delays, repeat(delays[-1])), strict=False):
+                await asyncio.sleep(delay)
+                try:
+                    await self.clean_up()
+                    for song_id in list(self._left_behind):
+                        await self._requeue(song_id)
+                        self._left_behind.discard(song_id)
+                    for song_id in await self._unfinished():
+                        await self.process(song_id)
+                    if look > 1 and not await self._is_busy():
+                        return
+                except Exception:
+                    log.exception("recovery_failed")
+        finally:
+            self._recovering = False
 
     async def _unfinished(self) -> list[UUID]:
         stale = datetime.now(UTC) - TIME_LIMIT
         async with self._sessions() as session:
             rows = await session.scalars(select(Song.id).where(self._claimable(stale)))
             return list(rows)
+
+    async def _is_busy(self) -> bool:
+        busy = Song.processing_status.in_([ProcessingStatus.queued, ProcessingStatus.processing])
+        async with self._sessions() as session:
+            return await session.scalar(select(Song.id).where(busy).limit(1)) is not None
+
+    @staticmethod
+    async def _steadily[T](save: Callable[[], Awaitable[T]]) -> T:
+        """Try again for a while when the database does not answer."""
+        for delay in _SAVE_AGAIN_AFTER:
+            try:
+                return await save()
+            except DuplicateSongError:
+                raise
+            except Exception as error:
+                log.warning("saving_failed", error=type(error).__name__)
+                await asyncio.sleep(delay)
+        return await save()
 
     @staticmethod
     def _claimable(stale: datetime) -> ColumnElement[bool]:
@@ -123,38 +162,56 @@ class SongProcessor:
 
     async def process(self, song_id: UUID) -> None:
         async with self._slot:
-            job = await self._claim(song_id)
-            if job is None:
-                return  # Another server has it, or it is already done.
-            structlog.contextvars.bind_contextvars(song_id=str(song_id))
             try:
-                async with asyncio.timeout(TIME_LIMIT.total_seconds()):
-                    result = await self._convert(job)
-                await self._finish(job, result)
-                log.info("song_ready", duration_ms=result.duration_ms, bytes=result.stored_bytes)
-            except asyncio.CancelledError:
-                await asyncio.shield(self._requeue(song_id))
-                raise
-            except DuplicateSongError as error:
-                await self._fail(song_id, "duplicate", str(error), keep_source=False)
-            except MediaError as error:
-                await self._fail(song_id, "invalid_file", str(error), keep_source=False)
-            except ObjectTooLargeError:
-                await self._fail(
-                    song_id, "file_too_large", "The file is too large.", keep_source=False
-                )
+                await self._process(song_id)
             except Exception:
-                log.exception("song_processing_failed")
-                detail = "Something went wrong on our side. Try again."
-                await self._fail(song_id, "internal_error", detail, keep_source=True)
+                log.exception("song_left_behind", song_id=str(song_id))
+                self._left_behind.add(song_id)
+                self.start_recovery(at_once=False)
+        try:
+            await self.run_deletions()
+        except Exception:
+            log.exception("deletions_failed")  # They stay queued.
 
-    async def _claim(self, song_id: UUID) -> _Job | None:
-        """One statement decides who works on the song, so it is never processed twice at once."""
+    async def _process(self, song_id: UUID) -> None:
         now = datetime.now(UTC)
+        job = await self._steadily(lambda: self._claim(song_id, now))
+        if job is None:
+            return  # Another server has it, or it is already done.
+        structlog.contextvars.bind_contextvars(song_id=str(song_id))
+        try:
+            async with asyncio.timeout(TIME_LIMIT.total_seconds()):
+                result = await self._convert(job)
+            await self._steadily(lambda: self._finish(job, result))
+        except asyncio.CancelledError:
+            await asyncio.shield(self._requeue(song_id))
+            raise
+        except DuplicateSongError as error:
+            code, detail, keep = "duplicate", str(error), False
+        except MediaError as error:
+            code, detail, keep = "invalid_file", str(error), False
+        except ObjectTooLargeError:
+            code, detail, keep = "file_too_large", "The file is too large.", False
+        except Exception:
+            log.exception("song_processing_failed")
+            code, keep = "internal_error", True
+            detail = "Something went wrong on our side. Try again."
+        else:
+            log.info("song_ready", duration_ms=result.duration_ms, bytes=result.stored_bytes)
+            return
+        log.warning("song_failed", code=code)
+        await self._steadily(lambda: self._fail(song_id, code, detail, keep_source=keep))
+
+    async def _claim(self, song_id: UUID, now: datetime) -> _Job | None:
+        """One statement decides who works on the song, so it is never processed twice at once."""
+        # Saved a moment ago, but the answer of the database got lost.
+        already_mine = and_(
+            Song.processing_status == ProcessingStatus.processing, Song.processing_started_at == now
+        )
         async with self._sessions.begin() as session:
             song = await session.scalar(
                 update(Song)
-                .where(Song.id == song_id, self._claimable(now - TIME_LIMIT))
+                .where(Song.id == song_id, or_(self._claimable(now - TIME_LIMIT), already_mine))
                 .values(
                     processing_status=ProcessingStatus.processing,
                     processing_started_at=now,
@@ -260,6 +317,8 @@ class SongProcessor:
                     # Deleted while it was being processed: remove what was just stored.
                     await self._discard(session, job, result)
                     return
+                if song.processing_status is not ProcessingStatus.processing:
+                    return  # Saved already, but the answer of the database got lost.
                 song.processing_status = ProcessingStatus.ready
                 song.source_sha256 = result.sha256
                 song.duration_ms = result.duration_ms
@@ -279,7 +338,6 @@ class SongProcessor:
                 song.source_key = song.artwork_source_key = None
         except IntegrityError as error:
             raise DuplicateSongError(_DUPLICATE) from error
-        await self.run_deletions()
 
     async def _discard(self, session: AsyncSession, job: _Job, result: _Result) -> None:
         made = [keys.track(job.song_id, 128), keys.track(job.song_id, 256)]
@@ -289,7 +347,6 @@ class SongProcessor:
         await queue_deletions(session, made)
 
     async def _fail(self, song_id: UUID, code: str, detail: str, *, keep_source: bool) -> None:
-        log.warning("song_failed", code=code)
         async with self._sessions.begin() as session:
             song = await session.get(Song, song_id, with_for_update=True)
             if song is None:
@@ -301,7 +358,6 @@ class SongProcessor:
                 # What a song already plays must survive a replacement that did not work.
                 await queue_deletions(session, sources if song.audio_key else file_keys(song))
                 song.source_key = song.artwork_source_key = None
-        await self.run_deletions()
 
     async def run_deletions(self) -> None:
         """Delete queued files. What fails stays queued for the next time."""

@@ -119,8 +119,11 @@ async def complete_upload(
     _: Editor, song_id: UUID, session: Db, uploads: Uploads, present: Present, processor: Processor
 ) -> AdminSongOut:
     """Start processing. Read the song again to see when it is ready or failed."""
-    song = await uploads.complete(song_id)
-    processor.start(song.id)
+    try:
+        song = await uploads.complete(song_id)
+    finally:
+        # Also when the answer of the database got lost. It starts only songs that are waiting.
+        processor.start(song_id)
     return await _show(session, present, song)
 
 
@@ -133,8 +136,11 @@ async def retry(
     present: Present,
     processor: Processor,
 ) -> AdminSongOut:
-    song = await uploads.retry(user, song_id)
-    processor.start(song.id)
+    try:
+        song = await uploads.retry(user, song_id)
+    finally:
+        # Also when the answer of the database got lost. It starts only songs that are waiting.
+        processor.start(song_id)
     return await _show(session, present, song)
 
 
