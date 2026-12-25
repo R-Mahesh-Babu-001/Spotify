@@ -758,7 +758,12 @@ async def test_a_blocked_owner_does_not_count(
 
 
 async def test_the_saved_name_reaches_emails_and_the_install_name(
-    live_app: FastAPI, http: AsyncClient, owner: Headers, live_settings: Settings, tmp_path: Path
+    live_app: FastAPI,
+    http: AsyncClient,
+    owner: Headers,
+    live_settings: Settings,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     file = tmp_path / "manifest.webmanifest"
     file.write_text('{"name": "Old", "short_name": "Old", "display": "standalone"}')
@@ -766,8 +771,9 @@ async def test_the_saved_name_reaches_emails_and_the_install_name(
     serve_web(live_app, tmp_path)
     sent: list[EmailMessage] = []
     live_settings.smtp_host = "smtp.example.com"
-    live_app.state.mailer = Mailer(live_settings)
-    live_app.state.mailer._send = sent.append
+    mailer = Mailer(live_settings)
+    monkeypatch.setattr(mailer, "_send", sent.append)
+    live_app.state.mailer = mailer
 
     for name in ("Mahesh Music", "Raaga Room"):
         saved = await http.patch(f"{ADMIN}/settings", json={"app_name": name}, headers=owner)
