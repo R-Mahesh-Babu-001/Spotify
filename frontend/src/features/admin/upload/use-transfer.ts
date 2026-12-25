@@ -39,9 +39,9 @@ export function useTransfer(onReady: (song: Schemas['AdminSongOut']) => void) {
       const running = current.current;
       if (!running || !(running.failed ? running.transfer.unsent : !running.transfer.sent)) return;
       running.stop.abort();
-      void running.transfer.discard();
+      void running.transfer.discard().then(() => client.invalidateQueries({ queryKey: ['admin'] }));
     };
-  }, []);
+  }, [client]);
 
   const busy = state.step === 'sending' || state.step === 'processing';
 

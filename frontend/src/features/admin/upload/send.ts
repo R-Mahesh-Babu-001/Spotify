@@ -103,6 +103,12 @@ async function untilReady(id: string, signal: AbortSignal): Promise<AdminSong> {
   }
 }
 
+interface Started {
+  id: string;
+  targets: { target: Target; file: Blob; sent: boolean }[];
+  until: number;
+}
+
 export type SongInput = Omit<Schemas['SongUpload'], 'file_name' | 'content_type' | 'size_bytes' | 'artwork'>;
 
 /**
@@ -110,14 +116,11 @@ export type SongInput = Omit<Schemas['SongUpload'], 'file_name' | 'content_type'
  * goes on where it stopped. Links expire, so files that take too long start again.
  */
 export class Transfer {
-  private started: {
-    id: string;
-    targets: { target: Target; file: Blob; sent: boolean }[];
-    until: number;
-  } | null = null;
+  private started: Started | null = null;
+  private starting: Promise<Started> | null = null;
   private completed = false;
   private failed = false;
-  private readonly start: (signal: AbortSignal) => Promise<{ data: Schemas['SongUploadStarted']; files: Blob[] }>;
+  private readonly start: () => Promise<{ data: Schemas['SongUploadStarted']; files: Blob[] }>;
   private readonly isNew: boolean;
 
   private constructor(start: Transfer['start'], isNew: boolean) {
@@ -126,7 +129,7 @@ export class Transfer {
   }
 
   static song(details: SongInput, audio: File, artwork: Blob | null): Transfer {
-    return new Transfer(async (signal) => {
+    return new Transfer(async () => {
       const type = artwork && imageType(artwork);
       const data = await unwrap(
         api.POST('/api/v1/admin/songs', {
@@ -137,7 +140,6 @@ export class Transfer {
               artwork: { content_type: type, size_bytes: artwork.size },
             }),
           },
-          signal,
         }),
       );
       return {
@@ -148,12 +150,11 @@ export class Transfer {
   }
 
   static replacement(songId: string, audio: File): Transfer {
-    return new Transfer(async (signal) => {
+    return new Transfer(async () => {
       const data = await unwrap(
         api.POST('/api/v1/admin/songs/{song_id}/audio', {
           ...songPath(songId),
           body: describe(audio),
-          signal,
         }),
       );
       return { data, files: [audio] };
@@ -170,22 +171,26 @@ export class Transfer {
     return this.completed || (this.started?.targets.every(({ sent }) => sent) ?? false);
   }
 
+  /** Not stopped by a signal: without the answer, nobody could remove the song that the server made. */
+  private async begin(): Promise<Started> {
+    const { data, files } = await this.start();
+    const targets = [data.audio, data.artwork].flatMap((target, index) => {
+      const file = files[index];
+      return target && file ? [{ target, file, sent: false }] : [];
+    });
+    this.started = { id: data.song.id, targets, until: Date.now() + data.expires_in * 1000 };
+    return this.started;
+  }
+
   async run(onProgress: (progress: Progress) => void, signal: AbortSignal): Promise<AdminSong> {
     if (this.started && !this.completed && Date.now() > this.started.until) await this.discard();
-    if (!this.started) {
+    let started = this.started;
+    if (!started) {
       onProgress({ step: 'sending', percent: 0 });
-      const { data, files } = await this.start(signal);
-      const targets = [data.audio, data.artwork].flatMap((target, index) => {
-        const file = files[index];
-        return target && file ? [{ target, file, sent: false }] : [];
-      });
-      this.started = {
-        id: data.song.id,
-        targets,
-        until: Date.now() + data.expires_in * 1000,
-      };
+      this.starting = this.begin();
+      started = await this.starting;
     }
-    const { id, targets } = this.started;
+    const { id, targets } = started;
     if (!this.completed) {
       const total = targets.reduce((sum, { file }) => sum + file.size, 0);
       let done = 0;
@@ -231,6 +236,7 @@ export class Transfer {
 
   /** Removes a song that never got its file. A song that already existed stays as it was. */
   async discard(): Promise<void> {
+    await this.starting?.catch(() => undefined);
     const id = this.started?.id;
     this.started = null;
     this.completed = this.failed = false;

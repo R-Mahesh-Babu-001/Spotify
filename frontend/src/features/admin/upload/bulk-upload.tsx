@@ -83,10 +83,10 @@ export function BulkUpload({ active, onAtRisk }: { active: boolean; onAtRisk: (a
         // What has arrived goes on without this page.
         if (failed ? !transfer.unsent : transfer.sent) continue;
         stop.abort();
-        void transfer.discard();
+        void transfer.discard().then(() => client.invalidateQueries({ queryKey: ['admin'] }));
       }
     };
-  }, []);
+  }, [client]);
 
   const busy = items.some(({ status }) => ['waiting', 'sending', 'processing'].includes(status.step));
   const atRisk = items.some(({ status }) => status.step === 'waiting' || isAtRisk(status));

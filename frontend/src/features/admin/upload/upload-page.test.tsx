@@ -35,6 +35,8 @@ class Storage {
 let calls: string[];
 let states: Record<string, Record<string, unknown>>;
 let created: number;
+/** Holds back the answer to a new song. */
+let slowly: Promise<void> | null;
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
 const song = (id: string) => ({ id, title: id, artist: { name: 'Nadia Vance' }, processing_status: 'processing', ...states[id] });
@@ -43,6 +45,7 @@ beforeEach(() => {
   calls = [];
   states = {};
   created = 0;
+  slowly = null;
   Storage.requests = [];
   vi.stubGlobal('XMLHttpRequest', Storage);
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }));
@@ -53,7 +56,15 @@ beforeEach(() => {
     if (path === '/admin/songs' && request.method === 'POST') {
       const id = `song-${String(++created)}`;
       const audio = { url: 'https://storage.test/x', headers: {} };
-      return Promise.resolve(json(201, { song: song(id), audio, artwork: null, expires_in: 900 }));
+      const answer = json(201, { song: song(id), audio, artwork: null, expires_in: 900 });
+      return new Promise((resolve, reject) => {
+        request.signal.addEventListener('abort', () => {
+          reject(new DOMException('Cancelled', 'AbortError'));
+        });
+        void Promise.resolve(slowly).then(() => {
+          resolve(answer);
+        });
+      });
     }
     const id = /^\/admin\/songs\/(song-\d+)/.exec(path)?.[1];
     if (id && request.method === 'DELETE') return Promise.resolve(new Response(null, { status: 204 }));
@@ -198,4 +209,28 @@ it('tries again when the server can', async () => {
   await waitFor(() => {
     expect(calls).toContain('POST /admin/songs/song-1/retry');
   });
+});
+
+it('takes back a song that the server was still creating', async () => {
+  let answer = () => {};
+  slowly = new Promise((resolve) => {
+    answer = resolve;
+  });
+  open();
+  await userEvent.upload(await screen.findByLabelText('Choose an audio file'), file('Low Tide.mp3'));
+  await waitFor(() => {
+    expect(screen.getByLabelText(/^Artist/)).toHaveValue('Nadia Vance');
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+  await waitFor(() => {
+    expect(created).toBe(1);
+  });
+  await leave();
+  await userEvent.click(await screen.findByRole('button', { name: 'Leave' }));
+  expect(await screen.findByText('All songs')).toBeInTheDocument();
+  answer();
+  await waitFor(() => {
+    expect(deleted()).toEqual(['DELETE /admin/songs/song-1']);
+  });
+  expect(Storage.requests).toHaveLength(0);
 });
