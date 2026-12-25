@@ -1,4 +1,4 @@
-# Plan: Lowtide with the Stitch design
+# Plan: Mahesh Music with the Stitch design
 
 **Status: approved.** Built: backend foundation (phase 2 and the core of 3 and 4), the frontend foundation with Home (phase 1), listening: the player, all listener pages and tracking (phases 3 and 5), and the admin area with bulk upload (phases 4 and 6). Replaces `docs/PLAN.md`; the Neon, R2 and bulk upload plan is merged in.
 The design is in `frontend/design/DESIGN.md`. Earlier choices are in `docs/DECISIONS.md`.

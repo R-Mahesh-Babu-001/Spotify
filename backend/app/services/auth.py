@@ -241,7 +241,7 @@ async def send_reset_link(sessions: Sessions, mailer: Mailer, email: str) -> Non
     try:
         token = await _new_link(sessions, email, timedelta(minutes=RESET_MINUTES))
         if token:
-            await mailer.send_password_reset(email, token, RESET_MINUTES)
+            await mailer.send_password_reset(await _app_name(sessions), email, token, RESET_MINUTES)
     except Exception:
         log.exception("password_reset_failed")
 
@@ -250,9 +250,14 @@ async def send_invite_link(sessions: Sessions, mailer: Mailer, email: str) -> No
     try:
         token = await _new_link(sessions, email, timedelta(days=INVITE_DAYS))
         if token:
-            await mailer.send_invite(email, token, INVITE_DAYS)
+            await mailer.send_invite(await _app_name(sessions), email, token, INVITE_DAYS)
     except Exception:
         log.exception("invite_failed")
+
+
+async def _app_name(sessions: Sessions) -> str:
+    async with sessions() as session:
+        return (await get_config(session)).app_name
 
 
 async def _new_link(sessions: Sessions, email: str, valid_for: timedelta) -> str | None:

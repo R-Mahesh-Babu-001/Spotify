@@ -2,7 +2,7 @@
 # Values with `sync: false` are asked for in Render's dashboard and never written here.
 services:
   - type: web
-    name: lowtide
+    name: mahesh-music
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .

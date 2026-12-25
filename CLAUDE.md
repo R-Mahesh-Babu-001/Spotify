@@ -1,7 +1,9 @@
-# Lowtide
+# Mahesh Music
 
 Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIGN.md` for the design, and
-`docs/DECISIONS.md` for choices already made. The name is always "Lowtide", whatever Stitch shows.
+`docs/DECISIONS.md` for choices already made. The name is always "Mahesh Music", whatever Stitch shows.
+It is written only in `frontend/src/lib/app-name.ts` and `backend/app/core/config.py`; screens use `useAppConfig`, because an owner can change it.
+Internal names keep "lowtide" on purpose (`docs/DECISIONS.md`): never rename cookies, storage keys, caches, buckets or databases.
 
 ## Design
 - The Stitch design is the source of truth. Do not redesign, simplify or "improve" it.
@@ -30,7 +32,8 @@ Music streaming PWA. Read `PLAN.md` for scope and phases, `frontend/design/DESIG
   `routes.tsx` and `useCan` hide what a role may not do. Times there use `lib/dates.ts` (India time).
 - `features/downloads` keeps songs offline and `src/sw.ts` keeps the app itself. The service worker must never store API
   answers or storage files. Whatever is stored for a user must be deleted at logout; `npm run e2e:pwa` checks both.
-- `features/pwa`: installing and updates. An update never interrupts music. Icons: `npm run icons:app` from `public/icon.svg`.
+- `features/pwa`: installing and updates. An update never interrupts music. `npm run icons:app` makes the icons from `public/icon.svg`
+  and the iPhone startup images from the splash screen in `index.html`. Run it when the name or either file changes.
 - Icons come from `components/ui/icons.tsx`. Never edit it: add a line to `scripts/icons.mjs` and run `npm run icons`.
 - Shared components take props and never fetch.
 - The app starts empty. No demo or sample content outside `frontend/tests` and `backend/tests`; every screen has its own empty message.

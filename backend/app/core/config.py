@@ -20,6 +20,10 @@ type Optional[T] = Annotated[T | None, BeforeValidator(lambda value: value or No
 ENV_FILE = os.environ.get("ENV_FILE") or ".env"
 
 
+# Until an owner saves another name in Admin > Settings. The web app has a copy: lib/app-name.ts
+APP_NAME = "Mahesh Music"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
@@ -51,7 +55,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
-    smtp_from: str = "Lowtide <no-reply@localhost>"
+    smtp_from: str = f"{APP_NAME} <no-reply@localhost>"
 
     s3_endpoint_url: str
     s3_public_endpoint_url: str = ""

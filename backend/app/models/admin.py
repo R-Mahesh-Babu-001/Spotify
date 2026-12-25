@@ -7,6 +7,7 @@ from sqlalchemy import BigInteger, CheckConstraint, Date, DateTime, ForeignKey, 
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.config import APP_NAME
 from app.db.base import Base, CreatedMixin, IdMixin, TimestampMixin, text_enum
 
 
@@ -154,7 +155,7 @@ class AppConfig(Base):
     __tablename__ = "app_config"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
-    app_name: Mapped[str] = mapped_column(String(40), default="Lowtide")
+    app_name: Mapped[str] = mapped_column(String(40), default=APP_NAME)
     logo_key: Mapped[str | None] = mapped_column(String(200))
     # Null: UPLOAD_MAX_MB
     upload_max_mb: Mapped[int | None]

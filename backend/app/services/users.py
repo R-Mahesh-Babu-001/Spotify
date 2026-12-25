@@ -99,7 +99,7 @@ async def change_role(session: AsyncSession, actor: User, user_id: UUID, role: R
     if role is Role.owner and user.role is not role and user.status is UserStatus.blocked:
         raise ConflictError("This account is blocked. Unblock it first.")
     if role is not Role.owner and list(owners) == [user.id]:
-        raise LastOwnerError("Lowtide needs at least one owner. Choose another owner first.")
+        raise LastOwnerError("The app needs at least one owner. Choose another owner first.")
     if user.role is not role:
         _record(session, actor, "user.role_changed", user, **{"from": user.role, "to": role})
         user.role = role

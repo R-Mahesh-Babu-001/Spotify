@@ -47,7 +47,7 @@ export function AnalyticsPage() {
           parseAs: 'blob',
         }),
       );
-      saveFile(file, `lowtide-analytics-${period}.csv`);
+      saveFile(file, `analytics-${period}.csv`);
     },
     { success: 'Analytics CSV exported', refresh: ['none'] },
   );

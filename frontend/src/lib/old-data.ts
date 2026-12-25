@@ -5,7 +5,7 @@
 const VERSION = '2';
 const VERSION_KEY = 'lowtide-data';
 /** Choices about the device itself. They say nothing about songs or people. */
-const KEEP = [VERSION_KEY, 'lowtide-volume', 'lowtide-install-hidden', 'lowtide-download-limit'];
+const KEEP = [VERSION_KEY, 'lowtide-volume', 'lowtide-install-hidden', 'lowtide-download-limit', 'lowtide-app-name'];
 
 export async function clearOldData(): Promise<void> {
   let saved: string[];

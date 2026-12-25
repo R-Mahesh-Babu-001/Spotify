@@ -84,7 +84,7 @@ async def create_owner(settings: Settings) -> None:
         raise CommandError("The passwords are different. Nothing was created.")
     async with database(settings) as sessions:
         user = await make_owner(sessions, email, display_name, SecretStr(password))
-    print(f"{user.display_name} is now the owner of Lowtide.")
+    print(f"{user.display_name} is now the owner of the app.")
 
 
 async def check(settings: Settings) -> None:

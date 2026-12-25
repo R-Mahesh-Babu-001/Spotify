@@ -18,7 +18,7 @@ const sizes = {
   xl: 'size-16 text-headline-sm',
 };
 
-/** Stands for a person. Lowtide stores no photos of people. */
+/** Stands for a person. The app stores no photos of people. */
 export function Avatar({ name, size = 'md' }: { name: string; size?: keyof typeof sizes }) {
   return (
     <span

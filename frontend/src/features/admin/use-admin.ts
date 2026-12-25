@@ -1,5 +1,6 @@
 import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { showToast } from '@/components/ui/toast-store';
+import { appName } from '@/features/shell/app-config';
 import { api, ApiError, unwrap } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import { useCan } from './access';
@@ -7,7 +8,7 @@ import { useCan } from './access';
 export type Schemas = components['schemas'];
 
 export function problemText(error: unknown): string {
-  return error instanceof ApiError ? error.message : 'Couldn’t reach Lowtide. Check your connection.';
+  return error instanceof ApiError ? error.message : `Couldn’t reach ${appName()}. Check your connection.`;
 }
 
 type Options<R, V> = {

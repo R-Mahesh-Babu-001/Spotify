@@ -12,7 +12,8 @@ const RARE_FILES = 'lowtide-assets';
  * files from storage: only the routes below are handled, and everything else goes to the network.
  */
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+// Not the manifest: the server puts the saved name of the app into it.
+precacheAndRoute(self.__WB_MANIFEST.filter((file) => (typeof file === 'string' ? file : file.url) !== 'manifest.webmanifest'));
 
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/(api|health|ready|docs)(\/|$)/] }));
 

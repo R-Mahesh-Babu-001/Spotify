@@ -1,6 +1,6 @@
 /*
  * Compares each page with its saved Stitch design, both filled with the same seeded content, and
- * saves "design | Lowtide | difference" images in screenshots/. Also checks every page at other
+ * saves "design | Mahesh Music | difference" images in screenshots/. Also checks every page at other
  * widths for broken layouts and accessibility. Needs the API (seeded) and `npm run dev`, plus a
  * listener on that database (`python -m tests.demo --history-for EMAIL` in backend gives it recent songs):
  *
@@ -129,7 +129,7 @@ const listed = library.filter(({ kind }) => kind === 'playlist' || kind === 'lik
 /*
  * `fill` runs in the Stitch page and puts the seeded content into its own markup, without touching
  * its styles. `hide` lists what only one side has. The player and navigation are drawn a little
- * differently on every Stitch page; Lowtide has one version, from Home, so only Home compares them.
+ * differently on every Stitch page; Mahesh Music has one version, from Home, so only Home compares them.
  */
 const shell = {
   design: ['body > nav', 'nav', '.fixed'],
@@ -304,11 +304,11 @@ const admin = (path, design, { texts = {}, ...more } = {}) => ({
       const word = words[walker.currentNode.textContent.trim()];
       if (word !== undefined) walker.currentNode.textContent = word;
     }
-    for (const field of document.querySelectorAll('input')) if (field.value === 'Music') field.value = 'Lowtide';
+    for (const field of document.querySelectorAll('input')) if (field.value === 'Music') field.value = 'Mahesh Music';
   },
   ...more,
 });
-// These Stitch pages draw the upload button small. Lowtide has one bar, with the raised button.
+// These Stitch pages draw the upload button small. Mahesh Music has one bar, with the raised button.
 const plainBar = {
   hide: {
     design: ['body > nav', 'nav'],
@@ -355,7 +355,7 @@ if (owner) {
     'admin-notifications': admin('/notifications', 'notifications', {
       ...plainBar,
       leaveOut: { app: ['p:has-text("For now it arrives")'] },
-      texts: { SoundPulse: 'Lowtide' },
+      texts: { SoundPulse: 'Mahesh Music' },
       prepare: async (page) => {
         await page.getByRole('textbox', { name: 'Title' }).fill('New Release: Midnight Pulse');
         await page
@@ -489,7 +489,7 @@ async function openDesign({ design, data, fill }, width, height) {
   await page.evaluate(fill, data);
   await page.evaluate(async () => {
     for (const element of document.querySelectorAll('header span')) {
-      if (element.textContent.trim() === 'Music') element.textContent = 'Lowtide';
+      if (element.textContent.trim() === 'Music') element.textContent = 'Mahesh Music';
     }
     await document.fonts.ready;
     await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
@@ -581,7 +581,7 @@ async function makeComparison(design, mine, boxes, pictures, name) {
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.fillStyle = '#000000';
       context.font = '600 18px sans-serif';
-      ['Stitch design', 'Lowtide', 'Difference'].forEach((label, i) => {
+      ['Stitch design', 'Mahesh Music', 'Difference'].forEach((label, i) => {
         context.fillText(label, i * (width + gap) + 8, 26);
       });
       context.drawImage(a, 0, 40);

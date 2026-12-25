@@ -22,6 +22,7 @@ import {
 import { SongList } from '@/features/library/song-list';
 import { player } from '@/features/player/player-engine';
 import { useIsSourcePlaying, usePlayerStore } from '@/features/player/player-store';
+import { useAppConfig } from '@/features/shell/app-config';
 import { useGoBack } from '@/hooks/use-go-back';
 import { ApiError } from '@/lib/api/client';
 import { count, formatLength } from '@/lib/format';
@@ -295,6 +296,7 @@ function EditDialog({ collection, onClose }: DialogProps) {
 function DeleteDialog({ collection, onClose }: DialogProps) {
   const navigate = useNavigate();
   const remove = useDeletePlaylist(collection.id);
+  const { name } = useAppConfig();
   return (
     <Dialog
       open
@@ -302,7 +304,7 @@ function DeleteDialog({ collection, onClose }: DialogProps) {
         if (!open) onClose();
       }}
       title={`Delete ${collection.title}?`}
-      description="The playlist is deleted for good. Its songs stay on Lowtide."
+      description={`The playlist is deleted for good. Its songs stay on ${name}.`}
       actions={
         <>
           <Button variant="quiet" onClick={onClose}>

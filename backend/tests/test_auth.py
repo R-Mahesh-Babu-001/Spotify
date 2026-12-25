@@ -166,7 +166,7 @@ async def test_blocked_user_is_locked_out(live_app: FastAPI, http: AsyncClient) 
 async def test_password_reset(live_app: FastAPI, http: AsyncClient) -> None:
     sent: list[str] = []
 
-    async def remember(_address: str, token: str, _minutes: int) -> None:
+    async def remember(_app: str, _address: str, token: str, _minutes: int) -> None:
         sent.append(token)
 
     live_app.state.mailer.send_password_reset = remember
@@ -191,7 +191,7 @@ async def test_password_reset(live_app: FastAPI, http: AsyncClient) -> None:
 async def test_expired_reset_link_is_refused(live_app: FastAPI, http: AsyncClient) -> None:
     sent: list[str] = []
 
-    async def remember(_address: str, token: str, _minutes: int) -> None:
+    async def remember(_app: str, _address: str, token: str, _minutes: int) -> None:
         sent.append(token)
 
     live_app.state.mailer.send_password_reset = remember

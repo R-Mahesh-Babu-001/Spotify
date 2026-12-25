@@ -1,4 +1,4 @@
-# Lowtide
+# Mahesh Music
 
 A music streaming PWA: React frontend, FastAPI backend.
 Built in phases; see [PLAN.md](PLAN.md).

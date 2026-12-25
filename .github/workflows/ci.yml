@@ -73,8 +73,8 @@ jobs:
       - run: docker compose up -d --build --wait api
       - name: The image serves the web app and the API, and has FFmpeg
         run: |
-          curl -fsS http://localhost:8080/ | grep -q Lowtide
-          curl -fsS http://localhost:8080/search | grep -q Lowtide
+          curl -fsS http://localhost:8080/ | grep -q "Mahesh Music"
+          curl -fsS http://localhost:8080/search | grep -q "Mahesh Music"
           curl -fsS http://localhost:8080/manifest.webmanifest > /dev/null
           curl -fsS http://localhost:8080/ready
           curl -fsSI http://localhost:8080/ | grep -i content-security-policy

@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from app.api import ops
 from app.api.v1.router import router as v1_router
-from app.core.config import Settings, get_settings
+from app.core.config import APP_NAME, Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
@@ -54,7 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     show_docs = settings.environment != "production"
     app = FastAPI(
-        title="Lowtide API",
+        title=f"{APP_NAME} API",
         version="0.1.0",
         lifespan=lifespan,
         docs_url="/docs" if show_docs else None,

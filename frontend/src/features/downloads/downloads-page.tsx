@@ -9,6 +9,7 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { showToast } from '@/components/ui/toast-store';
 import { SongList } from '@/features/library/song-list';
+import { useAppConfig } from '@/features/shell/app-config';
 import { Page } from '@/features/shell/page';
 import { useSession } from '@/lib/api/session';
 import { count, formatBytes } from '@/lib/format';
@@ -59,6 +60,7 @@ function Space({ songs }: { songs: number }) {
   const used = useDownloads(usedBytes);
   const limit = useDownloads((state) => state.limitBytes);
   const [asking, setAsking] = useState(false);
+  const { name } = useAppConfig();
   return (
     <section aria-label="Storage" className="mb-6 flex flex-col gap-4 rounded-panel bg-surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -100,7 +102,7 @@ function Space({ songs }: { songs: number }) {
         open={asking}
         onOpenChange={setAsking}
         title="Remove all downloads?"
-        description={`This frees ${formatBytes(used)}. The songs stay on Lowtide, and you can download them again.`}
+        description={`This frees ${formatBytes(used)}. The songs stay on ${name}, and you can download them again.`}
         actions={
           <>
             <Button

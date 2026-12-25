@@ -4,6 +4,7 @@ import csv
 import io
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
@@ -14,6 +15,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import select, update
 
+from app.core.config import Settings
 from app.models import (
     Album,
     AppSession,
@@ -32,8 +34,10 @@ from app.models import (
     User,
 )
 from app.schemas.admin import Period
+from app.services.mail import Mailer
 from app.services.reports import ZONE, peak_hour, spans
 from app.services.users import device_name
+from app.web import serve_web
 from tests.conftest import PASSWORD, Headers, LoginAs
 
 pytestmark = pytest.mark.integration
@@ -320,7 +324,7 @@ async def test_blocking_deleting_and_messages(
 ) -> None:
     me, boss = await user_id(http, listener), await user_id(http, owner)
     url = f"{ADMIN}/users/{me}"
-    message = {"title": "Hello", "body": "Welcome to Lowtide"}
+    message = {"title": "Hello", "body": "Welcome to Mahesh Music"}
     assert (await http.post(f"{url}/message", json=message, headers=owner)).status_code == 204
     inbox = (await http.get(f"{API}/notifications", headers=listener)).json()
     assert [(item["title"], item["is_read"]) for item in inbox] == [("Hello", False)]
@@ -682,14 +686,14 @@ async def test_settings(
 ) -> None:
     url = f"{ADMIN}/settings"
     assert (await http.get(f"{API}/app-config")).json() == {
-        "app_name": "Lowtide",
+        "app_name": "Mahesh Music",
         "logo": None,
         "allow_signups": True,
         "maintenance_mode": False,
     }
     body = {"allow_signups": False, "upload_max_mb": 50, "logo_id": await picture()}
     saved = (await http.patch(url, json=body, headers=owner)).json()
-    assert (saved["upload_max_mb"], saved["app_name"]) == (50, "Lowtide")
+    assert (saved["upload_max_mb"], saved["app_name"]) == (50, "Mahesh Music")
     assert saved["logo"]
     new = {"email": "late@example.com", "password": PASSWORD, "display_name": "Late"}
     signup = await http.post(f"{API}/auth/signup", json=new)
@@ -751,3 +755,26 @@ async def test_a_blocked_owner_does_not_count(
     assert last.json()["code"] == "last_owner"
     assert (await http.patch(role, json={"role": "user"}, headers=owner)).is_success
     assert (await http.patch(status, json={"status": "active"}, headers=owner)).is_success
+
+
+async def test_the_saved_name_reaches_emails_and_the_install_name(
+    live_app: FastAPI, http: AsyncClient, owner: Headers, live_settings: Settings, tmp_path: Path
+) -> None:
+    file = tmp_path / "manifest.webmanifest"
+    file.write_text('{"name": "Old", "short_name": "Old", "display": "standalone"}')
+    (tmp_path / "index.html").write_text("page")
+    serve_web(live_app, tmp_path)
+    sent: list[EmailMessage] = []
+    live_settings.smtp_host = "smtp.example.com"
+    live_app.state.mailer = Mailer(live_settings)
+    live_app.state.mailer._send = sent.append
+
+    for name in ("Mahesh Music", "Raaga Room"):
+        saved = await http.patch(f"{ADMIN}/settings", json={"app_name": name}, headers=owner)
+        assert saved.status_code == 200
+        shown = await http.get("/manifest.webmanifest")
+        assert shown.json() == {"name": name, "short_name": name, "display": "standalone"}
+        assert shown.headers["Content-Type"].startswith("application/manifest+json")
+        await http.post(f"{API}/auth/password/forgot", json={"email": "owner@example.com"})
+        assert sent[-1]["Subject"] == f"Reset your {name} password"
+        assert sent[-1]["From"] == f"{name} <no-reply@localhost>"

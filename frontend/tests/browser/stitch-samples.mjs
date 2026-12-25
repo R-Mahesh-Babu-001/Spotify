@@ -1,6 +1,6 @@
 /*
  * What the admin screens show in Stitch, in the shape of the API. Only the visual check uses it, to
- * draw Lowtide with the same names and numbers as the design. The app itself never loads this file.
+ * draw Mahesh Music with the same names and numbers as the design. The app itself never loads this file.
  */
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -382,7 +382,7 @@ export function adminSamples(now) {
         entry('Alex M.', 'user.invited', 'Sora Takahashi', { role: 'viewer' }, 3 * HOUR),
       ]),
       'admin/settings': {
-        app_name: 'Lowtide',
+        app_name: 'Mahesh Music',
         logo: null,
         allow_signups: true,
         maintenance_mode: false,

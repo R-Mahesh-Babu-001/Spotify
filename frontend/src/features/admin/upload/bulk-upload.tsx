@@ -255,7 +255,7 @@ export function BulkUpload({ active, onAtRisk }: { active: boolean; onAtRisk: (a
           variant="quiet"
           pill
           onClick={() => {
-            saveFile(new Blob([csvTemplate], { type: 'text/csv' }), 'lowtide-songs.csv');
+            saveFile(new Blob([csvTemplate], { type: 'text/csv' }), 'songs-template.csv');
           }}
         >
           <Download className="size-5" />

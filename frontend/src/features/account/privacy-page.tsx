@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { IconButton } from '@/components/ui/icon-button';
 import { ArrowLeft } from '@/components/ui/icons';
+import { useAppConfig } from '@/features/shell/app-config';
 import { useGoBack } from '@/hooks/use-go-back';
 
 /** What the app really stores. Update it together with the tracker and the database tables. */
 export function PrivacyPage() {
   const goBack = useGoBack();
+  const { name } = useAppConfig();
   return (
     <main className="mx-auto max-w-2xl px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-12">
       <div className="mb-4 flex min-h-15 items-center gap-1">
@@ -14,7 +16,7 @@ export function PrivacyPage() {
       </div>
       <div className="space-y-8">
         <p className="text-muted">
-          Lowtide records how you use it, to show what you played, to suggest music and to understand how the app is
+          {name} records how you use it, to show what you played, to suggest music and to understand how the app is
           used. This page lists everything it records.
         </p>
         <Section title="What you listen to">

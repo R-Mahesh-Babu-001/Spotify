@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { useAppConfig } from '@/features/shell/app-config';
 import { ApiError } from '@/lib/api/client';
 import type { PlaylistDetails } from './playlists';
 
@@ -20,6 +21,7 @@ const EMPTY: PlaylistDetails = { title: '', description: '', is_public: false };
 /** Render it only while it is open, so that it always starts fresh. */
 export function PlaylistForm({ heading, initial = EMPTY, submitLabel, onSubmit, onClose }: PlaylistFormProps) {
   const formId = useId();
+  const { name } = useAppConfig();
   const [details, setDetails] = useState(initial);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -89,7 +91,7 @@ export function PlaylistForm({ heading, initial = EMPTY, submitLabel, onSubmit, 
         />
         <Switch
           label="Public"
-          hint="Everybody on Lowtide who has the link can listen."
+          hint={`Everybody on ${name} who has the link can listen.`}
           checked={details.is_public}
           onChange={(isPublic) => {
             setDetails({ ...details, is_public: isPublic });

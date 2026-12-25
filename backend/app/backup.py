@@ -53,7 +53,7 @@ def _run(program: str, *arguments: str, url: str | None = None) -> str:
 def back_up(url: str, folder: Path, *, pg_dump: str, pg_restore: str) -> Path:
     """Write a backup, and keep it only when it can be read again."""
     folder.mkdir(parents=True, exist_ok=True)
-    target = folder / f"lowtide-{datetime.now(UTC):%Y%m%d-%H%M%S}.dump"
+    target = folder / f"mahesh-music-{datetime.now(UTC):%Y%m%d-%H%M%S}.dump"
     unfinished = target.with_suffix(".unfinished")
     try:
         _run(

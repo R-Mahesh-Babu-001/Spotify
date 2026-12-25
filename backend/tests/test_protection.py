@@ -81,8 +81,9 @@ async def site(settings: Settings, tmp_path: Path) -> AsyncGenerator[AsyncClient
     web = tmp_path / "web"
     (web / "assets").mkdir(parents=True)
     (tmp_path / "secret.txt").write_text("secret")
-    (web / "index.html").write_text("<title>Lowtide</title>")
+    (web / "index.html").write_text("<title>Mahesh Music</title>")
     (web / "sw.js").write_text("// worker")
+    (web / "manifest.webmanifest").write_text('{"name": "Mahesh Music"}')
     (web / "assets" / "app-1.js").write_text("plain")
     (web / "assets" / "app-1.js.br").write_bytes(b"packed")
     settings.web_dir = str(web)
@@ -94,7 +95,7 @@ async def site(settings: Settings, tmp_path: Path) -> AsyncGenerator[AsyncClient
 async def test_web_app_and_api_share_one_address(site: AsyncClient) -> None:
     for page in ("/", "/library", "/admin/songs/1"):
         answer = await site.get(page)
-        assert "<title>Lowtide" in answer.text
+        assert "<title>Mahesh Music" in answer.text
         assert answer.headers["Cache-Control"] == "no-cache"
         assert "Content-Security-Policy" in answer.headers
     assert (await site.get("/health")).json() == {"status": "ok", "test_data": False}
@@ -116,6 +117,8 @@ async def test_files_are_cached_and_compressed(site: AsyncClient) -> None:
     )
     assert (again.status_code, again.content) == (304, b"")
     assert (await site.get("/sw.js")).headers["Cache-Control"] == "no-cache"
+    # Without a database, as here, the name from the build.
+    assert (await site.get("/manifest.webmanifest")).json() == {"name": "Mahesh Music"}
 
 
 @pytest.mark.parametrize("path", ["/../secret.txt", "/%2e%2e/secret.txt", "/..%5csecret.txt"])

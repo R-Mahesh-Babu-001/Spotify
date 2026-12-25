@@ -45,7 +45,7 @@ async def export(_: Viewer, reports: ReportsDep, period: Period = Period.week) -
         await reports.export(period),
         media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": f'attachment; filename="lowtide-{period}.csv"',
+            "Content-Disposition": f'attachment; filename="analytics-{period}.csv"',
             "Cache-Control": "no-store",
         },
     )

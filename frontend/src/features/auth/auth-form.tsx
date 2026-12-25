@@ -5,7 +5,7 @@ import type { z } from 'zod/mini';
 import { Button } from '@/components/ui/button';
 import { CircleAlert } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
-import { useAppConfig } from '@/features/shell/app-config';
+import { appName, useAppConfig } from '@/features/shell/app-config';
 import { BrandMark } from '@/features/shell/brand';
 import { ApiError } from '@/lib/api/client';
 
@@ -62,7 +62,7 @@ export function AuthForm<T extends FieldValues>({ schema, defaults, fields, subm
         const name = fields.find((item) => field === `body.${item.name}`)?.name;
         if (name) setError(name, { message });
       }
-      const message = known?.message ?? 'Couldn’t reach Lowtide. Check your connection.';
+      const message = known?.message ?? `Couldn’t reach ${appName()}. Check your connection.`;
       if (!known?.fields.length) setError('root', { message });
     }
   });

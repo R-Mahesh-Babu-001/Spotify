@@ -4,17 +4,22 @@ Browsers then treat the login cookie as first-party, which Safari on iPhone requ
 """
 
 import hashlib
+import json
 import mimetypes
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import structlog
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, Response
 
 from app.core.errors import NotFoundError
+from app.services.app_config import get_config
 
 INDEX = "index.html"
+MANIFEST = "manifest.webmanifest"
 _ENCODINGS = {"br": ".br", "gzip": ".gz"}  # Best first. Made by the build.
+log = structlog.stdlib.get_logger("app.web")
 _NOT_PAGES = ("api/", "assets/", "docs", "openapi.json")
 
 
@@ -53,6 +58,19 @@ def find_files(folder: Path) -> dict[str, WebFile]:
     return found
 
 
+async def _manifest(app: FastAPI, file: WebFile) -> Response:
+    """Phones install the app under the name that the owner saved."""
+    content = json.loads(file.path.read_text(encoding="utf-8"))
+    try:
+        async with app.state.sessions() as session:
+            content["name"] = content["short_name"] = (await get_config(session)).app_name
+    except Exception:
+        log.warning("manifest_without_saved_name")
+    return Response(
+        json.dumps(content), media_type=file.media_type, headers={"Cache-Control": file.cache}
+    )
+
+
 def serve_web(app: FastAPI, folder: Path) -> None:
     # Windows takes these from the registry, where they can be wrong.
     mimetypes.add_type("text/javascript", ".js")
@@ -72,6 +90,8 @@ def serve_web(app: FastAPI, folder: Path) -> None:
             if path.startswith(_NOT_PAGES) or "." in path.rsplit("/", 1)[-1]:
                 raise NotFoundError("This page does not exist.")
             file = files[INDEX]
+        if path == MANIFEST:
+            return await _manifest(app, file)
         accepted = request.headers.get("accept-encoding", "")
         encoding = next((name for name in file.compressed if name in accepted), None)
         tag = f'"{file.tag}-{encoding or "plain"}"'

@@ -1,6 +1,6 @@
-# Deploy Lowtide
+# Deploy Mahesh Music
 
-Nothing is deployed yet. These steps put Lowtide on the internet for the first time, then explain updates, backups and
+Nothing is deployed yet. These steps put Mahesh Music on the internet for the first time, then explain updates, backups and
 going back. They were written from the services' documentation and **have not been tried on real accounts**.
 
 | Part | Where | Why |
@@ -36,7 +36,7 @@ The bucket `lowtide-production` and its key exist: see [docs/SETUP.md](docs/SETU
 
 ## 4. Email
 Create an SMTP account for your domain, and add the DNS records that the service asks for (SPF and DKIM), or messages land in spam.
-Lowtide refuses to start in production without `SMTP_HOST`.
+The app refuses to start in production without `SMTP_HOST`.
 
 ## 5. Render
 1. Select **New > Blueprint** and connect the repository. Render reads `render.yaml`.
@@ -95,7 +95,7 @@ Neon can go back in time by itself, within the limit of your plan. Also keep you
 2. In a terminal in `backend`, set the production address only for this window, and make the backup:
 
        $env:DATABASE_DIRECT_URL = Read-Host "Production address, pooling off"
-       uv run python -m app.cli backup --to D:\lowtide-backups
+       uv run python -m app.cli backup --to D:\mahesh-music-backups
        Remove-Item Env:DATABASE_DIRECT_URL
 
 Do it every week, and before each update with a migration. The file holds names, email addresses and listening history:
@@ -110,7 +110,7 @@ Practise this once, before you need it.
 2. Run:
 
        $env:RESTORE_DATABASE_URL = Read-Host "Address of the EMPTY database, pooling off"
-       uv run python -m app.cli restore D:\lowtide-backups\FILE.dump
+       uv run python -m app.cli restore D:\mahesh-music-backups\FILE.dump
        Remove-Item Env:RESTORE_DATABASE_URL
 
 3. Put the addresses of the new database into `DATABASE_URL` and `DATABASE_DIRECT_URL` in Render, and save.

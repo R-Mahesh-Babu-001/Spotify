@@ -157,3 +157,15 @@ Choices made where the brief was open, or where it had to change. Newest phase l
 - **Storage limit** is 3.5 GB for production and 1 GB for test, because the free plan is said to include 5 GB together.
 - **Production runs on this PC with `ENVIRONMENT=development`** until it is deployed: the strict mode asks for HTTPS and
   an email server. Password resets are then written to the API's log.
+
+## Name, clean-up and splash screen (2026-12-25)
+- **The app is called Mahesh Music**, as the owner decided. Earlier entries keep the old name, Lowtide.
+- **"lowtide" stays in internal names:** the login cookie, the audience of tokens, storage keys, the downloads database, caches,
+  buckets, databases, packages, containers and temporary folders. Another name would log people out or lose their downloads.
+- **The saved name wins.** Pages, the browser tab, emails and the install manifest use Admin > Settings. The name is kept on the
+  device only when it differs from the standard one. Fixed in the build: the splash screen until the app has started, and
+  the startup images of iPhones. An app that is already installed keeps its name until the phone updates it.
+- **The splash screen is part of `index.html`**, with its own styles, so that nothing has to load first. It stays 1.2 seconds, and
+  at most 4 while the first page loads. Loading a page again skips the wait.
+- **Unused, but kept:** `GET /me` and `GET /songs` (tests use them), playlist sections on Home, five fields of answers and the
+  command `cors`.

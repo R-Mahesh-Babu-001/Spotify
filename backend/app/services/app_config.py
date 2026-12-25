@@ -2,6 +2,7 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import APP_NAME
 from app.models import AppConfig, User
 from app.schemas.admin import AppSettingsUpdate
 from app.services import audit
@@ -14,7 +15,7 @@ async def get_config(session: AsyncSession) -> AppConfig:
     """The saved row, or the defaults while nobody has changed anything."""
     found = await session.get(AppConfig, _ROW)
     return found or AppConfig(
-        id=_ROW, app_name="Lowtide", allow_signups=True, maintenance_mode=False
+        id=_ROW, app_name=APP_NAME, allow_signups=True, maintenance_mode=False
     )
 
 
