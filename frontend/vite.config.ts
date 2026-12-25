@@ -1,10 +1,11 @@
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { loadEnv } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
-import { manifest } from './manifest.ts';
+import { manifest, startupImages } from './manifest.ts';
+import { APP_NAME, CREDIT } from './src/lib/app-name.ts';
 
 /** Puts code that only the admin area needs into its own folder. */
 function chunkFileNames({ facadeModuleId, moduleIds }: { facadeModuleId: string | null; moduleIds: string[] }) {
@@ -13,6 +14,40 @@ function chunkFileNames({ facadeModuleId, moduleIds }: { facadeModuleId: string 
   return `assets/${admin ? 'admin/' : ''}[name]-[hash].js`;
 }
 
+const startupLinks = startupImages
+  .map(
+    ({ width, height, ratio, file }) =>
+      `<link rel="apple-touch-startup-image" href="${file}" media="(device-width: ${String(width)}px) and (device-height: ${String(height)}px) and (-webkit-device-pixel-ratio: ${String(ratio)}) and (orientation: portrait)" />`,
+  )
+  .join('\n    ');
+
+/** Fills in index.html, and moves the stylesheets below the splash screen, which must not wait for them. */
+const indexPage: Plugin[] = [
+  {
+    name: 'index-page',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html
+          .replaceAll('%APP_NAME%', APP_NAME)
+          .replaceAll('%CREDIT%', CREDIT)
+          .replace(/<!-- startup images.*?-->/, startupLinks),
+    },
+  },
+  {
+    name: 'index-page-styles',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => {
+        const links = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
+        const rest = links.reduce((page, link) => page.replace(link, ''), html);
+        return rest.replace(/<!-- stylesheets.*?-->/, links.join('\n    ')).replace(/\s*<!--[\s\S]*?-->/g, '');
+      },
+    },
+  },
+];
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'API_');
   const target = env.API_PROXY_TARGET ?? 'http://localhost:8000';
@@ -20,6 +55,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      indexPage,
       react(),
       tailwindcss(),
       VitePWA({

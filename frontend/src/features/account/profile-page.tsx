@@ -30,6 +30,7 @@ import { clearRecentSearches } from '@/features/search/recent-searches';
 import { Page } from '@/features/shell/page';
 import { tellTeam } from '@/features/shell/tell-team';
 import { api, ApiError, unwrap } from '@/lib/api/client';
+import { CREDIT } from '@/lib/app-name';
 import { tracker } from '@/features/tracking';
 import { endSession, type User, useSession } from '@/lib/api/session';
 
@@ -145,6 +146,7 @@ export function ProfilePage() {
       <Button variant="secondary" icon={LogOut} loading={leaving} onClick={() => void logOut()}>
         Log out
       </Button>
+      <p className="mt-8 text-center text-body-sm text-neutral">{CREDIT}</p>
       {editing && (
         <EditName
           user={user}

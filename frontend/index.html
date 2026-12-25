@@ -3,17 +3,124 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Lowtide, a place to listen to music." />
+    <meta name="description" content="%APP_NAME%, a place to listen to music." />
     <meta name="theme-color" content="#0a0a0a" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Lowtide" />
+    <meta name="apple-mobile-web-app-title" content="%APP_NAME%" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Lowtide</title>
+    <!-- startup images: vite.config.ts -->
+    <title>%APP_NAME%</title>
+    <!--
+      The splash screen. It is drawn from this file alone, before any script or stylesheet has arrived, so the
+      values of the theme (styles/index.css) are repeated here. src/features/shell/splash.ts takes it away.
+      npm run icons:app draws the startup images of iPhones from the same lines.
+    -->
+    <style>
+      @font-face {
+        font-family: 'Splash Sans';
+        src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      html {
+        background: #0a0a0a;
+        color-scheme: dark;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 24px;
+        background: #0a0a0a;
+        font-family: 'Splash Sans', system-ui, sans-serif;
+        text-align: center;
+        transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      #splash.leaving {
+        opacity: 0;
+      }
+      #splash-brand {
+        display: grid;
+        justify-items: center;
+        gap: 20px;
+        animation: splash-in 600ms cubic-bezier(0.2, 0, 0, 1) both;
+      }
+      #splash svg {
+        width: 88px;
+        height: 99px;
+        color: #ff6b00;
+      }
+      #splash-name {
+        margin: 0;
+        color: #e5e2e1;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 36px;
+        letter-spacing: -0.02em;
+      }
+      #splash-credit {
+        position: absolute;
+        right: 0;
+        bottom: calc(24px + var(--splash-safe-area, env(safe-area-inset-bottom)));
+        left: 0;
+        margin: 0;
+        color: #a3a3a3;
+        font-size: 13px;
+        line-height: 18px;
+        animation: splash-fade 600ms 150ms cubic-bezier(0.2, 0, 0, 1) both;
+      }
+      @keyframes splash-in {
+        from {
+          opacity: 0;
+          transform: scale(0.94);
+        }
+      }
+      @keyframes splash-fade {
+        from {
+          opacity: 0;
+        }
+      }
+      /* An installed iPhone app comes from a startup image that looks the same: starting again would blink. */
+      @supports (-webkit-touch-callout: none) {
+        @media (display-mode: standalone) {
+          #splash-brand,
+          #splash-credit {
+            animation: none;
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash,
+        #splash-brand,
+        #splash-credit {
+          animation: none;
+          transition: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div id="splash-brand">
+        <svg viewBox="8 7 48 54" fill="currentColor">
+          <path d="M12 31a20 20 0 0 1 40 0H38.5a6.5 6.5 0 0 0-13 0Z" />
+          <rect x="12" y="36" width="40" height="5" rx="2.5" />
+          <rect x="18.5" y="44" width="27" height="5" rx="2.5" />
+          <rect x="26" y="52" width="12" height="5" rx="2.5" />
+        </svg>
+        <p id="splash-name">%APP_NAME%</p>
+      </div>
+      <p id="splash-credit">%CREDIT%</p>
+    </div>
+    <!-- stylesheets: vite.config.ts -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

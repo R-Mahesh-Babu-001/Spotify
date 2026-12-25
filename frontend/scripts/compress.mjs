@@ -6,13 +6,14 @@ import { brotliCompress, constants, gzip } from 'node:zlib';
 
 const brotli = promisify(brotliCompress);
 const zip = promisify(gzip);
-const files = (await readdir('dist', { recursive: true })).filter((name) =>
+const folder = process.argv[2] ?? 'dist';
+const files = (await readdir(folder, { recursive: true })).filter((name) =>
   /\.(js|css|html|svg|json|webmanifest)$/.test(name),
 );
 let before = 0;
 let after = 0;
 for (const name of files) {
-  const file = path.join('dist', name);
+  const file = path.join(folder, name);
   const content = await readFile(file);
   if (content.length < 1000) continue;
   const small = await brotli(content, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } });

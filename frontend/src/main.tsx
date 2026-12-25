@@ -7,6 +7,7 @@ import { connectPlayer } from '@/features/player/connect';
 import { watchInstall } from '@/features/pwa/install';
 import { startServiceWorker } from '@/features/pwa/update';
 import { AppTitle } from '@/features/shell/app-config';
+import { endSplash } from '@/features/shell/splash';
 import { clearOldData } from '@/lib/old-data';
 import { onUserChange, refreshSession } from '@/lib/api/session';
 import { createQueryClient } from '@/lib/query-client';
@@ -34,4 +35,5 @@ createRoot(root).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+endSplash(router);
 void startServiceWorker();
