@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query, Response
 from sqlalchemy import select
 
 from app.api.deps import AppSettings, CurrentUser, Cursor, Db, PageSize, Present, Storage
-from app.core.errors import ForbiddenError
+from app.core.errors import ForbiddenError, NotFoundError
 from app.core.pagination import Page
 from app.models import Genre, Role
 from app.schemas.songs import (
@@ -62,7 +62,7 @@ async def create_stream(
     team = user.role.includes(Role.viewer)
     song = await service.get_song(session, song_id, include_hidden=team)
     if song.audio_key is None:
-        raise service.NotFoundError("This song is not ready to play yet.")
+        raise NotFoundError("This song is not ready to play yet.")
     high = quality == "high" and song.audio_high_key is not None
     seconds = settings.stream_url_seconds
     key = song.audio_high_key if high and song.audio_high_key else song.audio_key
@@ -84,7 +84,7 @@ async def create_download(
         raise ForbiddenError("This song cannot be downloaded.")
     stored = await storage.head(song.audio_key) if song.audio_key else None
     if song.audio_key is None or stored is None:
-        raise service.NotFoundError("This song is not ready to play yet.")
+        raise NotFoundError("This song is not ready to play yet.")
     seconds = settings.stream_url_seconds
     return DownloadOut(
         url=await storage.signed_get(song.audio_key, seconds),

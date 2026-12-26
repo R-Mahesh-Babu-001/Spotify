@@ -10,7 +10,8 @@ services:
     region: singapore # Closest to India. Can't be changed later.
     plan: 0.5c-512mb
     healthCheckPath: /health
-    preDeployCommand: alembic upgrade head
+    # Updates the tables, then lets only APP_URL use the storage bucket.
+    preDeployCommand: /bin/sh -c "alembic upgrade head && python -m app.storage.prepare"
     autoDeployTrigger: checksPass # Only when every check on GitHub passed.
     maxShutdownDelaySeconds: 120 # Lets a song that is being converted finish.
     envVars:

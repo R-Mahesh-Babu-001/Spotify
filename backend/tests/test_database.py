@@ -1,3 +1,4 @@
+import asyncio
 import ssl
 from pathlib import Path
 from typing import Any
@@ -43,7 +44,7 @@ async def test_connecting_is_retried_while_neon_wakes_up(monkeypatch: pytest.Mon
         return None
 
     monkeypatch.setattr(asyncpg, "connect", connect)
-    monkeypatch.setattr(db.asyncio, "sleep", no_wait)
+    monkeypatch.setattr(asyncio, "sleep", no_wait)
     assert await db.connect_with_retry() == "connected"  # type: ignore[comparison-overlap]
 
     attempts = -10

@@ -39,7 +39,7 @@ plugins = ["pydantic.mypy"]
 packages = ["app", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["aioboto3.*", "botocore.*"]
+module = ["aioboto3.*", "asyncpg.*", "boto3.*", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

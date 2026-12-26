@@ -26,7 +26,11 @@ jobs:
         run: docker build --target dev -f backend/Dockerfile -t lowtide-dev .
       - run: docker run --rm lowtide-dev ruff check .
       - run: docker run --rm lowtide-dev ruff format --check .
-      - run: docker run --rm lowtide-dev mypy
+      - name: Types
+        shell: bash # Stops with mypy's own result, not that of sed.
+        run: |
+          docker run --rm lowtide-dev mypy |
+            sed -E 's#^([^:]+):([0-9]+): error: (.*)#::error file=backend/\1,line=\2::\3#'
       - name: Tests
         run: docker run --rm --network host -e TEST_DATABASE_URL lowtide-dev pytest
         env:
