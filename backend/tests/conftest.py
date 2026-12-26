@@ -144,6 +144,7 @@ def bucket(live_settings: Settings) -> Generator[Any]:
     found.create()
     yield found
     found.objects.delete()
+    found.Cors().delete()
 
 
 @pytest.fixture
