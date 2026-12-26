@@ -25,7 +25,7 @@ def test_passwords_are_not_arguments() -> None:
 async def test_backup_and_restore(
     live_app: FastAPI, http: AsyncClient, login_as: LoginAs, database_url: str, tmp_path: Path
 ) -> None:
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])  # type: ignore[call-arg]
+    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
     if not shutil.which(own.pg_dump_path):
         pytest.skip("pg_dump is not installed")
     headers = await login_as(Role.user)

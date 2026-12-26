@@ -31,7 +31,7 @@ PASSWORD = "correct horse battery"
 def settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
     for name in Settings.model_fields:
         monkeypatch.delenv(name.upper(), raising=False)
-    return Settings(_env_file=ENV_EXAMPLE, environment="test")  # type: ignore[call-arg]
+    return Settings(_env_file=ENV_EXAMPLE, environment="test")
 
 
 @pytest.fixture
@@ -73,7 +73,7 @@ async def _claim_database(url: str) -> None:
 
 @pytest.fixture(scope="session")
 def database_url() -> str:
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])  # type: ignore[call-arg]
+    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
     if own.test_database_url is None:
         pytest.fail("Set TEST_DATABASE_URL in backend/.env.", pytrace=False)
     url = own.test_database_url.get_secret_value()
@@ -103,8 +103,8 @@ def storage_url() -> Generator[str]:
 
 @pytest.fixture
 def live_settings(database_url: str, storage_url: str) -> Settings:
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])  # type: ignore[call-arg]
-    return Settings(  # type: ignore[call-arg]
+    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
+    return Settings(
         _env_file=ENV_EXAMPLE,
         environment="test",
         database_url=database_url,
@@ -179,7 +179,7 @@ def login_as(live_app: FastAPI, http: AsyncClient) -> LoginAs:
 @pytest.fixture(scope="session")
 def samples(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     """Small media files made by FFmpeg."""
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])  # type: ignore[call-arg]
+    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
     folder = tmp_path_factory.mktemp("media")
 
     def make(name: str, *arguments: str) -> Path:

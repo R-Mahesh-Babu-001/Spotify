@@ -126,4 +126,4 @@ def get_settings() -> Settings:
         # Without this, a typing mistake would silently use other settings.
         msg = f"ENV_FILE is {ENV_FILE}, and that file does not exist here."
         raise FileNotFoundError(msg)
-    return Settings()  # type: ignore[call-arg]  # values come from the environment
+    return Settings()  # values come from the environment

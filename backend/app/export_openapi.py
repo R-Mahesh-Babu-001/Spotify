@@ -11,7 +11,7 @@ OUTPUT = Path(__file__).resolve().parent.parent / "openapi.json"
 
 def build_schema() -> str:
     env_file = Path(__file__).resolve().parent.parent / "settings.example"
-    app = create_app(Settings(_env_file=env_file))  # type: ignore[call-arg]
+    app = create_app(Settings(_env_file=env_file))
     return json.dumps(app.openapi(), indent=2) + "\n"
 
 

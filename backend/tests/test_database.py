@@ -45,7 +45,7 @@ async def test_connecting_is_retried_while_neon_wakes_up(monkeypatch: pytest.Mon
 
     monkeypatch.setattr(asyncpg, "connect", connect)
     monkeypatch.setattr(asyncio, "sleep", no_wait)
-    assert await db.connect_with_retry() == "connected"  # type: ignore[comparison-overlap]
+    assert await db.connect_with_retry() == "connected"
 
     attempts = -10
     with pytest.raises(asyncpg.CannotConnectNowError):
