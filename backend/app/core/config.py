@@ -89,6 +89,20 @@ class Settings(BaseSettings):
     def upload_max_bytes(self) -> int:
         return self.upload_max_mb * 1_000_000
 
+    @model_validator(mode="before")
+    @classmethod
+    def clean_pasted_values(cls, values: dict[str, object]) -> dict[str, object]:
+        """People paste these into a dashboard: with a space, in quotes, or name and all."""
+
+        def clean(name: str, value: object) -> object:
+            if not isinstance(value, str):
+                return value
+            value = value.strip().removeprefix(f"{name.upper()}=").strip()
+            quoted = len(value) > 1 and value[0] == value[-1] and value[0] in "\"'"
+            return value[1:-1].strip() if quoted else value
+
+        return {name: clean(name, value) for name, value in values.items()}
+
     @model_validator(mode="after")
     def reject_pooled_migrations(self) -> Self:
         if POOLER_MARKER in self.database_direct_url.get_secret_value():

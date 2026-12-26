@@ -52,7 +52,7 @@ function putFile(
       finish(request.status < 300 ? undefined : new UploadError('The storage refused the file. Try again.'));
     };
     request.onerror = () => {
-      finish(new UploadError('The connection was lost while sending the file.'));
+      finish(new UploadError('The file could not reach the music storage. Check your connection, then try again.'));
     };
     request.onabort = () => {
       finish(new DOMException('Cancelled', 'AbortError'));

@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Any, Self
 
 import aioboto3
+import structlog
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from app.core.config import Settings
 
@@ -18,8 +19,19 @@ _IMAGE_URL_REUSE_SECONDS = 3600
 _MAX_CACHED_URLS = 5000
 
 
+log = structlog.stdlib.get_logger("app.storage")
+
+
 class ObjectTooLargeError(Exception):
     pass
+
+
+class StorageRefusedError(Exception):
+    """Storage cannot be used at all, nearly always because of wrong keys."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 @dataclass(frozen=True)
@@ -75,6 +87,20 @@ class ObjectStorage:
     async def ping(self) -> None:
         # Works with a token limited to objects; reading bucket settings would not.
         await self._s3.list_objects_v2(Bucket=self._bucket, MaxKeys=1)
+
+    async def open_for_uploads(self, origins: list[str]) -> None:
+        """Browsers report wrong keys and missing CORS rules as a lost connection, so look first."""
+        try:
+            await self.ping()
+        except ClientError as error:
+            raise StorageRefusedError(error.response["Error"].get("Code", "unknown")) from error
+        except BotoCoreError as error:
+            raise StorageRefusedError(type(error).__name__) from error
+        try:
+            await self.allow_origins(origins)
+        except ClientError as error:
+            # Some keys may only read and write files. Then the rules are set by hand.
+            log.warning("storage_rules_not_set", reason=error.response["Error"].get("Code"))
 
     async def signed_get(self, key: str, seconds: int) -> str:
         url: str = await self._signer.generate_presigned_url(

@@ -57,6 +57,14 @@ def test_email_is_optional_in_production(settings: Settings) -> None:
     assert not Settings.model_validate(values | {"smtp_host": ""}).sends_email
 
 
+@pytest.mark.parametrize(
+    "pasted", ["{} ", "\n{}", '"{}"', "S3_SECRET_KEY={}", 'S3_SECRET_KEY="{}" ']
+)
+def test_pasted_values_are_cleaned(settings: Settings, pasted: str) -> None:
+    values = settings.model_dump() | {"s3_secret_key": pasted.format("a/b+c=")}
+    assert Settings.model_validate(values).s3_secret_key.get_secret_value() == "a/b+c="
+
+
 def test_render_tells_the_app_its_address(
     settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
+from botocore.exceptions import ClientError
 from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import delete, select, update
@@ -225,6 +226,23 @@ async def test_uploads_stop_at_the_limits(
     assert (report["warning"], report["full"]) == (True, False)
     full = await http.post(ADMIN, json=body | {"size_bytes": size}, headers=editor)
     assert (full.status_code, full.json()["code"]) == (507, "storage_full")
+
+
+async def test_wrong_storage_keys_are_named_before_anything_is_sent(
+    http: AsyncClient, live_app: FastAPI, editor: Headers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def refuse() -> None:
+        raise ClientError({"Error": {"Code": "SignatureDoesNotMatch"}}, "ListObjectsV2")
+
+    monkeypatch.setattr(live_app.state.storage, "ping", refuse)
+    body = {
+        "file_name": "a.mp3", "content_type": "audio/mpeg", "size_bytes": 1, "title": "A",
+        "artist": "B",
+    }  # fmt: skip
+    answer = await http.post(ADMIN, json=body, headers=editor)
+    assert (answer.status_code, answer.json()["code"]) == (503, "storage_not_ready")
+    assert "SignatureDoesNotMatch" in answer.json()["detail"]
+    assert (await http.get(ADMIN, headers=editor)).json()["items"] == []
 
 
 async def test_deleting_removes_the_files_even_if_storage_was_down(

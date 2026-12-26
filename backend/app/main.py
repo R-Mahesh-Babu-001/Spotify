@@ -19,7 +19,7 @@ from app.db.session import create_engine, create_sessions
 from app.services.mail import Mailer
 from app.services.processing import SongProcessor
 from app.services.readiness import ReadinessService
-from app.storage.client import ObjectStorage
+from app.storage.client import ObjectStorage, StorageRefusedError
 from app.web import serve_web
 
 log = structlog.stdlib.get_logger("app.main")
@@ -28,9 +28,9 @@ log = structlog.stdlib.get_logger("app.main")
 async def _allow_own_addresses(storage: ObjectStorage, settings: Settings) -> None:
     """Without this, browsers may not upload to storage. The rest of the app works anyway."""
     try:
-        await storage.allow_origins([settings.app_url, *settings.cors_origins])
-    except Exception as error:
-        log.warning("storage_rules_not_set", error=type(error).__name__)
+        await storage.open_for_uploads([settings.app_url, *settings.cors_origins])
+    except StorageRefusedError as error:
+        log.error("storage_refused", reason=error.reason, check="S3_ACCESS_KEY and S3_SECRET_KEY")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

@@ -1,5 +1,6 @@
 """Starting and finishing uploads. The files go from the browser straight to storage."""
 
+from http import HTTPStatus
 from uuid import UUID, uuid7
 
 from sqlalchemy import func, select
@@ -22,7 +23,7 @@ from app.services.songs import (
     upload_keys,
 )
 from app.storage import keys
-from app.storage.client import ObjectStorage
+from app.storage.client import ObjectStorage, StorageRefusedError
 
 WARNING_SHARE = 0.8
 
@@ -33,6 +34,11 @@ class FileTooLargeError(AppError):
 
 class UploadIncompleteError(ConflictError):
     code = "upload_incomplete"
+
+
+class StorageNotReadyError(AppError):
+    status = HTTPStatus.SERVICE_UNAVAILABLE
+    code = "storage_not_ready"
 
 
 class NotRetryableError(ConflictError):
@@ -77,6 +83,7 @@ class UploadService:
         artwork = upload.artwork
         size = upload.size_bytes + (artwork.size_bytes if artwork else 0)
         await self._check_size(upload.size_bytes, size)
+        await self._check_storage()
 
         genre = await find_genre(self._session, upload.genre) if upload.genre else None
         artist = await find_or_create_artist(self._session, upload.artist)
@@ -132,6 +139,17 @@ class UploadService:
         await self._session.commit()
         return await get_song(self._session, song_id, include_hidden=True), audio, cover
 
+    async def _check_storage(self) -> None:
+        try:
+            await self._storage.open_for_uploads(
+                [self._settings.app_url, *self._settings.cors_origins]
+            )
+        except StorageRefusedError as error:
+            raise StorageNotReadyError(
+                f"The music storage refuses this server ({error.reason}). "
+                "Check S3_ACCESS_KEY and S3_SECRET_KEY in the settings of the server."
+            ) from error
+
     async def _check_size(self, audio_bytes: int, all_bytes: int) -> None:
         limit = await upload_limit_mb(self._session, self._settings)
         if audio_bytes > limit * 1_000_000:
@@ -145,6 +163,7 @@ class UploadService:
     ) -> tuple[Song, SignedUpload]:
         """The old version plays until the new one is ready, and stays if it fails."""
         await self._check_size(upload.size_bytes, upload.size_bytes)
+        await self._check_storage()
         song = await get_song(self._session, song_id, include_hidden=True)
         await self._session.refresh(song, with_for_update={"of": Song})
         if song.processing_status in {ProcessingStatus.queued, ProcessingStatus.processing}:
