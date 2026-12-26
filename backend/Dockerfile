@@ -2,7 +2,7 @@
 # Build it from the project folder:   docker build -f backend/Dockerfile -t lowtide .
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
-FROM node:24-trixie-slim AS web
+FROM node:26-trixie-slim AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
