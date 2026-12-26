@@ -119,16 +119,23 @@ async def check(settings: Settings) -> None:
         async with ObjectStorage(settings) as storage, httpx.AsyncClient(timeout=20) as http:
             put_url = await storage.signed_put(key, "audio/mpeg", len(body), 300)
             headers = {"Content-Type": "audio/mpeg", "Origin": settings.app_url}
-            preflight = await http.options(
-                put_url,
-                headers={
-                    "Origin": settings.app_url,
-                    "Access-Control-Request-Method": "PUT",
-                    "Access-Control-Request-Headers": "content-type",
-                },
-            )
-            allowed = preflight.headers.get("access-control-allow-origin")
-            report("CORS", None if allowed else f"{settings.app_url} may not upload")
+
+            async def may_upload(origin: str) -> bool:
+                preflight = await http.options(
+                    put_url,
+                    headers={
+                        "Origin": origin,
+                        "Access-Control-Request-Method": "PUT",
+                        "Access-Control-Request-Headers": "content-type",
+                    },
+                )
+                return preflight.headers.get("access-control-allow-origin") in (origin, "*")
+
+            for origin in (settings.app_url, *settings.cors_origins):
+                allowed = await may_upload(origin)
+                report(f"CORS allows {origin}", None if allowed else "it may not upload")
+            strangers = await may_upload("https://not-allowed.example")
+            report("CORS refuses other websites", "any website may upload" if strangers else None)
             sent = await http.put(put_url, content=body, headers=headers)
             report("Signed upload", None if sent.is_success else f"HTTP {sent.status_code}")
             too_big = await http.put(put_url, content=body * 2, headers=headers)

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Mahesh Music API",
+    "title": "Music API",
     "version": "0.1.0"
   },
   "paths": {
@@ -7454,6 +7454,12 @@
             "format": "password",
             "title": "Password",
             "writeOnly": true
+          },
+          "admin": {
+            "type": "boolean",
+            "title": "Admin",
+            "description": "Refuse accounts that may not open the admin",
+            "default": false
           }
         },
         "type": "object",

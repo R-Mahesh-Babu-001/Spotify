@@ -1,7 +1,7 @@
 [project]
 name = "lowtide-api"
 version = "0.1.0"
-description = "Mahesh Music streaming API"
+description = "Music streaming API"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "aioboto3>=15.5.0",

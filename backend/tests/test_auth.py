@@ -76,6 +76,22 @@ async def test_login_does_not_say_what_was_wrong(http: AsyncClient) -> None:
     assert wrong.json()["detail"] == unknown.json()["detail"]
 
 
+async def test_admin_login_is_only_for_admins(live_app: FastAPI, http: AsyncClient) -> None:
+    await http.post(f"{AUTH}/signup", json=ANA)
+    http.cookies.clear()
+    body = {"email": ANA["email"], "password": PASSWORD, "admin": True}
+    refused = await http.post(f"{AUTH}/login", json=body)
+    assert (refused.status_code, refused.json()["code"]) == (403, "not_admin")
+    assert "set-cookie" not in refused.headers
+    wrong = await http.post(f"{AUTH}/login", json=body | {"password": "x"})
+    assert wrong.json()["code"] == "invalid_credentials"
+
+    async with live_app.state.sessions.begin() as session:
+        await session.execute(update(User).values(role=Role.viewer))
+    allowed = await http.post(f"{AUTH}/login", json=body)
+    assert (allowed.status_code, allowed.json()["user"]["role"]) == (200, "viewer")
+
+
 @pytest.mark.parametrize("token", ["", "abc", "a.b.c"])
 async def test_invalid_access_tokens_are_refused(http: AsyncClient, token: str) -> None:
     response = await http.get("/api/v1/me", headers={"Authorization": f"Bearer {token}"})

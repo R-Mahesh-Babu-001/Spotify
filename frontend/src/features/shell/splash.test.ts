@@ -13,7 +13,7 @@ beforeEach(() => {
   opened = 'navigate';
   vi.useFakeTimers();
   useSession.setState({ status: 'out' });
-  document.body.innerHTML = '<div id="splash"><p id="splash-name">Mahesh Music</p></div>';
+  document.body.innerHTML = '<div id="splash"><p id="splash-name">Music</p></div>';
   vi.spyOn(performance, 'getEntriesByType').mockImplementation(() => [{ type: opened } as PerformanceNavigationTiming]);
 });
 afterEach(() => {

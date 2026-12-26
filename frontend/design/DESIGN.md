@@ -5,7 +5,7 @@ measuring each page in Edge at 390px. Counts are how many times a value appears 
 All 20 files contain the same theme: 47 colors, 12 text styles, 4 radii and 7 spacing steps, with no conflicts between them.
 Stitch has a dark theme and 390px mobile layouts only. It has **no desktop layouts and no light theme**.
 
-The app is called **Mahesh Music** everywhere. Stitch shows "Music", "Pulse", "Pulse Audio" and "SoundPulse".
+The app is called **Music** everywhere. Stitch shows "Music", "Pulse", "Pulse Audio" and "SoundPulse".
 
 ## Screens
 Every screen has `NAME-mobile.html` and `NAME-mobile.png`. Four also have `NAME-mobile.rendered.png`, made here from the

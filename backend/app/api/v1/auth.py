@@ -74,7 +74,8 @@ async def login(
     await limiter.hit(rate_limit.LOGIN_PER_ADDRESS, address)
     # Per address too, so strangers cannot lock somebody out of their account.
     await limiter.hit(rate_limit.LOGIN_PER_ACCOUNT, f"{body.email}|{address}")
-    result = await auth.login(body.email, body.password.get_secret_value(), user_agent)
+    password = body.password.get_secret_value()
+    result = await auth.login(body.email, password, user_agent, admin=body.admin)
     return _answer(response, settings, result)
 
 

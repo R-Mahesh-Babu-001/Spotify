@@ -2070,6 +2070,12 @@ export interface components {
              * Format: password
              */
             password: string;
+            /**
+             * Admin
+             * @description Refuse accounts that may not open the admin
+             * @default false
+             */
+            admin: boolean;
         };
         /** LyricLine */
         LyricLine: {

@@ -26,44 +26,67 @@ const signupSchema = z.object({
   password: newPassword,
 });
 
+function LoginForm({ admin = false }: { admin?: boolean }) {
+  return (
+    <AuthForm
+      schema={loginSchema}
+      defaults={{ email: '', password: '' }}
+      fields={[
+        {
+          name: 'email',
+          label: 'Email',
+          type: 'email',
+          autoComplete: 'username',
+        },
+        {
+          name: 'password',
+          label: 'Password',
+          type: 'password',
+          autoComplete: 'current-password',
+        },
+      ]}
+      submitLabel={admin ? 'Sign in as admin' : 'Log in'}
+      onSubmit={async (values) => {
+        startSession(await unwrap(api.POST('/api/v1/auth/login', { body: { ...values, admin } })));
+      }}
+    />
+  );
+}
+
 export function LoginPage() {
   const { search } = useLocation();
   const { allowSignups } = useAppConfig();
   return (
     <AuthLayout title="Log in" intro="Welcome back. Pick up where you left off.">
-      <AuthForm
-        schema={loginSchema}
-        defaults={{ email: '', password: '' }}
-        fields={[
-          {
-            name: 'email',
-            label: 'Email',
-            type: 'email',
-            autoComplete: 'username',
-          },
-          {
-            name: 'password',
-            label: 'Password',
-            type: 'password',
-            autoComplete: 'current-password',
-          },
-        ]}
-        submitLabel="Log in"
-        onSubmit={async (body) => {
-          startSession(await unwrap(api.POST('/api/v1/auth/login', { body })));
-        }}
-      />
+      <LoginForm />
       <Link to="/forgot-password" className={`${linkClass} self-center`}>
         Forgot password?
       </Link>
-      {allowSignups && (
-        <div className="space-y-3 border-t border-line pt-6">
-          <p className="text-center text-body-md text-muted">New here?</p>
-          <Link to={`/signup${search}`} className={secondClass}>
-            Create an account
-          </Link>
-        </div>
-      )}
+      <div className="space-y-3 border-t border-line pt-6">
+        {allowSignups && (
+          <>
+            <p className="text-center text-body-md text-muted">New here?</p>
+            <Link to={`/signup${search}`} className={secondClass}>
+              Create an account
+            </Link>
+          </>
+        )}
+        <Link to="/login/admin" className={secondClass}>
+          Admin sign in
+        </Link>
+      </div>
+    </AuthLayout>
+  );
+}
+
+/** The server refuses accounts without an admin role here. */
+export function AdminLoginPage() {
+  return (
+    <AuthLayout title="Admin sign in" intro="Only for admins of this app.">
+      <LoginForm admin />
+      <Link to="/login" className={`${linkClass} self-center`}>
+        Back to normal login
+      </Link>
     </AuthLayout>
   );
 }

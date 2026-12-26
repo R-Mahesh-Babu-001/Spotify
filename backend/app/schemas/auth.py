@@ -29,6 +29,7 @@ class SignupRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: Email
     password: Annotated[SecretStr, Field(max_length=128)]
+    admin: bool = Field(default=False, description="Refuse accounts that may not open the admin")
 
 
 class ForgotPasswordRequest(BaseModel):

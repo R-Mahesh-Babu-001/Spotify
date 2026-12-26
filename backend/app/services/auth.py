@@ -40,6 +40,10 @@ class AccountBlockedError(ForbiddenError):
     code = "account_blocked"
 
 
+class NotAdminError(ForbiddenError):
+    code = "not_admin"
+
+
 class SignupsClosedError(ForbiddenError):
     code = "signups_closed"
 
@@ -105,13 +109,18 @@ class AuthService:
             raise EmailTakenError("An account with this email already exists.") from error
         return await self._start_session(user, user_agent)
 
-    async def login(self, email: str, password: str, user_agent: str | None) -> Login:
+    async def login(
+        self, email: str, password: str, user_agent: str | None, *, admin: bool = False
+    ) -> Login:
         user = await self._session.scalar(select(User).where(User.email == email))
         if not await security.verify_password(user.password_hash if user else None, password):
             raise InvalidCredentialsError("Email or password is incorrect.")
         assert user is not None  # noqa: S101 - verify_password is false without a user
         if user.status is UserStatus.blocked:
             raise AccountBlockedError("This account is blocked.")
+        # Only after the password, so strangers cannot find out who is an admin.
+        if admin and not user.role.includes(Role.viewer):
+            raise NotAdminError("This account is not an admin. Use the normal login.")
         if security.needs_rehash(user.password_hash):
             user.password_hash = await security.hash_password(password)
         return await self._start_session(user, user_agent)

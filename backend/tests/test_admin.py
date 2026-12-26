@@ -324,7 +324,7 @@ async def test_blocking_deleting_and_messages(
 ) -> None:
     me, boss = await user_id(http, listener), await user_id(http, owner)
     url = f"{ADMIN}/users/{me}"
-    message = {"title": "Hello", "body": "Welcome to Mahesh Music"}
+    message = {"title": "Hello", "body": "Welcome to Music"}
     assert (await http.post(f"{url}/message", json=message, headers=owner)).status_code == 204
     inbox = (await http.get(f"{API}/notifications", headers=listener)).json()
     assert [(item["title"], item["is_read"]) for item in inbox] == [("Hello", False)]
@@ -686,14 +686,14 @@ async def test_settings(
 ) -> None:
     url = f"{ADMIN}/settings"
     assert (await http.get(f"{API}/app-config")).json() == {
-        "app_name": "Mahesh Music",
+        "app_name": "Music",
         "logo": None,
         "allow_signups": True,
         "maintenance_mode": False,
     }
     body = {"allow_signups": False, "upload_max_mb": 50, "logo_id": await picture()}
     saved = (await http.patch(url, json=body, headers=owner)).json()
-    assert (saved["upload_max_mb"], saved["app_name"]) == (50, "Mahesh Music")
+    assert (saved["upload_max_mb"], saved["app_name"]) == (50, "Music")
     assert saved["logo"]
     new = {"email": "late@example.com", "password": PASSWORD, "display_name": "Late"}
     signup = await http.post(f"{API}/auth/signup", json=new)
@@ -775,7 +775,7 @@ async def test_the_saved_name_reaches_emails_and_the_install_name(
     monkeypatch.setattr(mailer, "_send", sent.append)
     live_app.state.mailer = mailer
 
-    for name in ("Mahesh Music", "Raaga Room"):
+    for name in ("Music", "Raaga Room"):
         saved = await http.patch(f"{ADMIN}/settings", json={"app_name": name}, headers=owner)
         assert saved.status_code == 200
         shown = await http.get("/manifest.webmanifest")

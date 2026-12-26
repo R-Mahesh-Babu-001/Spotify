@@ -16,12 +16,12 @@ _HTTPS_ORIGIN = re.compile(r"https://[a-z0-9.-]+(:\d+)?")
 type Optional[T] = Annotated[T | None, BeforeValidator(lambda value: value or None)]
 
 
-# ENV_FILE=.env.production runs a command with the production settings.
+# Everything uses .env. Set ENV_FILE only to run one command with another settings file.
 ENV_FILE = os.environ.get("ENV_FILE") or ".env"
 
 
 # Until an owner saves another name in Admin > Settings. The web app has a copy: lib/app-name.ts
-APP_NAME = "Mahesh Music"
+APP_NAME = "Music"
 
 
 class Settings(BaseSettings):

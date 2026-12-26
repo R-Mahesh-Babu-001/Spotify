@@ -102,9 +102,11 @@ export function RequireLogin() {
 export function RequireLogout() {
   const status = useSessionCheck();
   const { maintenance } = useAppConfig();
-  const next = new URLSearchParams(useLocation().search).get('next');
+  const { pathname, search } = useLocation();
+  const next = new URLSearchParams(search).get('next');
+  const home = pathname === '/login/admin' ? '/admin' : '/';
   if (status === 'out' || isStranger(status, maintenance)) return <Outlet />;
   // Only paths inside the app: "//evil.example" would leave it.
-  if (status === 'in') return <Navigate to={next && /^\/(?![/\\])/.test(next) ? next : '/'} replace />;
+  if (status === 'in') return <Navigate to={next && /^\/(?![/\\])/.test(next) ? next : home} replace />;
   return <Waiting />;
 }
