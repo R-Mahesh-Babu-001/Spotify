@@ -1,33 +1,28 @@
 # Copy this file to `.env` and fill in the values marked FILL IN. Git ignores `.env`.
-# This is the only settings file. It uses the Neon test branch and its bucket.
-# The real settings go into Render's dashboard, not into a file here.
+# This is the only settings file. It holds the LIVE database and bucket. Automated tests use only
+# the values at the end, whose names start with TEST_.
 
 # development, test or production. Production turns on JSON logs and hides /docs.
 ENVIRONMENT=development
 # DEBUG, INFO, WARNING or ERROR
 LOG_LEVEL=INFO
 # Address of the web app, used in password reset links
-APP_URL=http://localhost:5173
+APP_URL=http://localhost:8000
 # Other origins allowed to call the API, as a JSON list. Empty: the web app proxies /api.
 # After a change here or in APP_URL, run: uv run python -m app.storage.prepare
-CORS_ORIGINS=[]
-# Lets tests put made-up songs and accounts into this database and bucket, and erase them.
-# Only true with the test branch and the test bucket. Leave it out for production.
-ALLOW_TEST_DATA=false
+# 5173 is `npm run dev`.
+CORS_ORIGINS=["http://localhost:5173"]
 # Folder with the built web app. The API then serves it too, from the same address.
-# The Docker image sets it. Leave empty for development.
+# Usually ../frontend/dist, after `npm run build` in frontend. The Docker image sets its own.
 WEB_DIR=
 # Production behind a proxy: the header in which it writes the visitor's address, for rate limits.
 # Only a header that the proxy always overwrites, such as CF-Connecting-IP behind Cloudflare.
 CLIENT_IP_HEADER=
 
-# FILL IN. Neon, test branch, "Connection pooling" ON (host contains -pooler)
+# FILL IN. Neon, production branch, "Connection pooling" ON (host contains -pooler)
 DATABASE_URL=postgresql://USER:PASSWORD@ep-example-pooler.REGION.aws.neon.tech/neondb?sslmode=require
 # FILL IN. The same branch with "Connection pooling" OFF. Only migrations use it.
 DATABASE_DIRECT_URL=postgresql://USER:PASSWORD@ep-example.REGION.aws.neon.tech/neondb?sslmode=require
-# Only for `uv run pytest`: another database than the one above, such as `pytest`, pooling OFF.
-# The tests erase everything in it.
-TEST_DATABASE_URL=
 # Only for `app.cli restore`: a new, empty database to put a backup into. Pooling OFF.
 RESTORE_DATABASE_URL=
 # Only for backups. Full paths if PostgreSQL's tools are not on PATH.
@@ -58,8 +53,8 @@ S3_ENDPOINT_URL=https://BRANCH.storage.REGION.aws.neon.tech
 S3_PUBLIC_ENDPOINT_URL=
 # The region of the Neon project. Cloudflare R2 uses "auto"
 S3_REGION=ap-southeast-1
-# FILL IN. Name of the test bucket
-S3_BUCKET=lowtide-test
+# FILL IN. Name of the live bucket
+S3_BUCKET=lowtide-production
 # FILL IN. Access Key ID and Secret Access Key of a token limited to that bucket
 S3_ACCESS_KEY=local-only
 S3_SECRET_KEY=local-only
@@ -78,3 +73,16 @@ AUDIO_KEEP_ORIGINALS=false
 # Full paths if FFmpeg is not on PATH
 FFMPEG_PATH=ffmpeg
 FFPROBE_PATH=ffprobe
+
+# Automated tests. They refuse to run when one is missing, or is the same as a live value above.
+# FILL IN. Neon, test branch, a database of its own such as `pytest`, pooling OFF. pytest erases it.
+TEST_DATABASE_URL=
+# FILL IN. Neon, test branch, for the browser tests: pooling ON, then the same with pooling OFF
+TEST_APP_DATABASE_URL=
+TEST_APP_DATABASE_DIRECT_URL=
+# FILL IN. Storage of the test branch. The name of the bucket must contain "test".
+TEST_S3_ENDPOINT_URL=
+TEST_S3_REGION=ap-southeast-1
+TEST_S3_BUCKET=lowtide-test
+TEST_S3_ACCESS_KEY=
+TEST_S3_SECRET_KEY=

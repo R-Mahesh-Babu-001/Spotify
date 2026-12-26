@@ -7,7 +7,7 @@ import { createServer, request } from 'node:http';
 import { chromium } from '@playwright/test';
 import { onlyTestData } from './guard.mjs';
 
-const target = new URL(process.env.BASE_URL ?? 'http://localhost:8000');
+const target = new URL(process.env.BASE_URL ?? 'http://localhost:8001');
 await onlyTestData(target.origin);
 const account = { email: `pwa-${Date.now()}@example.com`, password: 'a-long-test-password' };
 const step = (text) => console.log(`ok  ${text}`);

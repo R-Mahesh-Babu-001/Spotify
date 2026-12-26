@@ -32,9 +32,20 @@ jobs:
           docker run --rm lowtide-dev mypy |
             sed -E 's#^([^:]+):([0-9]+): error: (.*)#::error file=backend/\1,line=\2::\3#'
       - name: Tests
-        run: docker run --rm --network host -e TEST_DATABASE_URL lowtide-dev pytest
-        env:
+        run: |
+          docker run --rm --network host \
+            -e TEST_DATABASE_URL -e TEST_APP_DATABASE_URL -e TEST_APP_DATABASE_DIRECT_URL \
+            -e TEST_S3_ENDPOINT_URL -e TEST_S3_REGION -e TEST_S3_BUCKET \
+            -e TEST_S3_ACCESS_KEY -e TEST_S3_SECRET_KEY lowtide-dev pytest
+        env: # pytest uses only the first one. It wants all of them, so that none is live by mistake.
           TEST_DATABASE_URL: postgresql://lowtide:local-only@localhost:5432/lowtide_test?sslmode=disable
+          TEST_APP_DATABASE_URL: postgresql://lowtide:local-only@localhost:5432/lowtide?sslmode=disable
+          TEST_APP_DATABASE_DIRECT_URL: postgresql://lowtide:local-only@localhost:5432/lowtide?sslmode=disable
+          TEST_S3_ENDPOINT_URL: http://localhost:8333
+          TEST_S3_REGION: us-east-1
+          TEST_S3_BUCKET: lowtide-test
+          TEST_S3_ACCESS_KEY: local-only
+          TEST_S3_SECRET_KEY: local-only
       - name: Known weaknesses in Python packages
         run: |
           docker run --rm lowtide-dev sh -c "

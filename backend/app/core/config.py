@@ -1,6 +1,5 @@
 """Application settings, read from environment variables."""
 
-import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -16,8 +15,8 @@ _HTTPS_ORIGIN = re.compile(r"https://[a-z0-9.-]+(:\d+)?")
 type Optional[T] = Annotated[T | None, BeforeValidator(lambda value: value or None)]
 
 
-# Everything uses .env. Set ENV_FILE only to run one command with another settings file.
-ENV_FILE = os.environ.get("ENV_FILE") or ".env"
+# The only settings file, from whatever folder a command is started. It holds the live values.
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 # Until an owner saves another name in Admin > Settings. The web app has a copy: lib/app-name.ts
@@ -37,11 +36,11 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
     web_dir: str = ""
     client_ip_header: str = ""
+    # Never in .env. Only tests/sandbox.py turns it on, together with the TEST_ values.
     allow_test_data: bool = False
 
     database_url: SecretStr
     database_direct_url: SecretStr
-    test_database_url: Optional[SecretStr] = None
     restore_database_url: Optional[SecretStr] = None
     pg_dump_path: str = "pg_dump"
     pg_restore_path: str = "pg_restore"
@@ -122,8 +121,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    if os.environ.get("ENV_FILE") and not Path(ENV_FILE).is_file():
-        # Without this, a typing mistake would silently use other settings.
-        msg = f"ENV_FILE is {ENV_FILE}, and that file does not exist here."
-        raise FileNotFoundError(msg)
     return Settings()  # values come from the environment

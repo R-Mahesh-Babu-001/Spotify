@@ -9,10 +9,9 @@ from httpx import AsyncClient
 from sqlalchemy import make_url, text
 
 from app.backup import BackupError, back_up, connection_environment, restore
-from app.core.config import Settings
 from app.db.session import create_engine
 from app.models import Role
-from tests.conftest import BACKEND, ENV_EXAMPLE, LoginAs
+from tests.conftest import LoginAs, program
 
 
 def test_passwords_are_not_arguments() -> None:
@@ -25,16 +24,16 @@ def test_passwords_are_not_arguments() -> None:
 async def test_backup_and_restore(
     live_app: FastAPI, http: AsyncClient, login_as: LoginAs, database_url: str, tmp_path: Path
 ) -> None:
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
-    if not shutil.which(own.pg_dump_path):
+    pg_dump, pg_restore = program("PG_DUMP_PATH"), program("PG_RESTORE_PATH")
+    if not shutil.which(pg_dump):
         pytest.skip("pg_dump is not installed")
     headers = await login_as(Role.user)
     body = {"title": "Slow Sunday", "description": None, "is_public": False}
     assert (await http.post("/api/v1/playlists", json=body, headers=headers)).is_success
 
-    file = back_up(database_url, tmp_path, pg_dump=own.pg_dump_path, pg_restore=own.pg_restore_path)
+    file = back_up(database_url, tmp_path, pg_dump=pg_dump, pg_restore=pg_restore)
     with pytest.raises(BackupError, match="already has tables"):
-        await restore(database_url, file, pg_restore=own.pg_restore_path)
+        await restore(database_url, file, pg_restore=pg_restore)
 
     name = f"{make_url(database_url).database}_restored"
     empty = make_url(database_url).set(database=name).render_as_string(hide_password=False)
@@ -44,7 +43,7 @@ async def test_backup_and_restore(
             connection = await raw.execution_options(isolation_level="AUTOCOMMIT")
             await connection.execute(text(f'DROP DATABASE IF EXISTS "{name}"'))
             await connection.execute(text(f'CREATE DATABASE "{name}"'))
-            amounts = await restore(empty, file, pg_restore=own.pg_restore_path)
+            amounts = await restore(empty, file, pg_restore=pg_restore)
             assert (amounts["users"], amounts["playlists"]) == (1, 1)
             copy = create_engine(empty)
             async with copy.connect() as restored:

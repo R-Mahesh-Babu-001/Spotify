@@ -8,7 +8,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
 import { onlyTestData } from './guard.mjs';
 
-const base = process.env.BASE_URL ?? 'http://localhost:5173';
+const base = process.env.BASE_URL ?? 'http://localhost:5174';
 await onlyTestData();
 const env = process.env;
 const pages = {

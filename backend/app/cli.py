@@ -16,7 +16,7 @@ from sqlalchemy import func, select, text
 
 from app.backup import BackupError, back_up, restore
 from app.core import security
-from app.core.config import ENV_FILE, Settings, get_settings
+from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
 from app.db.base import Base
 from app.db.session import Sessions, create_engine, create_sessions
@@ -100,8 +100,6 @@ async def check(settings: Settings) -> None:
         "DATABASE_URL": settings.database_url,
         "DATABASE_DIRECT_URL": settings.database_direct_url,
     }
-    if settings.test_database_url:
-        urls["TEST_DATABASE_URL"] = settings.test_database_url
     for name, url in urls.items():
         try:
             engine = create_engine(url.get_secret_value())
@@ -215,7 +213,7 @@ def main() -> None:
 
     settings = get_settings()
     configure_logging("WARNING", json_logs=False)
-    print(f"Settings: {ENV_FILE}, bucket {settings.s3_bucket}", file=sys.stderr)
+    print(f"Settings: .env, bucket {settings.s3_bucket}", file=sys.stderr)
     try:
         match arguments.command:
             case "check":

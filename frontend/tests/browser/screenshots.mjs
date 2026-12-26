@@ -1,6 +1,6 @@
 /*
  * Screenshots a page at every review width, and fails on accessibility
- * violations, sideways scrolling or console errors. Needs `npm run dev` running.
+ * violations, sideways scrolling or console errors. Needs `npm run dev:test` running.
  *
  *   npm run screenshots -- dev/ui
  *
@@ -9,10 +9,12 @@
 import { mkdir } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
+import { onlyTestData } from './guard.mjs';
 
 // Without the leading slash, because Git Bash turns /dev/ui into a Windows path.
 const path = `/${(process.argv[2] ?? '').replace(/^\//, '')}`;
-const base = process.env.BASE_URL ?? 'http://localhost:5173';
+const base = process.env.BASE_URL ?? 'http://localhost:5174';
+await onlyTestData();
 const name = path.replaceAll(/[^\w-]+/g, '-').replace(/^-/, '') || 'home';
 const widths = [360, 768, 1280, 1600];
 

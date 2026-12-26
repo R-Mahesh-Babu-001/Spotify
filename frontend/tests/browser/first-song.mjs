@@ -10,7 +10,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { onlyTestData } from './guard.mjs';
 
-const base = process.env.BASE_URL ?? 'http://localhost:5173';
+const base = process.env.BASE_URL ?? 'http://localhost:5174';
 await onlyTestData();
 const { COMPARE_ADMIN_EMAIL: email, COMPARE_ADMIN_PASSWORD: password } = process.env;
 const run = Date.now().toString(36);

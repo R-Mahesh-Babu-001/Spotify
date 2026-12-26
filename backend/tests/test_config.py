@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from tests.conftest import ENV_EXAMPLE
+from tests.sandbox import NAMES
 
 
 def test_example_env_file_is_complete(settings: Settings) -> None:
@@ -13,7 +14,8 @@ def test_example_env_file_is_complete(settings: Settings) -> None:
         for line in ENV_EXAMPLE.read_text(encoding="utf-8").splitlines()
         if line and not line.startswith("#")
     }
-    assert documented == set(Settings.model_fields)
+    tests = {name.lower() for name in NAMES}
+    assert documented == set(Settings.model_fields) - {"allow_test_data"} | tests
 
 
 PRODUCTION = {
@@ -22,6 +24,7 @@ PRODUCTION = {
     "s3_secret_key": "another-real-secret",
     "smtp_host": "smtp.example.com",
     "app_url": "https://music.example.com",
+    "cors_origins": [],
 }
 
 

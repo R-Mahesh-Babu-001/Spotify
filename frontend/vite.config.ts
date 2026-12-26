@@ -50,8 +50,9 @@ const indexPage: Plugin[] = [
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'API_');
-  const target = env.API_PROXY_TARGET ?? 'http://localhost:8000';
-  const proxy = { '/api': target, '/ready': target };
+  // The browser tests have an API of their own: backend/tests/serve.py
+  const target = mode === 'browser-tests' ? 'http://localhost:8001' : (env.API_PROXY_TARGET ?? 'http://localhost:8000');
+  const proxy = { '/api': target, '/ready': target, '/health': target };
 
   return {
     plugins: [

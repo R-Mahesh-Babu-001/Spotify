@@ -1,7 +1,7 @@
 /*
  * Compares each page with its saved Stitch design, both filled with the same seeded content, and
  * saves "design | Music | difference" images in screenshots/. Also checks every page at other
- * widths for broken layouts and accessibility. Needs the API (seeded) and `npm run dev`, plus a
+ * widths for broken layouts and accessibility. Needs the API (seeded) and `npm run dev:test`, plus a
  * listener on that database (`python -m tests.demo --history-for EMAIL` in backend gives it recent songs):
  *
  *   COMPARE_EMAIL=... COMPARE_PASSWORD=... npm run compare              (all pages)
@@ -17,7 +17,7 @@ import { chromium } from '@playwright/test';
 import { onlyTestData } from './guard.mjs';
 import { adminSamples } from './stitch-samples.mjs';
 
-const base = process.env.BASE_URL ?? 'http://localhost:5173';
+const base = process.env.BASE_URL ?? 'http://localhost:5174';
 await onlyTestData();
 const { COMPARE_EMAIL: email, COMPARE_PASSWORD: password } = process.env;
 if (!email || !password) throw new Error('Set COMPARE_EMAIL and COMPARE_PASSWORD');

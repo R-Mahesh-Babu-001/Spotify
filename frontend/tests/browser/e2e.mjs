@@ -1,12 +1,12 @@
 /*
  * Walks through the main flows in a real browser with the real API. Creates its own test account.
- * Needs the API (seeded, never production) and `npm run dev`:   npm run e2e
+ * Needs the API (seeded, never production) and `npm run dev:test`:   npm run e2e
  */
 import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 import { onlyTestData } from './guard.mjs';
 
-const base = process.env.BASE_URL ?? 'http://localhost:5173';
+const base = process.env.BASE_URL ?? 'http://localhost:5174';
 await onlyTestData();
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
 const account = { email: `e2e-${Date.now()}@example.com`, password: 'a-long-test-password' };

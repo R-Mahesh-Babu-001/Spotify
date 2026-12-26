@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 import subprocess
 from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
 from pathlib import Path
@@ -9,22 +10,40 @@ import boto3
 import pytest
 from alembic import command
 from alembic.config import Config
+from dotenv import dotenv_values
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from moto.server import ThreadedMotoServer
 from sqlalchemy import text
-from sqlalchemy.engine import make_url
 
-from app.core.config import Settings
+from app.core.config import ENV_FILE, Settings
 from app.db.base import Base
 from app.db.session import create_engine
 from app.main import create_app
 from app.models import Role, User
+from tests import sandbox
 
 BACKEND = Path(__file__).resolve().parent.parent
 ENV_EXAMPLE = BACKEND / "settings.example"
 MARKER = "lowtide-test"
 PASSWORD = "correct horse battery"
+
+
+def pytest_configure() -> None:
+    """Before anything else: stop unless the TEST_ values are there and are not the live ones."""
+    try:
+        sandbox.read()
+    except sandbox.NotATestError as error:
+        pytest.exit(f"No test was run: {error}.", 1)
+    # Settings that a test does not name itself must fail, and not come from the live .env.
+    Settings.model_config["env_file"] = None
+    for name in Settings.model_fields:
+        os.environ.pop(name.upper(), None)
+
+
+def program(name: str) -> str:
+    """Where a program is on this computer. The only thing tests take from outside TEST_."""
+    return dotenv_values(ENV_FILE).get(name) or dotenv_values(ENV_EXAMPLE)[name] or ""
 
 
 @pytest.fixture
@@ -50,11 +69,6 @@ async def client(app: FastAPI) -> AsyncGenerator[AsyncClient]:
 # Everything below is for tests marked "integration".
 
 
-def _address(url: str) -> tuple[str | None, str | None]:
-    parsed = make_url(url)
-    return (parsed.host or "").replace("-pooler", ""), parsed.database
-
-
 async def _claim_database(url: str) -> None:
     """Refuse to erase a database unless it is empty or was marked by an earlier test run."""
     engine = create_engine(url)
@@ -73,13 +87,7 @@ async def _claim_database(url: str) -> None:
 
 @pytest.fixture(scope="session")
 def database_url() -> str:
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
-    if own.test_database_url is None:
-        pytest.fail("Set TEST_DATABASE_URL in backend/.env.", pytrace=False)
-    url = own.test_database_url.get_secret_value()
-    in_use = {own.database_url.get_secret_value(), own.database_direct_url.get_secret_value()}
-    if _address(url) in {_address(other) for other in in_use}:
-        pytest.fail("TEST_DATABASE_URL is the development database.", pytrace=False)
+    url = sandbox.read()[sandbox.ERASED]
     asyncio.run(_claim_database(url))
     config = Config(BACKEND / "alembic.ini")
     config.attributes["database_url"] = url
@@ -103,13 +111,11 @@ def storage_url() -> Generator[str]:
 
 @pytest.fixture
 def live_settings(database_url: str, storage_url: str) -> Settings:
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
     return Settings(
         _env_file=ENV_EXAMPLE,
         environment="test",
         database_url=database_url,
         database_direct_url=database_url,
-        test_database_url=None,
         s3_endpoint_url=storage_url,
         s3_public_endpoint_url="",
         s3_region="us-east-1",
@@ -120,8 +126,8 @@ def live_settings(database_url: str, storage_url: str) -> Settings:
         upload_max_mb=5,
         audio_enable_256k=False,
         audio_keep_originals=False,
-        ffmpeg_path=own.ffmpeg_path,
-        ffprobe_path=own.ffprobe_path,
+        ffmpeg_path=program("FFMPEG_PATH"),
+        ffprobe_path=program("FFPROBE_PATH"),
     )
 
 
@@ -179,13 +185,14 @@ def login_as(live_app: FastAPI, http: AsyncClient) -> LoginAs:
 @pytest.fixture(scope="session")
 def samples(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     """Small media files made by FFmpeg."""
-    own = Settings(_env_file=[ENV_EXAMPLE, BACKEND / ".env"])
     folder = tmp_path_factory.mktemp("media")
 
     def make(name: str, *arguments: str) -> Path:
         target = folder / name
         subprocess.run(
-            [own.ffmpeg_path, "-v", "error", "-y", *arguments, str(target)], check=True, timeout=60
+            [program("FFMPEG_PATH"), "-v", "error", "-y", *arguments, str(target)],
+            check=True,
+            timeout=60,
         )
         return target
 
