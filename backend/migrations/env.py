@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from alembic import context
 from sqlalchemy import Connection
@@ -31,6 +32,8 @@ def _run(connection: Connection) -> None:
 async def run_online() -> None:
     # Tests pass their own database. Everything else uses the direct, unpooled connection.
     url = context.config.attributes.get("database_url")
+    # A server that has the address as a variable needs no other setting to update its tables.
+    url = url or os.environ.get("DATABASE_DIRECT_URL")
     engine = create_engine(url or get_settings().database_direct_url.get_secret_value())
     async with engine.connect() as connection:
         await connection.run_sync(_run)

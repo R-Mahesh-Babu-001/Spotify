@@ -161,16 +161,37 @@ class ObjectStorage:
                 size += item.get("Size", 0)
         return files, size
 
-    async def prepare_bucket(self, origins: list[str]) -> None:
-        """Set the CORS rules, and create the bucket if it does not exist."""
+    async def prepare_bucket(self, origins: list[str], *, only: bool = False) -> None:
+        """Let these addresses use the bucket, and create it if it does not exist."""
         try:
             await self._s3.head_bucket(Bucket=self._bucket)
         except ClientError as error:
             if error.response["ResponseMetadata"]["HTTPStatusCode"] != 404:
                 raise
             await self._s3.create_bucket(Bucket=self._bucket)
+        await self.allow_origins(origins, only=only)
+
+    async def _allowed_origins(self) -> list[str]:
+        try:
+            found = await self._s3.get_bucket_cors(Bucket=self._bucket)
+        except ClientError as error:
+            if error.response["ResponseMetadata"]["HTTPStatusCode"] != 404:
+                raise
+            return []
+        return [origin for rule in found["CORSRules"] for origin in rule["AllowedOrigins"]]
+
+    async def allow_origins(self, origins: list[str], *, only: bool = False) -> None:
+        """Add addresses to the CORS rules. `only` removes all others.
+
+        The app on Render and the one on a computer share a bucket, so neither may remove the other.
+        """
+        now = [] if only else await self._allowed_origins()
+        if not only and "*" not in now and set(origins) <= set(now):
+            return
+        # Neon starts with "*", which would let in every website.
+        wanted = list(dict.fromkeys([*origins, *(origin for origin in now if origin != "*")]))
         await self._s3.put_bucket_cors(
-            Bucket=self._bucket, CORSConfiguration={"CORSRules": cors_rules(origins)}
+            Bucket=self._bucket, CORSConfiguration={"CORSRules": cors_rules(wanted)}
         )
 
 

@@ -1,5 +1,6 @@
 """Application settings, read from environment variables."""
 
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -32,7 +33,10 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
-    app_url: str = "http://localhost:5173"
+    # Render tells every service its address, so there it is only needed for another domain.
+    app_url: str = Field(
+        default_factory=lambda: os.environ.get("RENDER_EXTERNAL_URL") or "http://localhost:5173"
+    )
     cors_origins: list[str] = Field(default_factory=list)
     web_dir: str = ""
     client_ip_header: str = ""

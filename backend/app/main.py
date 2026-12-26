@@ -2,6 +2,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -20,6 +21,16 @@ from app.services.processing import SongProcessor
 from app.services.readiness import ReadinessService
 from app.storage.client import ObjectStorage
 from app.web import serve_web
+
+log = structlog.stdlib.get_logger("app.main")
+
+
+async def _allow_own_addresses(storage: ObjectStorage, settings: Settings) -> None:
+    """Without this, browsers may not upload to storage. The rest of the app works anyway."""
+    try:
+        await storage.allow_origins([settings.app_url, *settings.cors_origins])
+    except Exception as error:
+        log.warning("storage_rules_not_set", error=type(error).__name__)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -46,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             if settings.environment != "test":
                 processor.start_recovery()
+                await _allow_own_addresses(storage, settings)
             try:
                 yield
             finally:

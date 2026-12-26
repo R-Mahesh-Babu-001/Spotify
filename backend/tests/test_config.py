@@ -52,6 +52,16 @@ def test_production_rejects_unsafe_values(
         Settings.model_validate(settings.model_dump() | PRODUCTION | change)
 
 
+def test_render_tells_the_app_its_address(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    address = "https://music.onrender.example"
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", address)
+    values = settings.model_dump() | PRODUCTION
+    del values["app_url"]
+    assert Settings.model_validate(values).app_url == address
+
+
 def test_migrations_may_not_use_the_pooler(settings: Settings) -> None:
     pooled = {"database_direct_url": settings.database_url}
     with pytest.raises(ValidationError, match="DATABASE_DIRECT_URL"):

@@ -10,8 +10,7 @@ services:
     region: singapore # Closest to India. Can't be changed later.
     plan: 0.5c-512mb
     healthCheckPath: /health
-    # Updates the tables, then lets only APP_URL use the storage bucket.
-    preDeployCommand: /bin/sh -c "alembic upgrade head && python -m app.storage.prepare"
+    preDeployCommand: alembic upgrade head
     autoDeployTrigger: checksPass # Only when every check on GitHub passed.
     maxShutdownDelaySeconds: 120 # Lets a song that is being converted finish.
     envVars:
@@ -19,17 +18,17 @@ services:
       - { key: ENVIRONMENT, value: production }
       - { key: CLIENT_IP_HEADER, value: CF-Connecting-IP }
       - { key: AUTH_SECRET, generateValue: true }
-      - { key: APP_URL, sync: false }
+      # APP_URL is not needed: the app uses the address Render gives it. Add it for your own domain.
       - { key: DATABASE_URL, sync: false }
       - { key: DATABASE_DIRECT_URL, sync: false }
       # Uploads stop here. Neon counts all branches together; raise it only if your plan includes more.
       - { key: STORAGE_LIMIT_GB, value: "3.5" }
       - { key: S3_ENDPOINT_URL, sync: false }
-      - { key: S3_REGION, sync: false }
-      - { key: S3_BUCKET, sync: false }
+      - { key: S3_REGION, value: ap-southeast-1 }
+      - { key: S3_BUCKET, value: lowtide-production }
       - { key: S3_ACCESS_KEY, sync: false }
       - { key: S3_SECRET_KEY, sync: false }
-      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_HOST, value: smtp.gmail.com }
       - { key: SMTP_USERNAME, sync: false }
       - { key: SMTP_PASSWORD, sync: false }
       - { key: SMTP_FROM, sync: false }
