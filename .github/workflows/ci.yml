@@ -32,11 +32,13 @@ jobs:
           docker run --rm lowtide-dev mypy |
             sed -E 's#^([^:]+):([0-9]+): error: (.*)#::error file=backend/\1,line=\2::\3#'
       - name: Tests
+        shell: bash # Stops with the result of pytest, not that of sed.
         run: |
-          docker run --rm --network host \
+          docker run --rm --network host -e COLUMNS=500 \
             -e TEST_DATABASE_URL -e TEST_APP_DATABASE_URL -e TEST_APP_DATABASE_DIRECT_URL \
             -e TEST_S3_ENDPOINT_URL -e TEST_S3_REGION -e TEST_S3_BUCKET \
-            -e TEST_S3_ACCESS_KEY -e TEST_S3_SECRET_KEY lowtide-dev pytest
+            -e TEST_S3_ACCESS_KEY -e TEST_S3_SECRET_KEY lowtide-dev pytest |
+            sed -E 's#^(FAILED|ERROR) ([^: ]+)(.*)#::error file=backend/\2::\1\3#'
         env: # pytest uses only the first one. It wants all of them, so that none is live by mistake.
           TEST_DATABASE_URL: postgresql://lowtide:local-only@localhost:5432/lowtide_test?sslmode=disable
           TEST_APP_DATABASE_URL: postgresql://lowtide:local-only@localhost:5432/lowtide?sslmode=disable
