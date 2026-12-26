@@ -5,7 +5,7 @@
 !frontend
 **/.env
 **/.env.*
-!backend/.env.example
+!backend/settings.example
 **/node_modules
 **/dist
 **/.venv

@@ -162,7 +162,7 @@ async def check(settings: Settings) -> None:
     except OSError:
         report("FFmpeg", "not found. Set FFMPEG_PATH, or open a new terminal")
     if failures:
-        raise CommandError("Some checks failed. Compare your settings with .env.example.")
+        raise CommandError("Some checks failed. Compare your settings with settings.example.")
 
 
 async def contents(settings: Settings) -> None:

@@ -4,12 +4,12 @@ name: lowtide
 
 x-api: &api
   image: lowtide-backend
-  env_file: ./.env.example
+  env_file: ./settings.example
   environment:
     DATABASE_URL: postgresql://lowtide:local-only@postgres:5432/lowtide?sslmode=disable
     DATABASE_DIRECT_URL: postgresql://lowtide:local-only@postgres:5432/lowtide?sslmode=disable
     APP_URL: http://localhost:8080
-    WEB_DIR: /app/web # .env.example leaves it empty
+    WEB_DIR: /app/web # settings.example leaves it empty
     S3_ENDPOINT_URL: http://storage:8333
     S3_PUBLIC_ENDPOINT_URL: http://localhost:8333
     S3_REGION: us-east-1

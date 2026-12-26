@@ -22,7 +22,7 @@ from app.main import create_app
 from app.models import Role, User
 
 BACKEND = Path(__file__).resolve().parent.parent
-ENV_EXAMPLE = BACKEND / ".env.example"
+ENV_EXAMPLE = BACKEND / "settings.example"
 MARKER = "lowtide-test"
 PASSWORD = "correct horse battery"
 

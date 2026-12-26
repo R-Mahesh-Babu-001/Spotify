@@ -1,7 +1,6 @@
 # Settings with passwords and keys. Only the example, without values, belongs in git.
 .env
 .env.*
-!.env.example
 
 # Installed packages, the built app and test results
 node_modules/
