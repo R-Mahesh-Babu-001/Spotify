@@ -145,6 +145,16 @@ export function SignupPage() {
 
 export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
+  const { name, sendsEmail } = useAppConfig();
+  if (!sendsEmail) {
+    return (
+      <AuthLayout title="Forgot password" intro={`${name} can’t send emails yet. Ask the owner of the app for help.`}>
+        <Link to="/login" className={linkClass}>
+          Back to login
+        </Link>
+      </AuthLayout>
+    );
+  }
   return (
     <AuthLayout
       title={sent ? 'Check your email' : 'Forgot password'}

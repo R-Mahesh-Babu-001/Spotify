@@ -43,8 +43,10 @@ class Mailer:
         # After "#", so the token is not sent to servers or written to their logs.
         link = f"{self._settings.app_url}/reset-password#token={token}"
         if not self._settings.smtp_host:
-            # Production settings require SMTP, so this only happens in development and tests.
-            log.warning("password_reset_link", link=link)
+            if self._settings.environment == "production":
+                log.error("email_is_not_set_up")  # Without the link: whoever has it can log in.
+            else:
+                log.warning("password_reset_link", link=link)
             return
         message = EmailMessage()
         message["Subject"] = subject

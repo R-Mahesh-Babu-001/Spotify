@@ -42,7 +42,6 @@ def test_production_accepts_real_values(settings: Settings) -> None:
         ({"cors_origins": ["https://music.example.com/"]}, "CORS_ORIGINS"),
         ({"app_url": "http://localhost:5173"}, "APP_URL"),
         ({"cookie_secure": False}, "COOKIE_SECURE"),
-        ({"smtp_host": ""}, "SMTP_HOST"),
     ],
 )
 def test_production_rejects_unsafe_values(
@@ -50,6 +49,12 @@ def test_production_rejects_unsafe_values(
 ) -> None:
     with pytest.raises(ValidationError, match=message):
         Settings.model_validate(settings.model_dump() | PRODUCTION | change)
+
+
+def test_email_is_optional_in_production(settings: Settings) -> None:
+    values = settings.model_dump() | PRODUCTION
+    assert Settings.model_validate(values).sends_email
+    assert not Settings.model_validate(values | {"smtp_host": ""}).sends_email
 
 
 def test_render_tells_the_app_its_address(

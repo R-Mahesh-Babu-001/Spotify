@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.deps import CurrentUser, Db, Limiter, Present
+from app.api.deps import AppSettings, CurrentUser, Db, Limiter, Present
 from app.schemas.admin import (
     Banner,
     NotificationOut,
@@ -20,7 +20,7 @@ router = APIRouter(tags=["community"])
 
 
 @router.get("/app-config", operation_id="getAppConfig")
-async def app_config(session: Db, present: Present) -> PublicConfig:
+async def app_config(session: Db, present: Present, settings: AppSettings) -> PublicConfig:
     """Needs no login: the login page uses it too."""
     config = await get_config(session)
     return PublicConfig(
@@ -28,6 +28,7 @@ async def app_config(session: Db, present: Present) -> PublicConfig:
         logo=await present.artwork(config.logo_key),
         allow_signups=config.allow_signups,
         maintenance_mode=config.maintenance_mode,
+        sends_email=settings.sends_email,
     )
 
 

@@ -690,6 +690,7 @@ async def test_settings(
         "logo": None,
         "allow_signups": True,
         "maintenance_mode": False,
+        "sends_email": True,
     }
     body = {"allow_signups": False, "upload_max_mb": 50, "logo_id": await picture()}
     saved = (await http.patch(url, json=body, headers=owner)).json()
@@ -755,6 +756,22 @@ async def test_a_blocked_owner_does_not_count(
     assert last.json()["code"] == "last_owner"
     assert (await http.patch(role, json={"role": "user"}, headers=owner)).is_success
     assert (await http.patch(status, json={"status": "active"}, headers=owner)).is_success
+
+
+async def test_without_email_nobody_waits_for_a_link(
+    http: AsyncClient, owner: Headers, listener: Headers, live_settings: Settings
+) -> None:
+    person = await user_id(http, listener)
+    live_settings.environment = "production"
+    assert (await http.get(f"{API}/app-config")).json()["sends_email"] is False
+    invite = {"email": "new@example.com", "display_name": "New", "role": "viewer"}
+    for path, body in (
+        ("/auth/password/forgot", {"email": "user@example.com"}),
+        ("/admin/team", invite),
+        (f"/admin/users/{person}/password-reset", None),
+    ):
+        answer = await http.post(f"{API}{path}", json=body, headers=owner)
+        assert (path, answer.json().get("code")) == (path, "email_not_set_up")
 
 
 async def test_the_saved_name_reaches_emails_and_the_install_name(

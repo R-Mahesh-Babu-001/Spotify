@@ -1,8 +1,8 @@
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Cookie, Header, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Header, Request, Response
 
-from app.api.deps import Address, AppSettings, Auth, CurrentUser, Db, Limiter
+from app.api.deps import Address, AppSettings, Auth, CurrentUser, Db, Limiter, require_email
 from app.core.config import Settings
 from app.schemas.auth import (
     AccessToken,
@@ -103,7 +103,12 @@ async def logout(
     )
 
 
-@router.post("/password/forgot", operation_id="forgotPassword", status_code=202)
+@router.post(
+    "/password/forgot",
+    operation_id="forgotPassword",
+    status_code=202,
+    dependencies=[Depends(require_email)],
+)
 async def forgot_password(
     body: ForgotPasswordRequest,
     request: Request,

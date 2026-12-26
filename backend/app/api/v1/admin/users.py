@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 
-from app.api.deps import Cursor, Db, Editor, Limiter, Owner, PageSize, Present
+from app.api.deps import Cursor, Db, Editor, Limiter, Owner, PageSize, Present, require_email
 from app.core.pagination import Page
 from app.schemas.admin import (
     AuditOut,
@@ -70,7 +70,12 @@ async def message(user: Editor, session: Db, user_id: UUID, body: MessageIn) -> 
     await users.send_message(session, user, user_id, body)
 
 
-@router.post("/users/{user_id}/password-reset", operation_id="sendPasswordReset", status_code=202)
+@router.post(
+    "/users/{user_id}/password-reset",
+    operation_id="sendPasswordReset",
+    status_code=202,
+    dependencies=[Depends(require_email)],
+)
 async def password_reset(
     user: Editor,
     session: Db,
@@ -106,7 +111,12 @@ async def list_team(_: Owner, session: Db) -> list[TeamMember]:
     return await users.team(session)
 
 
-@router.post("/team", operation_id="inviteToTeam", status_code=202)
+@router.post(
+    "/team",
+    operation_id="inviteToTeam",
+    status_code=202,
+    dependencies=[Depends(require_email)],
+)
 async def invite(
     user: Owner, session: Db, body: Invite, request: Request, background: BackgroundTasks
 ) -> None:

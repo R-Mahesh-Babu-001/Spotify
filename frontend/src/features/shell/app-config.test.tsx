@@ -6,7 +6,7 @@ import { APP_NAME } from '@/lib/app-name';
 import { createQueryClient } from '@/lib/query-client';
 
 const answer = (name: string) => () =>
-  Promise.resolve(Response.json({ app_name: name, logo: null, allow_signups: true, maintenance_mode: false }));
+  Promise.resolve(Response.json({ app_name: name, logo: null, allow_signups: true, maintenance_mode: false, sends_email: true }));
 
 /** The module as it is when the app opens. */
 async function open() {

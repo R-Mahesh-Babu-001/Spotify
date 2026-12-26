@@ -5971,6 +5971,10 @@
             "type": "boolean",
             "title": "Maintenance Mode"
           },
+          "sends_email": {
+            "type": "boolean",
+            "title": "Sends Email"
+          },
           "upload_max_mb": {
             "type": "integer",
             "title": "Upload Max Mb"
@@ -5982,6 +5986,7 @@
           "logo",
           "allow_signups",
           "maintenance_mode",
+          "sends_email",
           "upload_max_mb"
         ],
         "title": "AppSettingsOut"
@@ -8347,6 +8352,10 @@
           "maintenance_mode": {
             "type": "boolean",
             "title": "Maintenance Mode"
+          },
+          "sends_email": {
+            "type": "boolean",
+            "title": "Sends Email"
           }
         },
         "type": "object",
@@ -8354,7 +8363,8 @@
           "app_name",
           "logo",
           "allow_signups",
-          "maintenance_mode"
+          "maintenance_mode",
+          "sends_email"
         ],
         "title": "PublicConfig",
         "description": "What the app needs before anybody logs in."

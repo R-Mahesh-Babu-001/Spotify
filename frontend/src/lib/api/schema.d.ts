@@ -1554,6 +1554,8 @@ export interface components {
             allow_signups: boolean;
             /** Maintenance Mode */
             maintenance_mode: boolean;
+            /** Sends Email */
+            sends_email: boolean;
             /** Upload Max Mb */
             upload_max_mb: number;
         };
@@ -2409,6 +2411,8 @@ export interface components {
             allow_signups: boolean;
             /** Maintenance Mode */
             maintenance_mode: boolean;
+            /** Sends Email */
+            sends_email: boolean;
         };
         /**
          * PublishStatus

@@ -508,6 +508,8 @@ class PublicConfig(BaseModel):
     logo: Artwork | None
     allow_signups: bool
     maintenance_mode: bool
+    sends_email: bool
+    """Without it, nobody can ask for a new password."""
 
 
 class AppSettingsOut(PublicConfig):

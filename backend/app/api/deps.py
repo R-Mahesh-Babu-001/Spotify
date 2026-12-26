@@ -8,7 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.core.errors import ForbiddenError, UnauthorizedError
+from app.core.errors import ConflictError, ForbiddenError, UnauthorizedError
 from app.models import Role, User
 from app.services.auth import AuthService
 from app.services.images import ImageService
@@ -107,6 +107,17 @@ type CurrentUser = Annotated[User, Depends(_current_user)]
 type Viewer = Annotated[User, Depends(require_role(Role.viewer))]
 type Editor = Annotated[User, Depends(require_role(Role.editor))]
 type Owner = Annotated[User, Depends(require_role(Role.owner))]
+
+
+class NoEmailError(ConflictError):
+    code = "email_not_set_up"
+
+
+def require_email(settings: AppSettings) -> None:
+    """For everything that ends in an email: a clear answer, not a link that never arrives."""
+    if not settings.sends_email:
+        raise NoEmailError("This app cannot send emails yet.")
+
 
 type Cursor = Annotated[str | None, Query(max_length=64)]
 type PageSize = Annotated[int, Query(ge=1, le=100)]

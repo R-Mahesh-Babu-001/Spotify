@@ -77,6 +77,11 @@ class Settings(BaseSettings):
     ffprobe_path: str = "ffprobe"
 
     @property
+    def sends_email(self) -> bool:
+        """Without a mail server, only development helps itself: it writes the links to the log."""
+        return bool(self.smtp_host) or self.environment != "production"
+
+    @property
     def storage_limit_bytes(self) -> int:
         return int(self.storage_limit_gb * 1_000_000_000)
 
@@ -116,9 +121,6 @@ class Settings(BaseSettings):
             raise ValueError(msg)
         if not self.cookie_secure:
             msg = "COOKIE_SECURE must stay on in production"
-            raise ValueError(msg)
-        if not self.smtp_host:
-            msg = "SMTP_HOST is required in production, or password reset cannot work"
             raise ValueError(msg)
         return self
 

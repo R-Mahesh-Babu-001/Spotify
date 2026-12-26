@@ -94,6 +94,7 @@ async def _show(config: AppConfig, present: Present, settings: AppSettings) -> A
         logo=await present.artwork(config.logo_key),
         allow_signups=config.allow_signups,
         maintenance_mode=config.maintenance_mode,
+        sends_email=settings.sends_email,
         upload_max_mb=config.upload_max_mb or settings.upload_max_mb,
     )
 

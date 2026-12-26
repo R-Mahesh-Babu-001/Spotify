@@ -10,11 +10,13 @@ type AppConfig = {
   logo: ArtworkSource | null;
   allowSignups: boolean;
   maintenance: boolean;
+  sendsEmail: boolean;
 };
 const standard: Omit<AppConfig, 'name'> = {
   logo: null,
   allowSignups: true,
   maintenance: false,
+  sendsEmail: true,
 };
 
 const NAME_KEY = 'lowtide-app-name';
@@ -52,6 +54,7 @@ export function useAppConfig(): AppConfig {
         logo: toArtwork(config.logo),
         allowSignups: config.allow_signups,
         maintenance: config.maintenance_mode,
+        sendsEmail: config.sends_email,
       };
     },
   });

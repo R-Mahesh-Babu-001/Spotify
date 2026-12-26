@@ -8,11 +8,12 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     region: singapore # Closest to India. Can't be changed later.
-    plan: 0.5c-512mb
+    # Free: sleeps after 15 minutes without visitors, and then needs about a minute to wake up.
+    # 0.5c-512mb never sleeps, and costs money.
+    plan: free
     healthCheckPath: /health
-    preDeployCommand: alembic upgrade head
+    dockerCommand: python -m app.start # Updates the tables first. The free plan has no other step for it.
     autoDeployTrigger: checksPass # Only when every check on GitHub passed.
-    maxShutdownDelaySeconds: 120 # Lets a song that is being converted finish.
     envVars:
       - { key: PORT, value: "8000" }
       - { key: ENVIRONMENT, value: production }
@@ -28,7 +29,6 @@ services:
       - { key: S3_BUCKET, value: lowtide-production }
       - { key: S3_ACCESS_KEY, sync: false }
       - { key: S3_SECRET_KEY, sync: false }
-      - { key: SMTP_HOST, value: smtp.gmail.com }
-      - { key: SMTP_USERNAME, sync: false }
-      - { key: SMTP_PASSWORD, sync: false }
-      - { key: SMTP_FROM, sync: false }
+      # Emails for new passwords and invitations are optional. Add SMTP_HOST, SMTP_PORT, SMTP_USERNAME,
+      # SMTP_PASSWORD and SMTP_FROM in Render's dashboard. The free plan blocks the ports 25, 465 and
+      # 587, so it needs a mail service with another one, such as 2525.

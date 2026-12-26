@@ -386,6 +386,7 @@ export function adminSamples(now) {
         logo: null,
         allow_signups: true,
         maintenance_mode: false,
+        sends_email: true,
         upload_max_mb: 200,
       },
       'admin/storage': {
