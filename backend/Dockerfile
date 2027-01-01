@@ -9,7 +9,7 @@ RUN npm ci
 COPY frontend .
 RUN npm run build
 
-FROM python:3.14-slim-trixie AS base
+FROM python:3.15-slim-trixie AS base
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
     PATH="/app/.venv/bin:$PATH"
@@ -29,7 +29,7 @@ COPY backend .
 FROM base AS build
 RUN uv sync --locked --no-dev
 
-FROM python:3.14-slim-trixie AS runtime
+FROM python:3.15-slim-trixie AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --no-create-home lowtide
